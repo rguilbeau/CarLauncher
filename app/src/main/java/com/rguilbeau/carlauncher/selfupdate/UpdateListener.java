@@ -28,7 +28,7 @@ public interface UpdateListener {
     void onProgress(int progress);
 
     /**
-     * Appelée lorsque le téléchargement est terminé et que l'installation a été lancée avec succès.
+     * Appelée lorsque le système confirme que la nouvelle version a été installée avec succès.
      */
     void onSuccess();
 

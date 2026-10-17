@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <!-- Affichage des messages d'information du véhicule par-dessus les autres applications (PopupService) -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Mise à jour autonome hors priv-app : requis pour afficher la confirmation d'installation du système -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Permission privilégiée (priv-app) -->
     <!-- Rappels importants pour le déploiement :

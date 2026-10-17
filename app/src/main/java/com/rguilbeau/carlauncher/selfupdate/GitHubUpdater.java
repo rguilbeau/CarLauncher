@@ -1,9 +1,12 @@
 package com.rguilbeau.carlauncher.selfupdate;
 
 import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageInstaller;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -39,6 +42,11 @@ public class GitHubUpdater {
      * URL de l'API GitHub pour récupérer les informations des versions (release) du projet.
      */
     private static final String GITHUB_API_URL = "https://api.github.com/repos/rguilbeau/CarLauncher/releases";
+
+    /**
+     * Action du broadcast interne recevant le résultat de la session d'installation (PackageInstaller).
+     */
+    private static final String ACTION_INSTALL_STATUS = "com.rguilbeau.carlauncher.selfupdate.INSTALL_STATUS";
 
     /**
      * Contexte Android de l'application, utilisé pour accéder au gestionnaire de paquets, aux répertoires locaux et aux Intents.
@@ -160,7 +168,6 @@ public class GitHubUpdater {
                 if (apkFile.exists()) {
                     postStatus("Installation de " + release.version + "...");
                     installApkSilently(apkFile);
-                    postSuccess();
                 }
             } catch (Exception e) {
                 CarLog.e(TAG, "Failed to update version", e);
@@ -241,16 +248,63 @@ public class GitHubUpdater {
             session.fsync(out);
         }
 
-        Intent intent = new Intent(context, context.getClass());
-        PendingIntent pendingIntent = PendingIntent.getActivity(
+        // Le résultat de l'installation (succès, échec ou confirmation utilisateur requise) est
+        // renvoyé par le système via ce broadcast : le PendingIntent doit être mutable pour
+        // que le système puisse y ajouter les extras EXTRA_STATUS / EXTRA_INTENT.
+        registerInstallStatusReceiver();
+        Intent intent = new Intent(ACTION_INSTALL_STATUS).setPackage(context.getPackageName());
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(
                 context,
-                0,
+                sessionId,
                 intent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE
         );
 
         session.commit(pendingIntent.getIntentSender());
         session.close();
+    }
+
+    /**
+     * Enregistre le récepteur du résultat de la session d'installation.
+     * Gère la demande de confirmation utilisateur (app non privilégiée) et remonte les échecs à l'UI.
+     */
+    private void registerInstallStatusReceiver() {
+        Context appContext = context.getApplicationContext();
+        BroadcastReceiver receiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context ctx, Intent intent) {
+                int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+                String message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+
+                if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                    // Permission INSTALL_PACKAGES non accordée : le système demande une confirmation
+                    CarLog.w(TAG, "Install requires user confirmation");
+                    Intent confirmIntent = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+                    if (confirmIntent != null) {
+                        confirmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        ctx.startActivity(confirmIntent);
+                    }
+                    return;
+                }
+
+                appContext.unregisterReceiver(this);
+
+                if (status == PackageInstaller.STATUS_SUCCESS) {
+                    CarLog.i(TAG, "Install succeeded");
+                    postSuccess();
+                } else {
+                    CarLog.e(TAG, "Install failed. Status: " + status + ", message: " + message);
+                    postError("Échec de l'installation (" + status + ") : " + message);
+                }
+            }
+        };
+
+        IntentFilter filter = new IntentFilter(ACTION_INSTALL_STATUS);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            appContext.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            appContext.registerReceiver(receiver, filter);
+        }
     }
 
     /**
