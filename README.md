@@ -4,7 +4,11 @@
 
 
 ## Fonctionnalités Principales
-- **Tableau de bord dynamique :** L'interface est construite autour d'un système de "cartes" autonomes s'actualisant en temps réel. Elles regroupent toutes les informations essentielles à la conduite : vitesse et régime moteur (RPM), temps et distance du trajet, météo locale, guidage GPS en cours, et lecteur multimédia.
+- **Tableau de bord dynamique :** L'interface (thème sombre) est construite autour d'un système de "cartes" autonomes s'actualisant en temps réel. Elles regroupent toutes les informations essentielles à la conduite : vitesse avec arc de régime moteur, temps et distance du trajet du jour, heure et météo, guidage GPS en cours, et lecteur multimédia. Les chiffres utilisent la police « Compteur 407 », retouchée pour ressembler au compteur de la voiture, et la couleur d'accent se choisit dans les Paramètres.
+
+- **Climatisation :** Une barre clim affiche l'état lu sur le bus CAN (températures, répartition de chaque côté, soufflerie, AUTO, flux d'air, désembuage avant et arrière). Son interrupteur A/C pilote la clim via l'appli de l'autoradio, avec un état « en cours » en attendant la confirmation du véhicule. Quand une autre application est au premier plan (Maps, Spotify...), la barre s'affiche par-dessus quelques secondes à chaque changement de réglage. Elle remplace la popup clim d'origine de l'autoradio.
+
+- **Messages du véhicule :** Les alertes du véhicule (informations, avertissements, dangers) s'affichent en surimpression, par-dessus n'importe quelle application.
 
 - **Reprise automatique de la musique (Autoplay) :** Au démarrage du véhicule, le launcher force automatiquement la reprise de la lecture en arrière-plan sur le lecteur multimédia défini par l'utilisateur dans les paramètres (Spotify, YouTube Music, etc.), sans nécessiter la moindre action manuelle.
 
@@ -19,31 +23,39 @@ graph TD
         CAN["Bus CAN Confort<br/>(Adaptateur CANable USB / Simulateur en dev)"]
         GPS["Position GPS<br/>(API Android Location)"]
         ANDROID["Notifications Android<br/>(Média & Maps)"]
+        QF["Appli QF de l'autoradio<br/>(Commande A/C vers le boîtier CAN)"]
     end
 
     subgraph SERVICES ["2. Services d'Arrière-Plan"]
-        SERVICE_CAN["Service Télémétrie<br/>(Vitesse, RPM, Contact, Kilométrage)"]
+        SERVICE_CAN["Service Télémétrie<br/>(Vitesse, RPM, Contact, Kilométrage, Clim, Messages)"]
         SERVICE_TRIP["Service Trajet<br/>(Distance, Chrono)"]
         SERVICE_NOTIF["Service Notification<br/>(Musique, Navigation Maps)"]
     end
 
-    subgraph ACTIVITIES ["3. Vues & Activités"]
+    subgraph OVERLAYS ["3. Overlays (par-dessus les autres applis)"]
+        POPUP["PopupService<br/>(Messages du véhicule)"]
+        CLIM_OVERLAY["ClimOverlayService<br/>(Barre clim sur changement de réglage)"]
+    end
+
+    subgraph ACTIVITIES ["4. Vues & Activités"]
         MAIN["MainActivity<br/>(Tableau de bord)"]
         DRAWER["AppDrawerActivity<br/>(Tiroir d'applications)"]
         LOGS["LogViewerActivity<br/>(Historique & Export QR Code)"]
     end
 
-    subgraph CARDS ["4. Cartes & Widgets UI"]
-        CARD_SPEED["CardSpeed<br/>(Vitesse & RPM)"]
+    subgraph CARDS ["5. Cartes & Widgets UI"]
+        CARD_WEATHER["CardWeather<br/>(Heure, Météo & Jour/Nuit)"]
+        CARD_SPEED["CardSpeed<br/>(Vitesse & arc de régime)"]
         CARD_TRIP["CardTrip<br/>(Distance & Temps)"]
         CARD_MUSIC["CardMusic<br/>(Lecteur audio)"]
         CARD_MAPS["CardMaps<br/>(Guidage GPS)"]
-        CARD_WEATHER["CardWeather<br/>(Météo & Ville)"]
         CARD_BUTTON["CardButton<br/>(Bouton Configurable)"]
+        CARD_CLIM["CardClim<br/>(Barre clim & interrupteur A/C)"]
     end
 
-    subgraph STRATEGY ["5. Stratégies de Bouton"]
-        STRAT_DRAWER["AppDrawerStrategy<br/>(Ouvre le tiroir d'apps)"]
+    subgraph STRATEGY ["6. Stratégies de Bouton"]
+        STRAT_ACTIVITY["ActivityRunnerStrategy<br/>(Ouvre une activité, ex : tiroir d'apps)"]
+        STRAT_SETTINGS["LauncherSettingsStrategy<br/>(Popup Paramètres)"]
         STRAT_DAYNIGHT["DayNightStrategy<br/>(Bascule luminosité Min/Max)"]
         STRAT_SHORTCUT["ShortcutStrategy<br/>(Lanceur d'app configurée)"]
     end
@@ -53,18 +65,24 @@ graph TD
     GPS --> SERVICE_TRIP
     ANDROID --> SERVICE_NOTIF
 
-%% Connexions Services -> Cartes
+%% Connexions Services -> Cartes et overlays
     SERVICE_CAN --> CARD_SPEED
+    SERVICE_CAN --> CARD_CLIM
     SERVICE_CAN --> SERVICE_TRIP
+    SERVICE_CAN --> POPUP
+    SERVICE_CAN --> CLIM_OVERLAY
     SERVICE_TRIP --> CARD_TRIP
     SERVICE_NOTIF --> CARD_MUSIC
     SERVICE_NOTIF --> CARD_MAPS
+    CLIM_OVERLAY --> CARD_CLIM
+    CARD_CLIM --> QF
 
 %% Conteneur principal
     MAIN --> CARDS
 
 %% Connexion CardButton aux Stratégies
-    CARD_BUTTON --> STRAT_DRAWER
+    CARD_BUTTON --> STRAT_ACTIVITY
+    CARD_BUTTON --> STRAT_SETTINGS
     CARD_BUTTON --> STRAT_DAYNIGHT
     CARD_BUTTON --> STRAT_SHORTCUT
 
@@ -73,13 +91,18 @@ graph TD
     style CARDS fill:#fff2cc,stroke:#d6b656,stroke-width:2px
     style STRATEGY fill:#e1d5e7,stroke:#9673a6,stroke-width:2px
     style ACTIVITIES fill:#d5e8d4,stroke:#82b366,stroke-width:2px
+    style OVERLAYS fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px
 ```
 
 Ce schéma résume le fonctionnement global du Car Launcher, structuré en couches indépendantes pour garantir modularité et réactivité.
 
-En amont, les **services d'arrière-plan** interceptent les événements système et réseau (trame CANbus du véhicule, coordonnées GPS, notifications) pour les traiter en tâche de fond. Les **cartes UI** s'abonnent directement à ces services et mettent à jour leurs affichages de manière autonome (vitesse, trajet, lecteur multimédia, navigation et météo).
+En amont, les **services d'arrière-plan** interceptent les événements système et réseau (trame CANbus du véhicule, coordonnées GPS, notifications) pour les traiter en tâche de fond. Les **cartes UI** s'abonnent directement à ces services et mettent à jour leurs affichages de manière autonome (vitesse, trajet, clim, lecteur multimédia, navigation et météo).
 
-L'interactivité repose sur le **Design Pattern Strategy** : la carte bouton (`CardButton`) délègue son comportement à la stratégie configurée (`AppDrawerStrategy`, `DayNightStrategy` ou `ShortcutStrategy`). Cela permet d'ajouter ou de modifier des fonctionnalités de boutons sans toucher au code de l'interface graphique.
+Deux **overlays** s'affichent par-dessus les autres applications (fenêtres `TYPE_APPLICATION_OVERLAY`, sans voile : les appuis à côté passent à l'application en dessous) : les messages du véhicule (`PopupService`) et la barre clim (`ClimOverlayService`), qui réutilise la même `CardClim` que l'accueil et ne s'affiche que lorsque l'accueil n'est pas visible (`HomeVisibility`).
+
+L'interactivité repose sur le **Design Pattern Strategy** : la carte bouton (`CardButton`) délègue son comportement à la stratégie configurée (`ActivityRunnerStrategy`, `LauncherSettingsStrategy`, `DayNightStrategy` ou `ShortcutStrategy`). Cela permet d'ajouter ou de modifier des fonctionnalités de boutons sans toucher au code de l'interface graphique.
+
+La maquette de référence de l'interface (couleurs, tailles, états de chaque composant) se trouve dans `docs/maquette` (voir son `README.md`).
 
 ## Extraction Matérielle (`hardware_dump`)
 
@@ -157,7 +180,7 @@ Le launcher se met à jour lui-même en téléchargeant la dernière release Git
 * `DeviceEnvironment.isProd()` (`utils/DeviceEnvironment.java`) vérifie la présence d'un fichier marqueur : `/system/etc/carlauncher_prod`.
 * Ce marqueur n'est déposé **que** par `install.bat`, lors du flash en `priv-app`, et seulement après confirmation explicite dans le script ("Est-ce que ce device est le VRAI device de PRODUCTION ?"). Étant dans `/system`, il survit aux mises à jour de l'application (y compris via le Self-Update).
 * `NeonClient` choisit `BuildConfig.PROD_DB_URL` ou `BuildConfig.DEV_DB_URL` selon `DeviceEnvironment.isProd()`.
-* Sur tout device non marqué prod, un badge rouge **"DEV"** s'affiche en bas de l'écran d'accueil pour visualiser immédiatement l'environnement actif.
+* Sur tout device non marqué prod, un badge rouge **"DEV"** s'affiche à côté du numéro de version, en bas de la popup Paramètres, pour visualiser l'environnement actif.
 
 Conséquence pratique : installer/tester l'APK (y compris la release GitHub officielle) sur un émulateur ou un device de test ne touchera **jamais** la base de production, sauf à avoir explicitement répondu "oui" à la question de `install.bat` sur ce device.
 
@@ -242,6 +265,14 @@ Pour développer et tester l'application sur PC dans des conditions stables :
 * **Version Android :** API 33 (Android 13)
 * **Image système :** Google APIs Intel x86_64 (ou arm64) System Image
 
+L'autoradio affiche en **1280 × 720 à 160 dpi** (1 dp = 1 px), la résolution de la maquette. Pour retrouver le même rendu sur l'émulateur, une fois démarré :
+
+```bash
+adb shell wm size 1280x720
+adb shell wm density 160
+```
+*(retour au réglage d'origine : `adb shell wm size reset` et `adb shell wm density reset`)*
+
 > **Note sur le système et l'émulateur :** Bien que l'autoradio physique soit vendu sous la mention « Android 13 », l'extraction de ses propriétés système (`build.prop`) confirme qu'il s'agit en réalité d'un **Android 10 (API 29)** maquillé par le constructeur. Cependant, les images système d'Android 10 sur émulateur présentant trop d'instabilités matérielles et de bugs bloquants (notamment des crashs de mémoire avec Google Maps), l'environnement de développement sur PC est configuré sous **Android 13 (API 33)** pour garantir un confort de travail optimal.
 #### Déverrouillage de l'émulateur
 
@@ -307,6 +338,7 @@ Pour lancer l'installation, exécuter le script `install.bat`.
 Le script va :
 - Transférer l'APK dans la partition système (`/system/priv-app/`)
 - Copier le fichier des permissions `privapp-permissions-carlauncher.xml` dans `/system/etc/permissions/`
+- Désactiver la popup clim de l'autoradio (`settings put system KeyAcPopupWindow 1`), remplacée par la barre clim du launcher
 - Redémarrer la machine automatiquement pour appliquer les droits.
 
 ### Vérification de l'installation
@@ -324,7 +356,7 @@ Pour s'assurer que l'installation en `priv-app` a fonctionné :
 
 ## Télémétrie (Bus CAN)
 
-La télémétrie (vitesse, régime moteur, contact, kilométrage) est lue directement sur le bus CAN **Confort** (125 kbps) du véhicule, exposée par `TelemetryService` (`service/telemetry/`) sous forme de `Property<T>` observables regroupées dans `VehicleData` :
+La télémétrie (vitesse, régime moteur, contact, kilométrage, température extérieure, état de la clim, messages du véhicule) est lue directement sur le bus CAN **Confort** (125 kbps) du véhicule, exposée par `TelemetryService` (`service/telemetry/`) sous forme de `Property<T>` observables regroupées dans `VehicleData` :
 
 ```java
 VehicleData data = telemetryService.getData();
@@ -335,10 +367,24 @@ data.speed.bind(this::onSpeedChanged);
 ### Architecture
 
 * `CanBus` résout, au démarrage, les décodeurs de trames (`Frame`) disponibles pour le véhicule ciblé (`FrameResolver`, registre statique indexé par `Vehicle`), puis démarre un `CanReader`.
-* Chaque `Frame` (ex: `Frame0B6`, `Frame0F6` pour la Peugeot 407) décode les octets d'une trame CAN précise et met à jour `VehicleData` — un seul point de vérité, partagé par toute l'app.
+* Chaque `Frame` (pour la Peugeot 407 : `Frame0B6` régime et vitesse, `Frame0F6` contact, kilométrage et température extérieure, `Frame1A1` messages du véhicule, `Frame1D0`, `Frame1E3` et `Frame227` clim) décode les octets d'une trame CAN précise et met à jour `VehicleData` — un seul point de vérité, partagé par toute l'app.
 * `CanReader` a deux implémentations, choisies par `TelemetryService` selon `DeviceEnvironment.isProd()` :
   * **`CanableReader`** (production) : lit un adaptateur [CANable](https://canable.io) branché en USB via `usb-serial-for-android` (protocole SLCAN, écoute seule/Listen-Only à 125 kbps). Gère la demande de permission USB ainsi que la reconnexion automatique (branchement/débranchement détectés en temps réel, nouvel essai après une erreur de lecture).
-  * **`ReaderSimulatorPeugeot407`** (dev/test — actif par défaut sur tout device non marqué prod) : génère de fausses trames CAN 0B6/0F6, avec le même encodage que les trames réelles, et les fait décoder par les vrais `Frame` : toute la chaîne est exercée sans adaptateur ni véhicule branché. Le kilométrage simulé, lui, est persisté (SharedPreferences) comme un vrai odomètre — il ne repart jamais de zéro entre deux lancements de l'app. La température extérieure est initialisée à 20 °C au démarrage du simulateur.
+  * **`ReaderSimulatorPeugeot407`** (dev/test — actif par défaut sur tout device non marqué prod) : génère de fausses trames CAN (0B6, 0F6, 1A1, 1D0, 1E3, 227), avec le même encodage que les trames réelles, et les fait décoder par les vrais `Frame` : toute la chaîne est exercée sans adaptateur ni véhicule branché. Le kilométrage simulé, lui, est persisté (SharedPreferences) comme un vrai odomètre — il ne repart jamais de zéro entre deux lancements de l'app. La température extérieure est initialisée à 20 °C au démarrage du simulateur.
+
+### Climatisation
+
+L'état de la clim (`VehicleData.clim`, objet `ClimState`) est reconstitué à partir de trois trames, relevées en voiture (détail du décodage et protocole de relevé dans `docs/can-session.md`) :
+
+| Trame | Contenu |
+|---|---|
+| `1E3` | Valeurs affichées, sans retard : températures conducteur / passager, répartition de chaque côté |
+| `1D0` | Valeurs appliquées : clim arrêtée, soufflerie (crans et AUTO), flux d'air (auto / intérieur / extérieur), désembuage avant, A/C |
+| `227` | Désembuage arrière (lunette chauffante) |
+
+Le launcher n'émet **rien** sur le bus. L'interrupteur A/C passe par le service exporté de l'appli CAN de l'autoradio (`com.qf.vehicle`), qui relaie la commande au boîtier CAN (`QfClimCommand`). Ce mécanisme dépend de l'interface interne de cette appli (trouvée par décompilation) : à revérifier si l'A/C ne répond plus après une mise à jour de l'autoradio.
+
+Pour la rétro-ingénierie de nouvelles trames, un sniffer CAN est pilotable par `adb` (`CanSnifferReceiver`), et le script `can-session.bat` guide une séance de relevé en voiture.
 
 ### Simulation et tests ADB
 
@@ -375,5 +421,12 @@ adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SHOW_POPUP_M
 adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.HIDE_POPUP_MESSAGE
 ```
 *(`value` est le code hexadécimal du message, préfixe `0x` optionnel — voir la table de `Frame1A1`, ex : `D8` = « Risque de verglas ». Les trajets n'émettent pas cette trame : un message affiché reste visible jusqu'au masquage ou à sa fermeture par l'utilisateur)*
+
+* **Changer l'état de la clim** (émet les trames 1D0 et 1E3, plus 227 si `rear` est donné ; tous les extras sont optionnels) :
+
+```bash
+adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SET_CLIM --ei fan 3 --ez fan_auto false --ei dist_left 5 --ei dist_right 3 --es air auto --ez demist false --ez ac true --ei temp_left 12 --ei temp_right 13 --ez rear false
+```
+*(`fan` 0 à 8, 0 = clim arrêtée ; `dist_left` / `dist_right` : 0 auto, 2 pieds, 3 aérateurs, 4 pare-brise, 5 aérateurs + pieds, 6 pare-brise + pieds, 8 les trois ; `air` : auto, interior ou exterior ; `temp_left` / `temp_right` : 0 = MIN, 6 à 16 = 18,5 à 23,5 °C, 22 = MAX. Si l'accueil n'est pas visible, un changement affiche la barre clim en overlay)*
 
 > **Note :** ce canal de contrôle n'existe que lorsque `ReaderSimulatorPeugeot407` est instancié (jamais en production, voir `DeviceEnvironment.isProd()` ci-dessus) — son receiver est donc volontairement exporté (atteignable par `adb`), sans risque hors d'un device de dev/test.
