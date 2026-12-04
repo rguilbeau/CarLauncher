@@ -34,6 +34,11 @@
     <!-- Adaptateur CANable branché en USB (lecture du bus CAN du véhicule) -->
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
 
+    <!-- Service CAN de l'autoradio QF (commande A/C, voir QfClimCommand) -->
+    <queries>
+        <package android:name="com.qf.vehicle" />
+    </queries>
+
     <application
         android:name=".CarLauncherApp"
         android:allowBackup="true"
@@ -118,6 +123,12 @@
         <!-- Service d'arrière-plan affichant en overlay les messages d'information du véhicule (trame CAN 1A1) -->
         <service
             android:name=".service.popup.PopupService"
+            android:enabled="true"
+            android:exported="false" />
+
+        <!-- Service d'arrière-plan affichant la barre clim en overlay quand l'accueil n'est pas visible (changement de réglage) -->
+        <service
+            android:name=".service.overlay.ClimOverlayService"
             android:enabled="true"
             android:exported="false" />
 

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Barre clim en overlay</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #1C2229; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+
+<!-- Une autre appli au premier plan (appli de navigation quelconque, dessin neutre) -->
+<svg aria-hidden="true" width="1280" height="720" viewBox="0 0 1280 720" style="position: absolute; left: 0; top: 0">
+<rect width="1280" height="720" fill="#1C2229"></rect>
+<path d="M0 260 H1280 M0 470 H1280 M300 0 V720 M760 0 V720 M1080 0 V720" stroke="#2C343E" stroke-width="18" fill="none"></path>
+<path d="M0 150 L1280 380 M120 720 L620 0 M900 720 L1280 520" stroke="#262D36" stroke-width="10" fill="none"></path>
+<rect x="340" y="300" width="380" height="130" rx="6" fill="#1F3A2C"></rect>
+<rect x="800" y="40" width="240" height="180" rx="6" fill="#1F3A2C"></rect>
+<path d="M300 720 V470 H760 V260 H1080 V120" stroke="#4C8DFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+<circle cx="300" cy="560" r="16" fill="#4C8DFF" stroke="#F2F4F7" stroke-width="4"></circle>
+</svg>
+<div style="position: absolute; left: 20px; top: 124px; padding: 18px 24px; border-radius: 20px; background: #0F5132; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 34px; font-weight: 700">300 m</span>
+<span style="font-size: 20px; font-weight: 500; color: #CFE8DA">Tourner à droite</span>
+</div>
+
+<!-- Bande réservée à l'overlay Android (n'existe pas dans l'app) -->
+<sc-if value="{{zoneOverlay}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 108px; box-sizing: border-box; border: 2px dashed #3A424D; display: flex; align-items: center; justify-content: center; color: #5B6573; font-size: 15px">Zone overlay Android (108 px)</div>
+</sc-if>
+
+<!-- Démonstration (n'existe pas dans l'app) : simule un changement de réglage clim -->
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{simulate}}" style="position: absolute; right: 20px; top: 124px; height: 48px; padding: 0 18px; box-sizing: border-box; border: 2px dashed #5B6573; border-radius: 14px; background: rgba(7, 9, 11, 0.85); color: #C9CED6; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Démo : changer la soufflerie</button>
+</sc-if>
+
+<!-- Barre clim en overlay : même place et même taille que sur l'accueil, ombre pour la détacher de l'appli.
+     Apparition / disparition comme les messages véhicule : fondu + glissement de 48 px (_20sdp), 250 ms,
+     ici depuis le bas puisque la barre est en bas. Masquée 4 s après le dernier changement. -->
+<div aria-hidden="{{hiddenAria}}" style="position: absolute; left: 20px; top: 604px; width: 1240px; height: 96px; border-radius: 28px; box-shadow: 0 0 0 1px #2A313B, 0 12px 40px rgba(0, 0, 0, 0.6); opacity: {{opacity}}; transform: translateY({{shift}}); transition: opacity 250ms, transform 250ms; pointer-events: {{pointer}}">
+<dc-import name="ClimBar" fan="{{fan}}" distrib-g="Aérateurs" distrib-d="Aérateurs" ac="{{ac}}" hint-size="1240px,96px"></dc-import>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"visible":{"editor":"boolean","default":true},"fan":{"editor":"int","min":0,"max":8,"step":1,"default":5},"ac":{"editor":"boolean","default":true},"zoneOverlay":{"editor":"boolean","default":true},"demo":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // shown : null = suit la propriété « visible » ; fanDemo : null = suit la propriété « fan »
+    this.state = { shown: null, fanDemo: null };
+    this.hideTimer = null;
+  }
+  renderVals() {
+    const B = (v) => v === true || v === 'true';
+    const p = this.props;
+    const visibleProp = p.visible === undefined ? true : B(p.visible);
+    const shown = this.state.shown === null ? visibleProp : this.state.shown;
+    const fan = this.state.fanDemo === null ? Number(p.fan ?? 5) : this.state.fanDemo;
+    return {
+      opacity: shown ? 1 : 0,
+      shift: shown ? '0px' : '48px',
+      pointer: shown ? 'auto' : 'none',
+      hiddenAria: shown ? 'false' : 'true',
+      fan: fan,
+      ac: p.ac === undefined ? true : B(p.ac),
+      zoneOverlay: p.zoneOverlay === undefined ? true : B(p.zoneOverlay),
+      demo: p.demo === undefined ? true : B(p.demo),
+      // Un changement : la barre apparaît (ou reste) et le délai de 4 s repart de zéro
+      simulate: () => {
+        clearTimeout(this.hideTimer);
+        this.setState({ shown: true, fanDemo: fan >= 8 ? 1 : fan + 1 });
+        this.hideTimer = setTimeout(() => this.setState({ shown: false }), 4000);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

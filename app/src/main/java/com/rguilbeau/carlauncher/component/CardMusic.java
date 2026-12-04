@@ -1,52 +1,54 @@
 package com.rguilbeau.carlauncher.component;
 
-import android.animation.ArgbEvaluator;
-import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.cardview.widget.CardView;
-import androidx.core.graphics.ColorUtils;
-import androidx.palette.graphics.Palette;
 
 import com.rguilbeau.carlauncher.R;
 import com.rguilbeau.carlauncher.component.button_strategy.ButtonStrategy;
 import com.rguilbeau.carlauncher.component.button_strategy.ShortcutStrategy;
+import com.rguilbeau.carlauncher.manager.AccentManager;
 import com.rguilbeau.carlauncher.manager.AutoPlayManager;
 import com.rguilbeau.carlauncher.service.notification.NotificationService;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
+import com.rguilbeau.carlauncher.utils.prefskey.PerfsKey;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
- * Composant d'interface utilisateur autonome gérant l'affichage du lecteur multimédia.
+ * Composant d'interface utilisateur autonome gérant l'affichage du lecteur multimédia
+ * (docs/maquette/MusicCard.dc.html).
  * <p>
  * Reçoit les mises à jour des métadonnées des sessions actives et gère les interactions
- * manuelles des boutons (Play, Pause, Suivant, Précédent).
- * Applique dynamiquement une couleur de fond au CardView lorsqu'une pochette est disponible.
+ * manuelles des boutons (Play, Pause, Suivant, Précédent). Affiche la progression du morceau
+ * quand le lecteur fournit sa durée. Le fond de la carte reste gris quelle que soit la pochette.
  * </p>
  *
  * @author rguilbeau
- * @version 3.2
+ * @version 4.0
  */
 @SuppressLint("SetTextI18n")
 public class CardMusic extends FrameLayout implements View.OnClickListener, View.OnLongClickListener {
@@ -57,25 +59,14 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
     private static final String TAG = "CardMusic";
 
     /**
-     * Opacité appliquée à la pochette d'album par défaut lorsqu'aucune illustration n'est disponible.
+     * Type de raccourci (clé de préférence) de l'application musicale choisie par appui long.
      */
-    private static final float DEFAULT_ALBUM_ALPHA = 1.0f;
+    private static final String SHORTCUT_TYPE = "music";
 
     /**
-     * Opacité appliquée à la pochette d'album lorsqu'une image d'album est affichée,
-     * permettant de laisser transparaître le fond coloré.
+     * Intervalle de rafraîchissement de la progression pendant la lecture.
      */
-    private static final float ACTIVE_ALBUM_ALPHA = 0.7f;
-
-    /**
-     * Ratio de mélange (blend ratio) entre le fond sombre par défaut et la couleur extraite de la pochette d'album.
-     */
-    private static final float TINT_BLEND_RATIO = 0.4f;
-
-    /**
-     * Couleur de fond par défaut du composant lorsqu'aucune musique n'est en cours de lecture.
-     */
-    private final int DEFAULT_BG_COLOR = Color.parseColor("#121A1A");
+    private static final long PROGRESS_REFRESH_MS = 1000L;
 
     /**
      * Zone de texte affichant le titre de la chanson en cours de lecture.
@@ -88,39 +79,59 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
     private final TextView txtArtist;
 
     /**
-     * Composant graphique affichant la pochette d'album ou l'image par défaut.
+     * Composant graphique affichant la pochette d'album.
      */
     private final ImageView imgAlbum;
 
     /**
-     * Composant graphique affichant l'icône de lecture ou de pause dans le bouton central.
+     * Pochette par défaut (note de musique) affichée sans illustration.
      */
-    private ImageView imgPlayIcon;
+    private final ImageView imgDefaultCover;
 
     /**
-     * Vue racine sous forme de CardView sur laquelle est appliquée la couleur de fond dynamique.
+     * Composant graphique affichant l'icône de lecture ou de pause dans le bouton central.
      */
-    private CardView cardRoot;
+    private final ImageView imgPlayIcon;
 
     /**
      * Zone cliquable regroupant le titre et l'artiste (permet d'ouvrir l'app musicale).
      */
-    private final LinearLayout layoutTextZone;
+    private final View layoutTextZone;
 
     /**
-     * Bouton ou zone cliquable déclenchant la lecture ou la pause.
+     * Groupe des boutons Précédent / Lecture / Suivant.
+     */
+    private final View layoutControls;
+
+    /**
+     * Indicateur affiché à la place des boutons pendant le lancement automatique.
+     */
+    private final View layoutLoading;
+
+    /**
+     * Bloc de progression (barre + temps), masqué si la durée est inconnue.
+     */
+    private final View layoutProgress;
+
+    /**
+     * Barre de progression du morceau (sur 1000).
+     */
+    private final ProgressBar progressMusic;
+
+    /**
+     * Temps écoulé du morceau.
+     */
+    private final TextView txtElapsed;
+
+    /**
+     * Durée totale du morceau.
+     */
+    private final TextView txtDuration;
+
+    /**
+     * Bouton déclenchant la lecture ou la pause.
      */
     private final View btnPlay;
-
-    /**
-     * Bouton ou zone cliquable permettant de passer au morceau suivant.
-     */
-    private final View btnNext;
-
-    /**
-     * Bouton ou zone cliquable permettant de revenir au morceau précédent.
-     */
-    private final View btnPrev;
 
     /**
      * Service système Android gérant l'accès aux sessions multimédias actives.
@@ -138,9 +149,10 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
     private MediaController currentMediaController;
 
     /**
-     * Stratégie de comportement déclenchée lors d'un clic simple ou long sur la carte (ex: ouverture de l'app musicale).
+     * Stratégie de comportement déclenchée lors d'un clic simple ou long sur la zone titre
+     * (ouverture ou choix de l'app musicale).
      */
-    private ButtonStrategy buttonStrategy;
+    private final ButtonStrategy buttonStrategy;
 
     /**
      * Gestionnaire d'Autoplay permettant de lancer l'application musicale si aucune session n'est active.
@@ -148,14 +160,30 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
     private final AutoPlayManager autoPlayManager;
 
     /**
-     * Couleur de fond actuellement appliquée à la carte.
-     */
-    private int currentBackgroundColor = DEFAULT_BG_COLOR;
-
-    /**
      * Écouteur réagissant aux événements de démarrage et d'arrêt de la séquence d'Autoplay pour masquer ou réafficher les contrôles.
      */
     private final AutoPlayManager.AutoPlayListener autoPlayListener;
+
+    /**
+     * Instance stable de l'observateur d'accent, conservée pour pouvoir se désabonner.
+     */
+    private final AccentManager.AccentListener accentListener;
+
+    /**
+     * Handler du thread principal, rafraîchissant la progression pendant la lecture.
+     */
+    private final Handler progressHandler = new Handler(Looper.getMainLooper());
+
+    /**
+     * Tâche de rafraîchissement périodique de la progression.
+     */
+    private final Runnable progressTicker = new Runnable() {
+        @Override
+        public void run() {
+            updateProgressUI();
+            progressHandler.postDelayed(this, PROGRESS_REFRESH_MS);
+        }
+    };
 
     /**
      * Écouteur notifié lors de l'apparition, la modification ou la suppression de sessions média actives sur le système.
@@ -198,107 +226,63 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
         txtSongTitle = findViewById(R.id.txtSongTitle);
         txtArtist = findViewById(R.id.txtArtist);
         imgAlbum = findViewById(R.id.imgAlbum);
+        imgDefaultCover = findViewById(R.id.imgDefaultCover);
         layoutTextZone = findViewById(R.id.layoutTextZone);
-
+        layoutControls = findViewById(R.id.layoutControls);
+        layoutLoading = findViewById(R.id.layoutLoading);
+        layoutProgress = findViewById(R.id.layoutProgress);
+        progressMusic = findViewById(R.id.progressMusic);
+        txtElapsed = findViewById(R.id.txtElapsed);
+        txtDuration = findViewById(R.id.txtDuration);
         btnPlay = findViewById(R.id.btnPlay);
-        btnNext = findViewById(R.id.btnNext);
-        btnPrev = findViewById(R.id.btnPrev);
+        imgPlayIcon = (ImageView) ((FrameLayout) btnPlay).getChildAt(0);
 
         autoPlayListener = isRunning -> post(() -> {
             if (isRunning) {
-                if (txtSongTitle != null) txtSongTitle.setText("Lancement de la musique...");
-                if (txtArtist != null) txtArtist.setText("Patientez...");
-
-                resetDefaultAlbumVisuals();
-
-                if (btnPlay != null) btnPlay.setVisibility(View.INVISIBLE);
-                if (btnNext != null) btnNext.setVisibility(View.INVISIBLE);
-                if (btnPrev != null) btnPrev.setVisibility(View.INVISIBLE);
+                showLoading();
+            } else if (currentMediaController != null) {
+                updateMediaUI(currentMediaController.getMetadata());
             } else {
-                if (btnPlay != null) btnPlay.setVisibility(View.VISIBLE);
-                if (btnNext != null) btnNext.setVisibility(View.VISIBLE);
-                if (btnPrev != null) btnPrev.setVisibility(View.VISIBLE);
-
-                if (currentMediaController != null) {
-                    updateMediaUI(currentMediaController.getMetadata());
-                } else {
-                    updateActiveMediaController(null);
-                }
+                updateActiveMediaController(null);
             }
         });
 
-        if (btnPlay instanceof ImageView) {
-            imgPlayIcon = (ImageView) btnPlay;
-        } else if (btnPlay instanceof ViewGroup) {
-            View child = ((ViewGroup) btnPlay).getChildAt(0);
-            if (child instanceof ImageView) {
-                imgPlayIcon = (ImageView) child;
+        accentListener = color -> {
+            ColorStateList tint = ColorStateList.valueOf(color);
+            btnPlay.setBackgroundTintList(tint);
+            progressMusic.setProgressTintList(tint);
+            for (int id : new int[]{R.id.dot1, R.id.dot2, R.id.dot3}) {
+                findViewById(id).setBackgroundTintList(tint);
             }
-        }
+        };
 
         mediaSessionManager = (MediaSessionManager) context.getSystemService(Context.MEDIA_SESSION_SERVICE);
         notificationServiceComponent = new ComponentName(context, NotificationService.class);
         autoPlayManager = new AutoPlayManager(context);
 
-        if (btnPlay != null) btnPlay.setOnClickListener(v -> play());
-        if (btnNext != null) btnNext.setOnClickListener(v -> next());
-        if (btnPrev != null) btnPrev.setOnClickListener(v -> previous());
+        btnPlay.setOnClickListener(v -> play());
+        findViewById(R.id.btnNext).setOnClickListener(v -> next());
+        findViewById(R.id.btnPrev).setOnClickListener(v -> previous());
 
-        cardRoot = findViewById(R.id.card_root);
-        buttonStrategy = new ShortcutStrategy("music");
+        buttonStrategy = new ShortcutStrategy(SHORTCUT_TYPE);
 
-        // On applique les listeners de clic uniquement sur la zone supérieure (TextZone)
-        if (layoutTextZone != null) {
-            layoutTextZone.setOnClickListener(this);
-            layoutTextZone.setOnLongClickListener(this);
-        } else {
-            CarLog.e(TAG, "ID layoutTextZone non trouvé dans CardMusic");
-        }
+        // Les clics ouvrent / choisissent l'app musicale uniquement depuis la zone titre
+        layoutTextZone.setOnClickListener(this);
+        layoutTextZone.setOnLongClickListener(this);
 
-//        // --- DEBUT TEST VISUEL BOUCLE ---
-//        // Commenter ou décommenter pour tester les covers
-//        int[] testCovers = new int[]{
-//                R.drawable.test_cover_1,
-//                R.drawable.test_cover_2,
-//                R.drawable.test_cover_3
-//        };
-//
-//        Handler testHandler = new Handler(Looper.getMainLooper());
-//        Runnable testRunnable = new Runnable() {
-//            int index = 0;
-//
-//            @Override
-//            public void run() {
-//                int resId = testCovers[index];
-//                Bitmap testCover = BitmapFactory.decodeResource(getResources(), resId);
-//
-//                if (txtSongTitle != null) txtSongTitle.setText("Titre de Test " + (index + 1));
-//                if (txtArtist != null) txtArtist.setText("Artiste " + (index + 1));
-//
-//                if (imgAlbum != null && testCover != null) {
-//                    imgAlbum.setImageBitmap(testCover);
-//                    imgAlbum.setAlpha(ACTIVE_ALBUM_ALPHA);
-//                    extractAndApplyDynamicColor(testCover);
-//                }
-//
-//                index = (index + 1) % testCovers.length;
-//                testHandler.postDelayed(this, 4000);
-//            }
-//        };
-//
-//        testHandler.postDelayed(testRunnable, 1000);
-//        // --- FIN TEST VISUEL BOUCLE ---
+        showIdle();
     }
 
     /**
      * Appelée lorsque la vue est attachée à une fenêtre.
-     * S'abonne aux événements d'Autoplay et enregistre l'écouteur de sessions médias auprès du système.
+     * S'abonne à l'Autoplay, à l'accent et aux sessions média actives.
      */
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
 
         AutoPlayManager.addListener(autoPlayListener);
+        AccentManager.addListener(getContext(), accentListener);
 
         if (mediaSessionManager != null) {
             try {
@@ -314,9 +298,10 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
     }
 
     /**
-     * Mettre à jour le contrôleur média actif à partir de la liste des sessions multimédias disponibles.
+     * Sélectionne le premier contrôleur média actif et s'y abonne, ou affiche l'état « aucune
+     * musique » si aucune session n'est active.
      *
-     * @param controllers Liste des contrôleurs média actifs transmis par le système.
+     * @param controllers Les contrôleurs des sessions actives (peut être null).
      */
     private void updateActiveMediaController(@Nullable List<MediaController> controllers) {
         if (currentMediaController != null) {
@@ -333,52 +318,45 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
             currentMediaController = null;
             post(() -> {
                 if (AutoPlayManager.isRunning()) {
-                    if (txtSongTitle != null) txtSongTitle.setText("Lancement de la musique...");
-                    if (txtArtist != null) txtArtist.setText("Patientez...");
+                    showLoading();
                 } else {
-                    if (txtSongTitle != null) txtSongTitle.setText("Aucune musique");
-                    if (txtArtist != null) txtArtist.setText("--");
+                    showIdle();
                 }
-
-                if (imgPlayIcon != null)
-                    imgPlayIcon.setImageResource(R.drawable.ic_button_music_play);
-
-                resetDefaultAlbumVisuals();
             });
         }
     }
 
     /**
-     * Met à jour l'icône de lecture/pause en fonction de l'état de lecture actuel (PLAYING / PAUSED).
+     * Met à jour l'icône du bouton central et (re)lance le rafraîchissement de la progression.
      *
-     * @param state L'état de lecture transmis par le MediaController.
+     * @param state Le nouvel état de lecture (peut être null).
      */
     private void updatePlaybackStateUI(@Nullable PlaybackState state) {
         boolean isPlaying = state != null && state.getState() == PlaybackState.STATE_PLAYING;
         post(() -> {
-            if (imgPlayIcon != null) {
-                imgPlayIcon.setImageResource(isPlaying ? R.drawable.ic_button_music_pause : R.drawable.ic_button_music_play);
+            imgPlayIcon.setImageResource(isPlaying ? R.drawable.ic_ui_music_pause : R.drawable.ic_ui_music_play);
+            progressHandler.removeCallbacks(progressTicker);
+            if (isPlaying) {
+                progressHandler.post(progressTicker);
+            } else {
+                updateProgressUI();
             }
         });
     }
 
     /**
-     * Met à jour les informations textuelles (titre, artiste) et l'illustration d'album à partir des métadonnées reçues.
+     * Met à jour titre, artiste et pochette à partir des métadonnées du morceau.
      *
-     * @param metadata Les métadonnées du morceau en cours de lecture.
+     * @param metadata Les métadonnées (peut être null).
      */
     private void updateMediaUI(@Nullable MediaMetadata metadata) {
         if (metadata == null) {
             post(() -> {
                 if (AutoPlayManager.isRunning()) {
-                    if (txtSongTitle != null) txtSongTitle.setText("Lancement de la musique...");
-                    if (txtArtist != null) txtArtist.setText("Patientez...");
+                    showLoading();
                 } else {
-                    if (txtSongTitle != null) txtSongTitle.setText("Aucune lecture");
-                    if (txtArtist != null) txtArtist.setText("---");
+                    showIdle();
                 }
-
-                resetDefaultAlbumVisuals();
             });
             return;
         }
@@ -394,87 +372,134 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
 
         post(() -> {
             if (AutoPlayManager.isRunning()) {
-                if (txtSongTitle != null) txtSongTitle.setText("Lancement de la musique...");
-                if (txtArtist != null) txtArtist.setText("Patientez...");
-            } else {
-                if (txtSongTitle != null)
-                    txtSongTitle.setText(Objects.requireNonNullElse(title, "Aucune lecture"));
-                if (txtArtist != null) txtArtist.setText(Objects.requireNonNullElse(artist, "--"));
+                showLoading();
+                return;
+            }
+            // Session ouverte sans morceau (lecteur lancé mais rien en lecture)
+            if (title == null && artist == null && finalCover == null) {
+                showIdle();
+                return;
             }
 
-            if (finalCover != null) {
-                if (imgAlbum != null) {
-                    imgAlbum.setImageBitmap(finalCover);
-                    imgAlbum.setAlpha(ACTIVE_ALBUM_ALPHA);
-                }
-                extractAndApplyDynamicColor(finalCover);
-            } else {
-                resetDefaultAlbumVisuals();
-            }
+            showControls(true);
+            txtSongTitle.setText(Objects.requireNonNullElse(title, "Aucune musique"));
+            txtSongTitle.setTextColor(getContext().getColor(R.color.ui_text_primary));
+            txtArtist.setText(Objects.requireNonNullElse(artist, ""));
+            showCover(finalCover);
+            updateProgressUI();
         });
     }
 
     /**
-     * Réinitialise le visuel à son état d'origine (image par défaut et fond sombre).
+     * État « lancement automatique en cours » : boutons masqués, textes d'attente.
      */
-    private void resetDefaultAlbumVisuals() {
-        if (imgAlbum != null) {
-            imgAlbum.setImageResource(R.drawable.default_album);
-            imgAlbum.setAlpha(DEFAULT_ALBUM_ALPHA);
+    private void showLoading() {
+        txtSongTitle.setText("Lancement de la musique…");
+        txtSongTitle.setTextColor(getContext().getColor(R.color.ui_text_tertiary));
+        txtArtist.setText("Patientez…");
+        showCover(null);
+        layoutControls.setVisibility(View.GONE);
+        layoutLoading.setVisibility(View.VISIBLE);
+        layoutProgress.setVisibility(View.INVISIBLE);
+    }
+
+    /**
+     * État « aucune lecture » : invite à lancer la musique, ou à choisir l'appli si aucune
+     * application musicale n'a encore été choisie.
+     */
+    private void showIdle() {
+        boolean hasApp = !getMusicPackage().isEmpty();
+        txtSongTitle.setText(hasApp ? "Aucune musique" : "Aucune appli choisie");
+        txtSongTitle.setTextColor(getContext().getColor(R.color.ui_text_tertiary));
+        txtArtist.setText(hasApp ? "Appuyez sur lecture pour démarrer" : "Appui long ici pour en choisir une");
+        imgPlayIcon.setImageResource(R.drawable.ic_ui_music_play);
+        showCover(null);
+        showControls(false);
+    }
+
+    /**
+     * Réaffiche les boutons (fin du lancement automatique).
+     *
+     * @param withProgress true pour laisser la progression visible (si la durée est connue).
+     */
+    private void showControls(boolean withProgress) {
+        layoutControls.setVisibility(View.VISIBLE);
+        layoutLoading.setVisibility(View.GONE);
+        if (!withProgress) {
+            progressHandler.removeCallbacks(progressTicker);
+            layoutProgress.setVisibility(View.INVISIBLE);
         }
-        animateBackgroundColor(currentBackgroundColor, DEFAULT_BG_COLOR);
     }
 
     /**
-     * Extrait la couleur dominante/vibrante de la pochette et applique une teinte fluide sur le fond de la carte.
+     * Affiche la pochette, ou la pochette par défaut si elle est absente.
      *
-     * @param bitmap La pochette d'album en cours de lecture.
+     * @param cover La pochette (peut être null).
      */
-    private void extractAndApplyDynamicColor(@NonNull Bitmap bitmap) {
-        Palette.from(bitmap).generate(palette -> {
-            if (palette != null) {
-                int vibrantColor = palette.getVibrantColor(
-                        palette.getDominantColor(DEFAULT_BG_COLOR)
-                );
-
-                if (vibrantColor == DEFAULT_BG_COLOR) {
-                    animateBackgroundColor(currentBackgroundColor, DEFAULT_BG_COLOR);
-                    return;
-                }
-
-                int targetColor = ColorUtils.blendARGB(DEFAULT_BG_COLOR, vibrantColor, TINT_BLEND_RATIO);
-                animateBackgroundColor(currentBackgroundColor, targetColor);
-            }
-        });
+    private void showCover(@Nullable Bitmap cover) {
+        if (cover != null) {
+            imgAlbum.setImageBitmap(cover);
+            imgAlbum.setVisibility(View.VISIBLE);
+            imgDefaultCover.setVisibility(View.GONE);
+        } else {
+            imgAlbum.setImageDrawable(null);
+            imgAlbum.setVisibility(View.GONE);
+            imgDefaultCover.setVisibility(View.VISIBLE);
+        }
     }
 
     /**
-     * Anime la transition de couleur du fond du CardView entre la couleur actuelle et la nouvelle couleur.
-     *
-     * @param colorFrom Couleur de départ.
-     * @param colorTo   Couleur cible.
+     * Calcule la position courante du morceau (extrapolée depuis la dernière mise à jour du
+     * lecteur) et met à jour la barre et les temps. Masque la progression si la durée est inconnue.
      */
-    private void animateBackgroundColor(int colorFrom, int colorTo) {
-        if (colorFrom == colorTo) return;
+    private void updateProgressUI() {
+        MediaController controller = currentMediaController;
+        MediaMetadata metadata = controller != null ? controller.getMetadata() : null;
+        PlaybackState state = controller != null ? controller.getPlaybackState() : null;
+        long duration = metadata != null ? metadata.getLong(MediaMetadata.METADATA_KEY_DURATION) : 0;
 
-        ValueAnimator colorAnimation = ValueAnimator.ofObject(new ArgbEvaluator(), colorFrom, colorTo);
-        colorAnimation.setDuration(500);
+        if (duration <= 0 || state == null || state.getPosition() == PlaybackState.PLAYBACK_POSITION_UNKNOWN) {
+            layoutProgress.setVisibility(View.INVISIBLE);
+            return;
+        }
 
-        colorAnimation.addUpdateListener(animator -> {
-            int animatedColor = (int) animator.getAnimatedValue();
-            currentBackgroundColor = animatedColor;
+        long position = state.getPosition();
+        if (state.getState() == PlaybackState.STATE_PLAYING) {
+            long elapsedSinceUpdate = SystemClock.elapsedRealtime() - state.getLastPositionUpdateTime();
+            position += (long) (elapsedSinceUpdate * state.getPlaybackSpeed());
+        }
+        position = Math.max(0, Math.min(duration, position));
 
-            if (cardRoot != null) {
-                cardRoot.setCardBackgroundColor(animatedColor);
-            }
-        });
-
-        colorAnimation.start();
+        progressMusic.setProgress((int) (position * 1000 / duration));
+        txtElapsed.setText(formatTime(position));
+        txtDuration.setText(formatTime(duration));
+        layoutProgress.setVisibility(View.VISIBLE);
     }
 
     /**
-     * Exécute la commande de lecture ou de pause sur la session multimédia active.
-     * Lance l'Autoplay si aucune session n'est connectée.
+     * @param ms Une durée en millisecondes.
+     * @return La durée au format m:ss (ou h:mm:ss au-delà d'une heure).
+     */
+    private static String formatTime(long ms) {
+        long totalSeconds = ms / 1000;
+        long hours = totalSeconds / 3600;
+        long minutes = (totalSeconds % 3600) / 60;
+        long seconds = totalSeconds % 60;
+        return hours > 0
+                ? String.format(Locale.FRANCE, "%d:%02d:%02d", hours, minutes, seconds)
+                : String.format(Locale.FRANCE, "%d:%02d", minutes, seconds);
+    }
+
+    /**
+     * @return Le package de l'application musicale choisie par appui long (vide si aucune).
+     */
+    private String getMusicPackage() {
+        SharedPreferences prefs = getContext().getSharedPreferences(PerfsKey.getPrefsName(), Context.MODE_PRIVATE);
+        return prefs.getString(PerfsKey.ShortcutStrategy.getType(SHORTCUT_TYPE), "");
+    }
+
+    /**
+     * Bascule lecture / pause sur la session active, ou lance l'Autoplay si aucune session.
      */
     public void play() {
         try {
@@ -496,8 +521,7 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
     }
 
     /**
-     * Envoie la commande pour passer au morceau suivant sur la session active.
-     * Lance l'Autoplay si aucune session n'est connectée.
+     * Passe au morceau suivant, ou lance l'Autoplay si aucune session.
      */
     public void next() {
         try {
@@ -513,8 +537,7 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
     }
 
     /**
-     * Envoie la commande pour revenir au morceau précédent sur la session active.
-     * Lance l'Autoplay si aucune session n'est connectée.
+     * Revient au morceau précédent, ou lance l'Autoplay si aucune session.
      */
     public void previous() {
         try {
@@ -530,13 +553,14 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
     }
 
     /**
-     * Appelée lorsque la vue est détachée de la fenêtre.
-     * Se désabonne de tous les écouteurs (Autoplay, MediaController, MediaSessionManager) pour éviter les fuites de mémoire.
+     * Appelée lorsque la vue est détachée : libère les abonnements et la tâche de progression.
      */
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        progressHandler.removeCallbacks(progressTicker);
         AutoPlayManager.removeListener(autoPlayListener);
+        AccentManager.removeListener(accentListener);
         if (autoPlayManager != null) autoPlayManager.stop();
         if (currentMediaController != null)
             currentMediaController.unregisterCallback(mediaCallback);
@@ -550,9 +574,7 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
     }
 
     /**
-     * Intercepte le clic simple sur la zone supérieure de la carte et le délègue à la stratégie de raccourci.
-     *
-     * @param v La vue cliquée.
+     * Tap sur la zone titre : ouvre l'application musicale choisie.
      */
     @Override
     public void onClick(View v) {
@@ -560,10 +582,7 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
     }
 
     /**
-     * Intercepte l'appui long sur la zone supérieure de la carte et le délègue à la stratégie de raccourci.
-     *
-     * @param v La vue ayant reçu l'appui long.
-     * @return true si l'événement a été consommé, false sinon.
+     * Appui long sur la zone titre : choix de l'application musicale.
      */
     @Override
     public boolean onLongClick(View v) {

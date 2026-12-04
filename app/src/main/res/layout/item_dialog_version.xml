@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ligne de la liste des versions (popup Mise à jour) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="57dp"
+    android:background="?android:attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp">
+
+        <TextView
+            android:id="@+id/txtVersion"
+            style="@style/UiText.Number"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textSize="18dp" />
+
+        <TextView
+            android:id="@+id/badgeInstalled"
+            style="@style/UiText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_ui_badge_dev"
+            android:backgroundTint="@color/ui_surface_list"
+            android:fontFamily="@font/inter_semibold"
+            android:paddingStart="10dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="3dp"
+            android:text="Installée"
+            android:textColor="@color/ui_text_tertiary"
+            android:textSize="13dp" />
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_ui_chevron_right"
+            app:tint="@color/ui_text_secondary" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/dividerVersion"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ui_surface_list" />
+</LinearLayout>

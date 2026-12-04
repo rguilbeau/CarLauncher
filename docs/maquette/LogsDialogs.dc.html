@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Journaux — dialogues</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9AA3AF}a:hover{color:#F2F4F7}
+</style>
+</helmet>
+<div style="width: 1704px; height: 760px; box-sizing: border-box; padding: 40px; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7; display: flex; flex-direction: column; gap: 32px">
+
+<header>
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Journaux — dialogues</h1>
+<p style="margin: 8px 0 0; font-size: 15px; color: #9AA3AF">Export : les logs sont zippés et envoyés, le lien reste valable 48 h. Les dialogues s'ouvrent par-dessus l'écran Journaux, sous la zone de l'overlay.</p>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(3, 520px); gap: 32px; align-items: start">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Export réussi</span>
+<section role="dialog" aria-label="Exportation réussie" style="box-sizing: border-box; padding: 24px 28px; background: #14171C; border: 1px solid #232830; border-radius: 32px; display: flex; flex-direction: column; gap: 18px">
+<div>
+<h2 style="margin: 0; font-size: 30px; font-weight: 600">Exportation réussie</h2>
+<p style="margin: 6px 0 0; font-size: 17px; line-height: 1.4; color: #C9CED6">Scannez ce code QR pour télécharger le fichier ZIP (48 h).</p>
+</div>
+<div style="display: flex; justify-content: center">
+<div role="img" aria-label="Code QR du lien de téléchargement (généré par l'app)" style="width: 220px; height: 220px; box-sizing: border-box; padding: 16px; border-radius: 20px; background: #F2F4F7; position: relative">
+<span style="position: absolute; left: 16px; top: 16px; width: 52px; height: 52px; box-sizing: border-box; border: 9px solid #07090B; border-radius: 6px"></span>
+<span style="position: absolute; right: 16px; top: 16px; width: 52px; height: 52px; box-sizing: border-box; border: 9px solid #07090B; border-radius: 6px"></span>
+<span style="position: absolute; left: 16px; bottom: 16px; width: 52px; height: 52px; box-sizing: border-box; border: 9px solid #07090B; border-radius: 6px"></span>
+<span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: #4B5563">QR code</span>
+</div>
+</div>
+<p style="margin: 0; font-size: 15px; color: #9AA3AF; word-break: break-all">Lien direct : [URL du fichier exporté]</p>
+<div style="display: flex; justify-content: flex-end">
+<a href="Logs.dc.html" style="width: 180px; height: 60px; border-radius: 30px; background: {{accent}}; color: #0B0D10; font-size: 20px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">OK</a>
+</div>
+</section>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Échec de l'export</span>
+<section role="alertdialog" aria-label="Erreur d'exportation" style="box-sizing: border-box; padding: 24px 28px; background: #14171C; border: 1px solid #232830; border-radius: 32px; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 30px; font-weight: 600">Erreur d'exportation</h2>
+<div style="display: flex; align-items: center; gap: 16px">
+<span style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 26px; background: #2A1517; color: #FF6B6B; display: flex; align-items: center; justify-content: center">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6M12 17h.01"></path></svg>
+</span>
+<span style="font-size: 18px; line-height: 1.4; color: #C9CED6">[message d'erreur renvoyé par l'export]</span>
+</div>
+<div style="display: flex; justify-content: flex-end">
+<a href="Logs.dc.html" style="width: 180px; height: 60px; border-radius: 30px; background: #1B1F26; color: #F2F4F7; font-size: 20px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Fermer</a>
+</div>
+</section>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Vider les journaux</span>
+<section role="alertdialog" aria-label="Vider les journaux" style="box-sizing: border-box; padding: 24px 28px; background: #14171C; border: 1px solid #232830; border-radius: 32px; display: flex; flex-direction: column; gap: 24px">
+<div>
+<h2 style="margin: 0; font-size: 30px; font-weight: 600">Vider les journaux ?</h2>
+<p style="margin: 8px 0 0; font-size: 18px; line-height: 1.4; color: #C9CED6">Tout l'historique des événements sera supprimé définitivement.</p>
+</div>
+<div style="display: flex; gap: 12px">
+<a href="Logs.dc.html" style="flex: 1; height: 60px; border-radius: 30px; background: #1B1F26; color: #F2F4F7; font-size: 20px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Annuler</a>
+<a href="Logs.dc.html" style="flex: 1; height: 60px; border-radius: 30px; background: #FF6B6B; color: #0B0D10; font-size: 20px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Vider</a>
+</div>
+</section>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5EEAD4","options":["#5EEAD4","#7CC4FF","#FFB547","#B7F36A","#FF8A7A","#B9A6FF"]},"$preview":{"width":1704,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#5EEAD4' };
+  }
+}
+</script>
+</body>
+</html>

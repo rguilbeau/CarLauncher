@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Paramètres — couleur d'accent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;border:0;cursor:pointer;text-align:left}
+a{color:#9AA3AF}a:hover{color:#F2F4F7}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<dc-import name="Main" accent="{{accent}}" hint-size="1280px,720px"></dc-import>
+</div>
+
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 108px 20px 20px; background: rgba(7,9,11,0.62); display: flex; align-items: center; justify-content: center">
+<section role="dialog" aria-label="Paramètres" style="width: 600px; box-sizing: border-box; padding: 24px 28px; background: #14171C; border: 1px solid #232830; border-radius: 32px">
+
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Paramètres</h1>
+<a href="Main.dc.html" aria-label="Fermer" style="width: 52px; height: 52px; border-radius: 26px; background: #1B1F26; color: #F2F4F7; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+</a>
+</div>
+
+<div style="margin-top: 24px; font-size: 15px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #9AA3AF">Couleur d'accent</div>
+
+<div role="group" aria-label="Couleur d'accent" style="margin-top: 16px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{swatches}}" as="s" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+<button onClick="{{s.pick}}" aria-label="{{s.name}}" aria-pressed="{{s.pressed}}" style="width: 56px; height: 56px; border-radius: 28px; background: {{s.hex}}; box-shadow: {{s.ring}}; color: #0B0D10; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{s.selected}}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+</button>
+<span style="font-size: 16px; font-weight: 500; color: {{s.nameColor}}">{{s.name}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="margin-top: 22px; border-radius: 22px; background: #1B1F26; overflow: hidden">
+
+<button style="width: 100%; height: 64px; box-sizing: border-box; padding: 0 22px 0 16px; background: transparent; color: #F2F4F7; display: flex; align-items: center; gap: 16px">
+<span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #262B33; color: {{accent}}; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7l-2 5z"></path><path d="M5 12h14M7 17v2M17 17v2M8 14.5h.01M16 14.5h.01"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 19px; font-weight: 600">Paramètres de la voiture</span>
+<span style="display: block; font-size: 15px; color: #9AA3AF; margin-top: 2px">Appui long pour choisir l'appli</span>
+</span>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9AA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg>
+</button>
+
+<div style="height: 1px; margin-left: 76px; background: #262B33"></div>
+
+<a href="UpdateStates.dc.html" style="width: 100%; height: 64px; box-sizing: border-box; padding: 0 22px 0 16px; background: transparent; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 16px">
+<span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #262B33; color: {{accent}}; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 19px; font-weight: 600">Mise à jour</span>
+<span style="display: block; font-size: 15px; color: #9AA3AF; margin-top: 2px">Rechercher une nouvelle version</span>
+</span>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9AA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+
+<div style="height: 1px; margin-left: 76px; background: #262B33"></div>
+
+<a href="Logs.dc.html" style="width: 100%; height: 64px; box-sizing: border-box; padding: 0 22px 0 16px; background: transparent; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 16px">
+<span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #262B33; color: {{accent}}; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17l6-5-6-5M13 19h6"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 19px; font-weight: 600">Développeur</span>
+<span style="display: block; font-size: 15px; color: #9AA3AF; margin-top: 2px">Afficher et exporter les logs</span>
+</span>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9AA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+
+</div>
+
+<div style="margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<div>
+<div style="font-size: 16px; font-weight: 600">CarLauncher</div>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 2px">
+<span style="font-size: 15px; color: #9AA3AF">Version 2.1.1</span>
+<sc-if value="{{dev}}" hint-placeholder-val="{{ true }}"><span title="Environnement de développement" style="padding: 2px 8px; border-radius: 8px; background: #2A1517; color: #FF6B6B; font-size: 12px; font-weight: 700; letter-spacing: 1px">DEV</span></sc-if>
+</div>
+</div>
+<a href="Main.dc.html" style="width: 220px; height: 60px; border-radius: 30px; background: {{accent}}; color: #0B0D10; font-size: 20px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Terminé</a>
+</div>
+
+</section>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"environnement":{"editor":"enum","options":["DEV","PROD"],"default":"DEV"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { picked: '#5EEAD4' };
+  }
+  renderVals() {
+    const colors = [
+      { name: 'Menthe', hex: '#5EEAD4' },
+      { name: 'Bleu', hex: '#7CC4FF' },
+      { name: 'Ambre', hex: '#FFB547' },
+      { name: 'Citron', hex: '#B7F36A' },
+      { name: 'Corail', hex: '#FF8A7A' },
+      { name: 'Lavande', hex: '#B9A6FF' }
+    ];
+    const picked = this.state.picked;
+    return {
+      accent: picked,
+      dev: (this.props.environnement ?? 'DEV') === 'DEV',
+      swatches: colors.map((c) => {
+        const sel = c.hex === picked;
+        return {
+          name: c.name,
+          hex: c.hex,
+          selected: sel,
+          pressed: sel ? 'true' : 'false',
+          ring: sel ? '0 0 0 4px #14171C, 0 0 0 7px #F2F4F7' : 'none',
+          nameColor: sel ? '#F2F4F7' : '#9AA3AF',
+          pick: () => this.setState({ picked: c.hex })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

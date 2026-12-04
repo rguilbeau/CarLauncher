@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Effacer le trajet du jour</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9AA3AF}a:hover{color:#F2F4F7}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<dc-import name="Main" hint-size="1280px,720px"></dc-import>
+</div>
+
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 108px 20px 20px; background: rgba(7,9,11,0.62); display: flex; align-items: center; justify-content: center">
+<section role="alertdialog" aria-label="Effacer le trajet du jour" style="width: 520px; box-sizing: border-box; padding: 28px; background: #14171C; border: 1px solid #232830; border-radius: 32px; display: flex; flex-direction: column; gap: 24px">
+
+<div>
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Effacer le trajet du jour ?</h1>
+<p style="margin: 8px 0 0; font-size: 18px; line-height: 1.4; color: #C9CED6">Les kilomètres et le temps de conduite d'aujourd'hui repartent de zéro.</p>
+</div>
+
+<div style="display: flex; gap: 12px">
+<a href="Main.dc.html" style="flex: 1; height: 60px; border-radius: 30px; background: #1B1F26; color: #F2F4F7; font-size: 20px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Annuler</a>
+<a href="Main.dc.html" style="flex: 1; height: 60px; border-radius: 30px; background: #FF6B6B; color: #0B0D10; font-size: 20px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Effacer</a>
+</div>
+
+</section>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

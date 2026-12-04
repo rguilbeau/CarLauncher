@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Popup message véhicule</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div role="{{role}}" aria-label="{{aria}}" style="width: 640px; height: 160px; box-sizing: border-box; padding: 0 24px 0 32px; border-radius: 28px; background: {{bg}}; border: 2px solid {{c}}; box-shadow: 0 24px 60px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 26px; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+
+<div style="width: 88px; height: 88px; flex-shrink: 0; border-radius: 44px; background: {{soft}}; color: {{c}}; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{isInfo}}" hint-placeholder-val="{{ false }}"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M12 11v6M12 7.3v.01"></path></svg></sc-if>
+<sc-if value="{{isWarning}}" hint-placeholder-val="{{ true }}"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4.5M12 17.2v.01"></path></svg></sc-if>
+<sc-if value="{{isDanger}}" hint-placeholder-val="{{ false }}"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"></path><path d="M12 7.5v5.5M12 16.5v.01"></path></svg></sc-if>
+</div>
+
+<div style="flex: 1; min-width: 0; font-size: 30px; font-weight: 600; line-height: 1.25">{{message}}</div>
+
+<button aria-label="Fermer le message" style="width: 56px; height: 56px; flex-shrink: 0; border: 0; border-radius: 28px; background: rgba(242,244,247,0.08); color: #C9CED6; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+</button>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"level":{"editor":"enum","options":["INFO","WARNING","DANGER"],"default":"WARNING"},"message":{"editor":"text","default":"Niveau de carburant bas"},"$preview":{"width":640,"height":160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const level = p.level ?? 'WARNING';
+    const L = {
+      INFO: { c: '#7CC4FF', soft: 'rgba(124,196,255,0.16)', bg: '#14171C', role: 'status', name: 'Information' },
+      WARNING: { c: '#FFB547', soft: 'rgba(255,181,71,0.16)', bg: '#14171C', role: 'alert', name: 'Attention' },
+      DANGER: { c: '#FF6B6B', soft: 'rgba(255,107,107,0.18)', bg: '#2A1517', role: 'alert', name: 'Danger' }
+    }[level] || { c: '#FFB547', soft: 'rgba(255,181,71,0.16)', bg: '#14171C', role: 'alert', name: 'Attention' };
+    const message = p.message ?? 'Niveau de carburant bas';
+    return {
+      c: L.c, soft: L.soft, bg: L.bg, role: L.role,
+      aria: L.name + ' : ' + message,
+      message: message,
+      isInfo: level === 'INFO',
+      isWarning: level === 'WARNING',
+      isDanger: level === 'DANGER'
+    };
+  }
+}
+</script>
+</body>
+</html>

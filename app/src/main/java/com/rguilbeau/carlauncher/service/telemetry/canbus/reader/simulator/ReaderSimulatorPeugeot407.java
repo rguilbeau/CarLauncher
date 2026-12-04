@@ -8,10 +8,15 @@ import android.content.SharedPreferences;
 import android.os.Build;
 
 import com.rguilbeau.carlauncher.service.telemetry.canbus.data.VehicleData;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.data.dto.ClimState;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.Frame;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame0B6;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame0F6;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1A1;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1D0;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1E3;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame227;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.sniffer.CanSniffer;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.reader.CanReader;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
 import com.rguilbeau.carlauncher.utils.prefskey.PerfsKey;
@@ -82,6 +87,14 @@ import java.util.function.Consumer;
  * # Afficher un message d'information (code hexadécimal de Frame1A1, préfixe 0x optionnel) puis le masquer
  * adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SHOW_POPUP_MESSAGE --es value 61
  * adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.HIDE_POPUP_MESSAGE
+ *
+ * # Émettre une trame clim 1D0 (champs de Frame1D0 ; tous optionnels) : soufflerie 0-8 (0 = OFF),
+ * # soufflerie auto, codes de répartition G / D (0 = auto, 2 pieds, 3 visage, 4 pare-brise,
+ * # 5 visage + pieds, 6 pare-brise + pieds, 8 les trois), flux d'air (auto, interior, exterior),
+ * # désembuage avant, A/C, codes de température G / D (0 = MIN, 6-16 = 18,5-23,5 °C, 22 = MAX).
+ * # Émet 1D0 (état appliqué) et 1E3 (températures et répartitions affichées) ; rear (optionnel)
+ * # émet en plus la trame 227 (lunette arrière).
+ * adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SET_CLIM  *     --ei fan 3 --ez fan_auto false --ei dist_left 5 --ei dist_right 3 --es air auto  *     --ez demist false --ez ac true --ei temp_left 12 --ei temp_right 13 --ez rear false
  * }</pre>
  * Les messages d'information passent par une vraie trame {@value #FRAME_ID_POPUP_MESSAGE}
  * décodée par {@link Frame1A1} ; les routines n'émettent pas cette trame et ne les masquent donc
@@ -107,6 +120,7 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
     private static final String ACTION_SET_OUTSIDE_TEMPERATURE = "com.rguilbeau.carlauncher.debug.simulator.SET_OUTSIDE_TEMPERATURE";
     private static final String ACTION_SHOW_POPUP_MESSAGE = "com.rguilbeau.carlauncher.debug.simulator.SHOW_POPUP_MESSAGE";
     private static final String ACTION_HIDE_POPUP_MESSAGE = "com.rguilbeau.carlauncher.debug.simulator.HIDE_POPUP_MESSAGE";
+    private static final String ACTION_SET_CLIM = "com.rguilbeau.carlauncher.debug.simulator.SET_CLIM";
 
     /** Extra {@code float}, optionnel sur {@link #ACTION_START_ROUTINE_1} : vitesse de croisière visée (km/h). */
     private static final String EXTRA_CRUISE_SPEED_KMH = "cruise_speed_kmh";
@@ -128,6 +142,15 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
 
     /** Id de trame CAN utilisé par {@link Frame0F6} (contact + kilométrage + température extérieure). */
     private static final String FRAME_ID_CONTACT_ODOMETER = "0F6";
+
+    /** Id de trame CAN utilisé par {@link Frame1D0} (état de la clim). */
+    private static final String FRAME_ID_CLIM = "1D0";
+
+    /** Id de trame CAN utilisé par {@link Frame1E3} (températures et répartitions affichées). */
+    private static final String FRAME_ID_CLIM_DISPLAY = "1E3";
+
+    /** Id de trame CAN utilisé par {@link Frame227} (lunette arrière chauffante). */
+    private static final String FRAME_ID_REAR_DEMIST = "227";
 
     /** Id de trame CAN utilisé par {@link Frame1A1} (message d'information). */
     private static final String FRAME_ID_POPUP_MESSAGE = "1A1";
@@ -273,6 +296,7 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
         filter.addAction(ACTION_SET_OUTSIDE_TEMPERATURE);
         filter.addAction(ACTION_SHOW_POPUP_MESSAGE);
         filter.addAction(ACTION_HIDE_POPUP_MESSAGE);
+        filter.addAction(ACTION_SET_CLIM);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.registerReceiver(debugControlReceiver, filter, Context.RECEIVER_EXPORTED);
@@ -353,6 +377,34 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
                 case ACTION_HIDE_POPUP_MESSAGE:
                     emitPopupMessage(false, 0x00);
                     break;
+
+                case ACTION_SET_CLIM: {
+                    String air = intent.getStringExtra("air");
+                    ClimState.AirIntake airIntake = "interior".equals(air) ? ClimState.AirIntake.INTERIOR
+                            : "exterior".equals(air) ? ClimState.AirIntake.EXTERIOR
+                            : ClimState.AirIntake.AUTO;
+                    int tempLeft = intent.getIntExtra("temp_left", 12);
+                    int tempRight = intent.getIntExtra("temp_right", 13);
+                    int distLeft = intent.getIntExtra("dist_left", 5);
+                    int distRight = intent.getIntExtra("dist_right", 5);
+                    String dataHex = Frame1D0.encode(
+                            intent.getIntExtra("fan", 3),
+                            intent.getBooleanExtra("fan_auto", false),
+                            airIntake,
+                            intent.getBooleanExtra("demist", false),
+                            intent.getBooleanExtra("ac", true),
+                            tempLeft, tempRight, distLeft, distRight);
+                    String displayHex = Frame1E3.encode(tempLeft, tempRight, distLeft, distRight);
+                    // Octet 1 de 227 : bit 2 = lunette arrière chauffante
+                    String rearHex = intent.hasExtra("rear")
+                            ? "00" + (intent.getBooleanExtra("rear", false) ? "04" : "00") + "0000" : null;
+                    executor.execute(() -> {
+                        dispatch(FRAME_ID_CLIM_DISPLAY, displayHex);
+                        dispatch(FRAME_ID_CLIM, dataHex);
+                        if (rearHex != null) dispatch(FRAME_ID_REAR_DEMIST, rearHex);
+                    });
+                    break;
+                }
 
                 default:
                     break;
@@ -594,6 +646,8 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
      * décodage ne doit jamais interrompre la simulation.
      */
     private void dispatch(String id, String dataHex) {
+        CanSniffer.onFrame(id, dataHex);
+
         Frame frame = frames.get(id);
         if (frame == null) return;
 

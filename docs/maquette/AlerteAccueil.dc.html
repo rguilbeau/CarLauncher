@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil avec message véhicule</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;border:0;cursor:pointer;text-align:left}
+a{color:#9AA3AF}a:hover{color:#F2F4F7}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #07090B; font-family: Inter, system-ui, sans-serif">
+
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<dc-import name="Main" hint-size="1280px,720px"></dc-import>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; top: 124px; display: flex; justify-content: center">
+<dc-import name="VehicleAlert" level="DANGER" message="Température moteur trop élevée" hint-size="640px,160px"></dc-import>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

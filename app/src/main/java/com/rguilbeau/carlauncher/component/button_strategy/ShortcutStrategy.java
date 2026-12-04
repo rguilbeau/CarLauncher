@@ -1,24 +1,25 @@
 package com.rguilbeau.carlauncher.component.button_strategy;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
+import android.content.res.ColorStateList;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.rguilbeau.carlauncher.R;
+import com.rguilbeau.carlauncher.component.dialog.UiDialog;
+import com.rguilbeau.carlauncher.manager.AccentManager;
 import com.rguilbeau.carlauncher.provider.apps.AppInfo;
 import com.rguilbeau.carlauncher.provider.apps.AppProvider;
 import com.rguilbeau.carlauncher.utils.prefskey.PerfsKey;
@@ -50,6 +51,11 @@ public class ShortcutStrategy implements ButtonStrategy {
      * Identifiant unique de ce raccourci, servant de clé dans les SharedPreferences pour mémoriser l'application associée.
      */
     private final String shortcutType;
+
+    /**
+     * Nombre d'applications visibles sans défilement dans la popup de choix.
+     */
+    private static final int MAX_VISIBLE_APPS = 5;
 
     /**
      * Constructeur initialisant la stratégie de raccourci.
@@ -106,8 +112,9 @@ public class ShortcutStrategy implements ButtonStrategy {
     }
 
     /**
-     * Récupère la liste des applications via le provider mutualisé et affiche
-     * une boîte de dialogue pour permettre la sélection et l'enregistrement dans les préférences.
+     * Affiche la popup « Choisir une application » (docs/maquette/AppChooser.dc.html) : liste des
+     * applications avec leur icône, l'application actuellement choisie étant cochée. Un appui
+     * mémorise l'application dans les préférences et ferme la popup.
      *
      * @param context Le contexte Android courant.
      */
@@ -120,55 +127,74 @@ public class ShortcutStrategy implements ButtonStrategy {
                 return;
             }
 
-            ArrayAdapter<AppInfo> adapter = new ArrayAdapter<AppInfo>(context, R.layout.app_list_selection, appList) {
-                /**
-                 * Gonfle (ou réutilise) la vue d'une ligne et y affiche l'icône et le nom de l'application.
-                 */
-                @NonNull
-                @Override
-                public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-                    if (convertView == null) {
-                        convertView = LayoutInflater.from(context).inflate(R.layout.app_list_selection, parent, false);
-                    }
+            SharedPreferences prefs = context.getSharedPreferences(PerfsKey.getPrefsName(), Context.MODE_PRIVATE);
+            String selectedPackage = prefs.getString(PerfsKey.ShortcutStrategy.getType(shortcutType), "");
+            int accent = AccentManager.getColor(context);
 
-                    AppInfo app = getItem(position);
-
-                    ImageView imgIcon = convertView.findViewById(R.id.imgAppIcon);
-                    TextView txtName = convertView.findViewById(R.id.txtAppName);
-
-                    if (app != null) {
-                        if (imgIcon != null) {
-                            imgIcon.setImageDrawable(app.icon);
-                        }
-                        if (txtName != null) {
-                            txtName.setText(app.name);
-                        }
-                    }
-
-                    return convertView;
-                }
-            };
-
-            AlertDialog dialog = new AlertDialog.Builder(context)
+            UiDialog dialog = new UiDialog(context)
                     .setTitle("Choisir une application")
-                    .setAdapter(adapter, (dialogInterface, which) -> {
-                        AppInfo selectedApp = appList.get(which);
+                    .setSubtitle(getChooserSubtitle());
 
-                        SharedPreferences prefs = context.getSharedPreferences(PerfsKey.getPrefsName(), Context.MODE_PRIVATE);
-                        prefs.edit().putString(PerfsKey.ShortcutStrategy.getType(shortcutType), selectedApp.packageName).apply();
+            LinearLayout list = new LinearLayout(context);
+            list.setOrientation(LinearLayout.VERTICAL);
+            LayoutInflater inflater = LayoutInflater.from(context);
+            for (int i = 0; i < appList.size(); i++) {
+                AppInfo app = appList.get(i);
+                boolean selected = app.packageName.equals(selectedPackage);
 
-                        Toast.makeText(context, selectedApp.name + " assignée avec succès !", Toast.LENGTH_SHORT).show();
-                    })
-                    .setNegativeButton("Annuler", null)
+                View row = inflater.inflate(R.layout.item_app_choice, list, false);
+                ((ImageView) row.findViewById(R.id.imgAppIcon)).setImageDrawable(app.icon);
+                TextView name = row.findViewById(R.id.txtAppName);
+                name.setText(app.name);
+                if (selected) {
+                    name.setTypeface(context.getResources().getFont(R.font.inter_semibold));
+                    ImageView check = row.findViewById(R.id.imgAppSelected);
+                    check.setImageTintList(ColorStateList.valueOf(accent));
+                    check.setVisibility(View.VISIBLE);
+                }
+                row.findViewById(R.id.dividerApp).setVisibility(i < appList.size() - 1 ? View.VISIBLE : View.GONE);
+                row.setOnClickListener(v -> {
+                    prefs.edit().putString(PerfsKey.ShortcutStrategy.getType(shortcutType), app.packageName).apply();
+                    Toast.makeText(context, app.name + " assignée", Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                });
+                list.addView(row);
+            }
+
+            // Liste défilante de quelques lignes au plus, pour laisser le bouton Annuler visible
+            ScrollView scroll = new ScrollView(context);
+            scroll.setVerticalScrollBarEnabled(false);
+            scroll.setBackgroundResource(R.drawable.bg_ui_surface_list);
+            scroll.setClipToOutline(true);
+            scroll.addView(list);
+            int rowHeight = Math.round(65 * context.getResources().getDisplayMetrics().density);
+            scroll.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    rowHeight * Math.min(appList.size(), MAX_VISIBLE_APPS)));
+
+            dialog.setBody(scroll)
+                    .addButton("Annuler", UiDialog.ButtonStyle.SECONDARY, null)
                     .show();
-
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.WHITE);
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(Color.WHITE);
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.WHITE);
 
         } catch (Exception e) {
             CarLog.e(TAG, "Error while loading or displaying installed applications", e);
             Toast.makeText(context, "Impossible de charger la liste des applications", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /**
+     * @return Le sous-titre de la popup de choix, selon l'élément qui ouvre l'application.
+     */
+    @Nullable
+    private String getChooserSubtitle() {
+        switch (shortcutType) {
+            case "phone":
+                return "Appli ouverte par la tuile Téléphone";
+            case "music":
+                return "Appli ouverte par la carte Musique et lancée au contact";
+            case "settings":
+                return "Appli ouverte par « Paramètres de la voiture »";
+            default:
+                return null;
         }
     }
 }

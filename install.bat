@@ -80,6 +80,10 @@ if %ERRORLEVEL% NEQ 0 (
 adb shell chmod 644 /system/etc/permissions/%PRIVAPP_XML%
 
 echo.
+echo Desactivation de la popup clim de l'autoradio QF ^(la barre clim de CarLauncher la remplace^)...
+adb shell settings put system KeyAcPopupWindow 1
+
+echo.
 echo ===================================================
 echo   Est-ce que ce device est le VRAI device de PRODUCTION ?
 echo ===================================================

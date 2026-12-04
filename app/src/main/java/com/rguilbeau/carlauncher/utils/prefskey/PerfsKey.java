@@ -139,6 +139,15 @@ public class PerfsKey {
     /**
      * Clés des préférences trouvées dans CardWeather (fichier "CarLauncherPrefs").
      */
+    public static class AccentManager {
+
+        private static final String PREFIX = "accent_manager_";
+
+        public static String getAccent() {
+            return PREFIX + "accent";
+        }
+    }
+
     public static class CardWeather {
 
         private static final String PREFIX = "card_weather_";

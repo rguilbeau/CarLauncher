@@ -1,89 +1,116 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!-- Tuile Navigation (docs/maquette/NavTile.dc.html) : lancement du GPS ou guidage en cours -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/card_maps_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_ui_card"
     android:clickable="true"
     android:focusable="true"
-    android:foreground="@drawable/overlay_card_pressed"
-    app:cardBackgroundColor="#3877C6"
-    app:cardCornerRadius="@dimen/_15sdp">
+    android:foreground="@drawable/overlay_ui_pressed">
 
-    <!-- Un seul LinearLayout racine avec un padding global pour aérer -->
+    <!-- GPS inactif -->
     <LinearLayout
+        android:id="@+id/layoutIdle"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/_10sdp"
-        android:paddingEnd="@dimen/_16sdp">
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp">
 
-        <!-- 1. Icône principale (Fixe à gauche) -->
         <ImageView
-            android:layout_width="@dimen/_30sdp"
-            android:layout_height="@dimen/_30sdp"
-            android:src="@drawable/ic_button_navigation" />
+            android:id="@+id/imgNavigationIcon"
+            android:layout_width="@dimen/ui_icon_circle"
+            android:layout_height="@dimen/ui_icon_circle"
+            android:background="@drawable/bg_ui_surface_round"
+            android:importantForAccessibility="no"
+            android:padding="15dp"
+            android:src="@drawable/ic_ui_navigation" />
 
-        <!-- 2. Bloc Textes (Prend TOUT l'espace vide grâce au weight="1") -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/_16sdp"
-            android:layout_marginEnd="@dimen/_10sdp"
+            android:layout_marginStart="18dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
+                style="@style/UiText.TileTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:singleLine="true"
-                android:text="Navigation"
-                android:textColor="#FFFFFF"
-                android:textSize="@dimen/_12sdp"
-                android:textStyle="bold" />
+                android:text="Navigation" />
 
             <TextView
-                android:id="@+id/txtDescription"
+                style="@style/UiText.TileSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:singleLine="true"
-                android:text="Ouverture de Maps"
-                android:textColor="#B3BCC8"
-                android:textSize="@dimen/_9sdp" />
+                android:text="Lancer le GPS" />
         </LinearLayout>
+    </LinearLayout>
 
-        <!-- 3. Bloc Direction (Poussé à droite, prend juste la taille de son contenu) -->
-        <LinearLayout
-            android:id="@+id/layoutDirection"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:layout_marginEnd="@dimen/_5sdp"
-            android:orientation="horizontal"
-            android:visibility="gone">
+    <!-- Guidage en cours -->
+    <LinearLayout
+        android:id="@+id/layoutDirection"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="22dp"
+        android:paddingEnd="22dp"
+        android:visibility="gone">
 
+        <FrameLayout
+            android:layout_width="@dimen/ui_maneuver_box"
+            android:layout_height="@dimen/ui_maneuver_box"
+            android:background="@drawable/bg_ui_maneuver">
+
+            <!-- Icône de manœuvre fournie par la notification Google Maps, teintée accent -->
             <ImageView
                 android:id="@+id/imageViewDirection"
-                android:layout_width="@dimen/_24sdp"
-                android:layout_height="@dimen/_24sdp"
-                android:src="@drawable/ic_button_navigation" />
+                android:layout_width="@dimen/ui_maneuver_icon"
+                android:layout_height="@dimen/ui_maneuver_icon"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_ui_navigation" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/txtDirection"
+                style="@style/UiText.Number.NavDistance"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/_5sdp"
+                android:maxLines="1" />
+
+            <TextView
+                android:id="@+id/txtStreet"
+                style="@style/UiText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:ellipsize="end"
-                android:singleLine="true"
-                android:text="500m"
-                android:textColor="#FFFFFF"
-                android:textSize="@dimen/_12sdp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/inter_medium"
+                android:maxLines="1"
+                android:textColor="@color/ui_text_tertiary"
+                android:textSize="17dp" />
+
+            <TextView
+                android:id="@+id/txtDescription"
+                style="@style/UiText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/ui_text_secondary"
+                android:textSize="@dimen/ui_text_label" />
         </LinearLayout>
-
     </LinearLayout>
-
-</androidx.cardview.widget.CardView>
+</FrameLayout>

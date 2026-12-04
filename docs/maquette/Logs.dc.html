@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CarLauncher — Journaux</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;border:0;cursor:pointer;text-align:left}
+input::placeholder{color:#9AA3AF}
+a{color:#9AA3AF}a:hover{color:#F2F4F7}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; box-sizing: border-box; padding: 108px 20px 20px; display: flex; flex-direction: column; gap: 16px; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+
+<sc-if value="{{zoneOverlay}}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position: absolute; left: 20px; right: 20px; top: 16px; height: 76px; box-sizing: border-box; border: 1px dashed #2A313B; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: #9AA3AF">Zone réservée à l'overlay Android · 108 px</div>
+</sc-if>
+
+<header style="height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 18px">
+<a href="Parametres.dc.html" aria-label="Retour aux paramètres" style="width: 64px; height: 64px; flex-shrink: 0; border-radius: 32px; background: #14171C; color: #F2F4F7; display: flex; align-items: center; justify-content: center">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<h1 style="margin: 0; flex: 1; font-size: 30px; font-weight: 600">Journaux</h1>
+<a href="LogsDialogs.dc.html" style="height: 56px; box-sizing: border-box; padding: 0 24px 0 20px; border-radius: 28px; background: {{accent}}; color: #0B0D10; font-size: 18px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 10px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"></path></svg>
+Exporter
+</a>
+<a href="LogsDialogs.dc.html" style="height: 56px; box-sizing: border-box; padding: 0 24px 0 20px; border-radius: 28px; background: #2A1517; color: #FF6B6B; font-size: 18px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 10px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>
+Vider
+</a>
+</header>
+
+<label style="height: 56px; flex-shrink: 0; box-sizing: border-box; padding: 0 20px; border-radius: 28px; background: #14171C; border: 1px solid #232830; display: flex; align-items: center; gap: 12px; color: #9AA3AF">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.2-4.2"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Filtrer les logs</span>
+<input type="search" placeholder="Filtrer les logs…" style="flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: #F2F4F7; font: inherit; font-size: 18px">
+</label>
+
+<section aria-label="Lignes de journal" style="flex-grow: 1; min-height: 0; box-sizing: border-box; padding: 12px 8px 12px 20px; border-radius: 24px; background: #14171C; display: flex; flex-direction: column; gap: 8px">
+<button style="align-self: center; height: 44px; padding: 0 20px; border-radius: 22px; background: #1B1F26; color: #C9CED6; font-size: 15px; font-weight: 600; flex-shrink: 0">Afficher plus…</button>
+<ol style="margin: 0; padding: 0 12px 0 0; list-style: none; flex-grow: 1; overflow-y: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; line-height: 1.75">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="14">
+<li style="display: flex; gap: 12px; white-space: nowrap">
+<span style="color: #9AA3AF">{{l.time}}</span>
+<span style="width: 28px; flex-shrink: 0; text-align: center; border-radius: 6px; background: {{l.badgeBg}}; color: {{l.color}}; font-weight: 500">{{l.level}}</span>
+<span style="color: {{l.tagColor}}">{{l.tag}}</span>
+<span style="color: {{l.msgColor}}; overflow: hidden; text-overflow: ellipsis">{{l.msg}}</span>
+</li>
+</sc-for>
+</ol>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5EEAD4","options":["#5EEAD4","#7CC4FF","#FFB547","#B7F36A","#FF8A7A","#B9A6FF"]},"zoneOverlay":{"editor":"boolean","default":true,"section":"Repères"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    // Messages repris du code (CarLog) ; format réel : "yyyy-MM-dd HH:mm:ss - [L] Tag : message"
+    const raw = [
+      ['08:14:03', 'I', 'MainActivity', 'Contact mis — Launching Autoplay'],
+      ['08:14:02', 'D', 'TelemetryService', 'CanBus started (CanableReader)'],
+      ['08:14:02', 'D', 'CanableReader', 'CANable initialisé sur le bus Confort (125kbps) en mode silencieux'],
+      ['08:14:01', 'D', 'MainActivity', 'Hauteur de la barre pour l\'overlay : 108 px'],
+      ['08:14:00', 'I', 'AutoPlayManager', 'Metadata validated. Scheduling PLAY in 1000ms.'],
+      ['08:13:58', 'I', 'CardWeather', 'Location loaded from SharedPreferences.'],
+      ['08:13:58', 'W', 'CardWeather', 'Waiting for GPS fix...'],
+      ['08:13:57', 'I', 'CardWeather', 'No Internet connection. Subscribing to network availability events...'],
+      ['08:13:40', 'E', 'CardWeather', 'Failed to execute Open-Meteo API request'],
+      ['08:13:12', 'W', 'PopupService', 'Overlay permission missing, popup skipped: WARNING: Niveau de carburant faible(affiché)'],
+      ['08:12:50', 'I', 'CardWeather', 'Internet connection restored! Relaunching weather fetch.'],
+      ['08:12:49', 'I', 'CardWeather', 'City found: Lyon'],
+      ['08:12:31', 'E', 'FrameResolver', 'Aucun décodeur de trame CAN déclaré pour PEUGEOT_407'],
+      ['08:12:30', 'D', 'CardSpeed', 'Connected to TelemetryService']
+    ];
+    const styles = {
+      E: { color: '#FF6B6B', badgeBg: '#2A1517', msgColor: '#FF6B6B' },
+      W: { color: '#FFB547', badgeBg: '#2A2214', msgColor: '#FFB547' },
+      I: { color: '#7CC4FF', badgeBg: '#142231', msgColor: '#F2F4F7' },
+      D: { color: '#9AA3AF', badgeBg: '#1B1F26', msgColor: '#C9CED6' }
+    };
+    return {
+      accent: p.accent ?? '#5EEAD4',
+      zoneOverlay: !(p.zoneOverlay === false || p.zoneOverlay === 'false'),
+      lines: raw.map((r) => Object.assign({ time: r[0], level: r[1], tag: r[2], msg: r[3], tagColor: '#C9CED6' }, styles[r[1]]))
+    };
+  }
+}
+</script>
+</body>
+</html>

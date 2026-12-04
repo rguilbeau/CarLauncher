@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tuile navigation — états</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1206px; height: 570px; box-sizing: border-box; padding: 40px; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7; display: flex; flex-direction: column; gap: 32px">
+
+<header>
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Tuile Navigation — états</h1>
+<p style="margin: 8px 0 0; font-size: 15px; color: #9AA3AF">Hors guidage : bouton de lancement. En guidage : flèche de la prochaine manœuvre, distance, rue et heure d'arrivée.</p>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">GPS non actif</span>
+<dc-import name="NavTile" hint-size="354px,134px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Guidage — tourner à droite</span>
+<dc-import name="NavTile" active="true" maneuver="À droite" distance="300 m" rue="Rue de la République" eta="Arrivée 18:42 · 12 min" hint-size="354px,134px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Guidage — rond-point</span>
+<dc-import name="NavTile" active="true" maneuver="Rond-point" distance="1,2 km" rue="2e sortie, Av. Jaurès" eta="Arrivée 18:42 · 14 min" hint-size="354px,134px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Guidage — tout droit</span>
+<dc-import name="NavTile" active="true" maneuver="Tout droit" distance="12 km" rue="Continuer sur l'A7" eta="Arrivée 19:05 · 38 min" hint-size="354px,134px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Guidage — prendre la sortie</span>
+<dc-import name="NavTile" active="true" maneuver="Légèrement à droite" distance="800 m" rue="Sortie 14 · Centre" eta="Arrivée 18:51 · 21 min" hint-size="354px,134px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Arrivée à destination</span>
+<dc-import name="NavTile" active="true" maneuver="Arrivée" distance="50 m" rue="Destination à droite" eta="Arrivée 18:42" hint-size="354px,134px"></dc-import>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1206,"height":570}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

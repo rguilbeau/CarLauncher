@@ -9,13 +9,13 @@ import android.util.AttributeSet;
 
 import android.view.LayoutInflater;
 import android.widget.FrameLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.rguilbeau.carlauncher.R;
+import com.rguilbeau.carlauncher.manager.AccentManager;
 import com.rguilbeau.carlauncher.service.telemetry.TelemetryService;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
 
@@ -24,7 +24,8 @@ import java.util.function.Consumer;
 /**
  * Composant d'interface utilisateur autonome héritant de {@link FrameLayout}.
  * <p>
- * Ce composant affiche la vitesse instantanée du véhicule en km/h ainsi que le régime moteur (RPM).
+ * Ce composant affiche la vitesse instantanée du véhicule en km/h au centre d'un arc de régime
+ * moteur (RPM) teinté de la couleur d'accent.
  * Il s'abonne de manière autonome au {@link TelemetryService} pour lire les
  * trames CANbus en temps réel lorsque la vue est affichée.
  * </p>
@@ -45,9 +46,14 @@ public class CardSpeed extends FrameLayout {
     private final TextView txtSpeed;
 
     /**
-     * Barre de progression affichant visuellement le régime moteur (RPM).
+     * Arc affichant visuellement le régime moteur (RPM).
      */
-    private final ProgressBar progressRpm;
+    private final RpmArcView rpmArc;
+
+    /**
+     * Instance stable de l'observateur d'accent, conservée pour pouvoir se désabonner.
+     */
+    private final AccentManager.AccentListener accentListener;
 
     /**
      * Référence vers le service de télémétrie de la voiture.
@@ -108,7 +114,8 @@ public class CardSpeed extends FrameLayout {
         LayoutInflater.from(context).inflate(R.layout.card_speed, this, true);
 
         txtSpeed = findViewById(R.id.txtSpeed);
-        progressRpm = findViewById(R.id.progressRpm);
+        rpmArc = findViewById(R.id.rpmArc);
+        accentListener = rpmArc::setAccentColor;
     }
 
     /**
@@ -118,6 +125,7 @@ public class CardSpeed extends FrameLayout {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        AccentManager.addListener(getContext(), accentListener);
         try {
             Intent intent = new Intent(getContext(), TelemetryService.class);
             getContext().bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE);
@@ -133,6 +141,7 @@ public class CardSpeed extends FrameLayout {
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        AccentManager.removeListener(accentListener);
 
         if (isInEditMode()) return;
 
@@ -173,10 +182,6 @@ public class CardSpeed extends FrameLayout {
      * @param rpm Le régime moteur en tr/min.
      */
     private void onRpmChanged(Integer rpm) {
-        post(() -> {
-            if (progressRpm != null) {
-                progressRpm.setProgress(Math.min(rpm, 6500), true);
-            }
-        });
+        post(() -> rpmArc.setRpm(rpm));
     }
 }

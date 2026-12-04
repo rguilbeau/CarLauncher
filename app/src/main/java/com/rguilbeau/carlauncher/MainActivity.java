@@ -19,13 +19,14 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.rguilbeau.carlauncher.manager.AutoPlayManager;
+import com.rguilbeau.carlauncher.manager.HomeVisibility;
 import com.rguilbeau.carlauncher.manager.PermissionManager;
 import com.rguilbeau.carlauncher.service.park.ParkService;
+import com.rguilbeau.carlauncher.service.overlay.ClimOverlayService;
 import com.rguilbeau.carlauncher.service.popup.PopupService;
 import com.rguilbeau.carlauncher.service.telemetry.TelemetryService;
 import com.rguilbeau.carlauncher.service.trip.TripService;
 import com.rguilbeau.carlauncher.service.trip.persistence.TripPersistenceService;
-import com.rguilbeau.carlauncher.utils.DeviceEnvironment;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
 
 import java.util.function.Consumer;
@@ -124,10 +125,6 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        if (!DeviceEnvironment.isProd()) {
-            findViewById(R.id.txtDevBadge).setVisibility(View.VISIBLE);
-        }
-
         autoPlayManager = new AutoPlayManager(this);
 
         // Connexion au service CANbus pour écouter l'allumage du contact
@@ -143,6 +140,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         startPopupService();
+        startClimOverlayService();
 
         IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_ON);
         registerReceiver(screenWakeUpReceiver, filter);
@@ -181,6 +179,25 @@ public class MainActivity extends AppCompatActivity {
                 autoPlayManager.startAutoplayDelayed();
             }
         });
+    }
+
+    /**
+     * L'accueil devient visible : la barre clim en overlay n'a plus lieu d'être (ClimOverlayService).
+     */
+    @Override
+    protected void onStart() {
+        super.onStart();
+        HomeVisibility.setVisible(true);
+    }
+
+    /**
+     * L'accueil est masqué (autre application au premier plan) : la barre clim s'affichera en
+     * overlay au prochain changement de réglage (ClimOverlayService).
+     */
+    @Override
+    protected void onStop() {
+        super.onStop();
+        HomeVisibility.setVisible(false);
     }
 
     /**
@@ -246,6 +263,18 @@ public class MainActivity extends AppCompatActivity {
             startService(intent);
         } catch (Exception e) {
             CarLog.e(TAG, "Failed to start PopupService", e);
+        }
+    }
+
+    /**
+     * Démarre le service affichant la barre clim en overlay quand l'accueil n'est pas visible
+     * (ClimOverlayService).
+     */
+    private void startClimOverlayService() {
+        try {
+            startService(new Intent(this, ClimOverlayService.class));
+        } catch (Exception e) {
+            CarLog.e(TAG, "Failed to start ClimOverlayService", e);
         }
     }
 

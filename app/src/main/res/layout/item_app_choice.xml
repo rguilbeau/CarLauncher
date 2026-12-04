@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ligne de la popup « Choisir une application » (docs/maquette/AppChooser.dc.html) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="65dp"
+    android:background="?android:attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ui_list_row_height"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="22dp">
+
+        <!-- Icône fournie par Android, affichée telle quelle -->
+        <ImageView
+            android:id="@+id/imgAppIcon"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/txtAppName"
+            style="@style/UiText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/inter_medium"
+            android:maxLines="1"
+            android:textSize="@dimen/ui_text_list_title" />
+
+        <ImageView
+            android:id="@+id/imgAppSelected"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_ui_check"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/dividerApp"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ui_surface_list" />
+</LinearLayout>

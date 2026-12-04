@@ -110,13 +110,13 @@ public class LogViewAdapter extends RecyclerView.Adapter<LogViewAdapter.LogViewH
         holder.textLine.setText(line);
 
         if (line.contains("[E]") || line.contains("CrashLogger") || line.contains("CRASH")) {
-            holder.textLine.setTextColor(Color.parseColor("#FF5252"));
+            holder.textLine.setTextColor(Color.parseColor("#FF6B6B"));
         } else if (line.contains("[W]")) {
-            holder.textLine.setTextColor(Color.parseColor("#FFD740"));
+            holder.textLine.setTextColor(Color.parseColor("#FFB547"));
         } else if (line.contains("[I]")) {
-            holder.textLine.setTextColor(Color.parseColor("#69F0AE"));
+            holder.textLine.setTextColor(Color.parseColor("#7CC4FF"));
         } else {
-            holder.textLine.setTextColor(Color.parseColor("#DCDCDC"));
+            holder.textLine.setTextColor(Color.parseColor("#C9CED6"));
         }
     }
 

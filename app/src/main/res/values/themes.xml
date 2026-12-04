@@ -1,11 +1,18 @@
 <resources>
-    <!-- On utilise un thème "NoActionBar" pour supprimer la fameuse bande bleue de titre -->
-    <style name="Theme.CarLauncher" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- ON TUE LE VIOLET ICI, on remplace par ton noir -->
-        <item name="colorPrimary">#040202</item>
-        <item name="colorPrimaryVariant">#000000</item>
+    <!-- Thème sombre unique (docs/maquette) : le mode Jour/Nuit ne change que la luminosité de l'écran -->
+    <style name="Theme.CarLauncher" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/accent_mint</item>
+        <item name="colorPrimaryVariant">@color/ui_background</item>
+        <item name="colorSecondary">@color/accent_mint</item>
+        <item name="colorOnPrimary">@color/ui_text_on_accent</item>
+        <item name="colorSurface">@color/ui_card</item>
+        <item name="android:colorBackground">@color/ui_background</item>
+        <item name="android:windowBackground">@color/ui_background</item>
+        <item name="android:textColorPrimary">@color/ui_text_primary</item>
+        <item name="android:textColorSecondary">@color/ui_text_secondary</item>
+        <item name="android:fontFamily">@font/inter</item>
 
-        <item name="android:statusBarColor">#040202</item>
+        <item name="android:statusBarColor">@color/ui_background</item>
         <item name="android:windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
     </style>

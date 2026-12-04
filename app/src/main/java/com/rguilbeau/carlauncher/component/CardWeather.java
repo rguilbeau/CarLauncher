@@ -6,6 +6,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.database.ContentObserver;
+import android.graphics.Paint;
 import android.location.Address;
 import android.location.Geocoder;
 import android.location.Location;
@@ -17,14 +20,17 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.provider.Settings;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
@@ -33,6 +39,7 @@ import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
 import com.rguilbeau.carlauncher.R;
+import com.rguilbeau.carlauncher.component.button_strategy.DayNightStrategy;
 import com.rguilbeau.carlauncher.manager.PermissionManager;
 import com.rguilbeau.carlauncher.service.telemetry.TelemetryService;
 import com.rguilbeau.carlauncher.utils.prefskey.PerfsKey;
@@ -84,6 +91,16 @@ public class CardWeather extends FrameLayout implements Runnable {
     private static final long REFRESH_INTERVAL_MS = 600000L;
 
     /**
+     * Hauteur réservée au-dessus de la ligne de base de l'heure (hauteur des chiffres à 76dp).
+     */
+    private static final int CLOCK_CAP_HEIGHT_DP = 58;
+
+    /**
+     * Hauteur réservée sous la ligne de base de l'heure (débord des chiffres arrondis).
+     */
+    private static final int CLOCK_BELOW_BASELINE_DP = 6;
+
+    /**
      * Composant visuel affichant la température extérieure du véhicule en °C.
      */
     private final TextView txtWeatherTemp;
@@ -94,14 +111,60 @@ public class CardWeather extends FrameLayout implements Runnable {
     private final ImageView imageViewWeatherIcon;
 
     /**
-     * Composant visuel affichant l'arrière-plan dynamique correspondant au temps et à l'heure.
+     * Bloc de statut (icône + texte) affiché à la place de l'icône météo tant qu'aucune météo
+     * n'est disponible (recherche GPS, attente réseau, permission manquante).
      */
-    private final ImageView imageViewWeatherBackground;
+    private final View layoutWeatherStatus;
 
     /**
-     * Composant visuel affichant les messages de statut (recherche GPS, attente réseau...).
+     * Icône du statut météo.
      */
-    private final TextView txtCity;
+    private final ImageView imgWeatherStatus;
+
+    /**
+     * Texte du statut météo.
+     */
+    private final TextView txtWeatherStatus;
+
+    /**
+     * Bouton « Jour » du sélecteur de luminosité.
+     */
+    private final ImageView btnDay;
+
+    /**
+     * Bouton « Nuit » du sélecteur de luminosité.
+     */
+    private final ImageView btnNight;
+
+    /**
+     * Observe la luminosité système, qui peut changer sans nous (la tablette la règle selon les
+     * phares), pour garder le sélecteur Jour/Nuit à jour.
+     */
+    private final ContentObserver brightnessObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
+        @Override
+        public void onChange(boolean selfChange) {
+            refreshDayNightToggle();
+        }
+    };
+
+    /**
+     * Statuts affichés à la place de l'icône météo.
+     */
+    enum WeatherStatus {
+        SEARCHING("Recherche position…", R.drawable.ic_status_searching, R.color.ui_text_secondary),
+        OFFLINE("Attente de connexion…", R.drawable.ic_status_offline, R.color.ui_text_secondary),
+        NO_GPS("Permission GPS manquante", R.drawable.ic_status_no_gps, R.color.ui_warning);
+
+        final String text;
+        final int icon;
+        final int color;
+
+        WeatherStatus(String text, int icon, int color) {
+            this.text = text;
+            this.icon = icon;
+            this.color = color;
+        }
+    }
 
     /**
      * Client du service de géolocalisation de Google Play Services.
@@ -202,30 +265,9 @@ public class CardWeather extends FrameLayout implements Runnable {
     enum WeatherTime { DAY, NIGHT }
 
     /**
-     * Dictionnaire mappant le moment de la journée et la condition météo à leurs ressources visuelles respectives.
+     * Dictionnaire mappant le moment de la journée et la condition météo à leur icône (R.drawable).
      */
-    private final Map<WeatherTime, Map<WeatherType, WeatherInfo>> weatherInfoMap;
-
-    /**
-     * Classe conteneur associant un identifiant d'arrière-plan et un identifiant d'icône.
-     */
-    static class WeatherInfo {
-        /** Identifiant de la ressource drawable pour le fond. */
-        public int background;
-        /** Identifiant de la ressource drawable pour l'icône. */
-        public int icon;
-
-        /**
-         * Construit un nouvel objet WeatherInfo.
-         *
-         * @param resBackground La référence R.drawable du fond.
-         * @param resIcon       La référence R.drawable de l'icône.
-         */
-        public WeatherInfo(int resBackground, int resIcon) {
-            this.background = resBackground;
-            this.icon = resIcon;
-        }
-    }
+    private final Map<WeatherTime, Map<WeatherType, Integer>> weatherIconMap;
 
     /**
      * Constructeur utilisé lors de l'instanciation de la vue depuis un fichier XML.
@@ -237,22 +279,22 @@ public class CardWeather extends FrameLayout implements Runnable {
     public CardWeather(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
 
-        weatherInfoMap = Map.of(
+        weatherIconMap = Map.of(
                 WeatherTime.DAY, Map.of(
-                        WeatherType.SUN, new WeatherInfo(R.drawable.bg_weather_day_sun, R.drawable.ic_weather_day_sun),
-                        WeatherType.SUN_CLOUD, new WeatherInfo(R.drawable.bg_weather_day_sun, R.drawable.ic_weather_day_sun_cloud),
-                        WeatherType.CLOUD, new WeatherInfo(R.drawable.bg_weather_day_cloud, R.drawable.ic_weather_cloud),
-                        WeatherType.RAIN, new WeatherInfo(R.drawable.bg_weather_day_cloud, R.drawable.ic_weather_rain),
-                        WeatherType.SNOW, new WeatherInfo(R.drawable.bg_weather_day_cloud, R.drawable.ic_weather_snow),
-                        WeatherType.THUNDERSTORM, new WeatherInfo(R.drawable.bg_weather_day_cloud, R.drawable.ic_weather_thunderstorm)
+                        WeatherType.SUN, R.drawable.ic_wx_sun,
+                        WeatherType.SUN_CLOUD, R.drawable.ic_wx_sun_cloud,
+                        WeatherType.CLOUD, R.drawable.ic_wx_cloud,
+                        WeatherType.RAIN, R.drawable.ic_wx_rain,
+                        WeatherType.SNOW, R.drawable.ic_wx_snow,
+                        WeatherType.THUNDERSTORM, R.drawable.ic_wx_storm
                 ),
                 WeatherTime.NIGHT, Map.of(
-                        WeatherType.SUN, new WeatherInfo(R.drawable.bg_weather_night_sun, R.drawable.ic_weather_night_sun),
-                        WeatherType.SUN_CLOUD, new WeatherInfo(R.drawable.bg_weather_night_cloud, R.drawable.ic_weather_night_sun_cloud),
-                        WeatherType.CLOUD, new WeatherInfo(R.drawable.bg_weather_night_cloud, R.drawable.ic_weather_cloud),
-                        WeatherType.RAIN, new WeatherInfo(R.drawable.bg_weather_night_cloud, R.drawable.ic_weather_cloud),
-                        WeatherType.SNOW, new WeatherInfo(R.drawable.bg_weather_night_cloud, R.drawable.ic_weather_snow),
-                        WeatherType.THUNDERSTORM, new WeatherInfo(R.drawable.bg_weather_night_cloud, R.drawable.ic_weather_thunderstorm)
+                        WeatherType.SUN, R.drawable.ic_wx_moon,
+                        WeatherType.SUN_CLOUD, R.drawable.ic_wx_moon_cloud,
+                        WeatherType.CLOUD, R.drawable.ic_wx_cloud,
+                        WeatherType.RAIN, R.drawable.ic_wx_rain,
+                        WeatherType.SNOW, R.drawable.ic_wx_snow,
+                        WeatherType.THUNDERSTORM, R.drawable.ic_wx_storm
                 )
         );
 
@@ -260,8 +302,33 @@ public class CardWeather extends FrameLayout implements Runnable {
 
         txtWeatherTemp = findViewById(R.id.txtWeatherTemp);
         imageViewWeatherIcon = findViewById(R.id.imageViewWeatherIcon);
-        txtCity = findViewById(R.id.txtCity);
-        imageViewWeatherBackground = findViewById(R.id.imageViewWeatherBackground);
+        layoutWeatherStatus = findViewById(R.id.layoutWeatherStatus);
+        imgWeatherStatus = findViewById(R.id.imgWeatherStatus);
+        txtWeatherStatus = findViewById(R.id.txtWeatherStatus);
+        btnDay = findViewById(R.id.btnDay);
+        btnNight = findViewById(R.id.btnNight);
+
+        // Ramène la hauteur de l'heure à celle des chiffres (line-height: 1 de la maquette) : sans
+        // cela, l'interligne de la police dépasse la hauteur de la carte.
+        TextView txtClock = findViewById(R.id.txtClock);
+        float density = getResources().getDisplayMetrics().density;
+        // Marges intérieures négatives : TextViewCompat.setFirstBaselineToTopHeight refuse de
+        // descendre sous l'interligne de la police. On garde quelques pixels sous la ligne de base
+        // pour ne pas rogner les chiffres arrondis (3, 0, 6...).
+        Paint.FontMetricsInt metrics = txtClock.getPaint().getFontMetricsInt();
+        txtClock.setPadding(txtClock.getPaddingLeft(),
+                Math.round(CLOCK_CAP_HEIGHT_DP * density) + metrics.ascent,
+                txtClock.getPaddingRight(),
+                Math.round(CLOCK_BELOW_BASELINE_DP * density) - metrics.descent);
+
+        btnDay.setOnClickListener(v -> {
+            DayNightStrategy.apply(getContext(), true);
+            refreshDayNightToggle();
+        });
+        btnNight.setOnClickListener(v -> {
+            DayNightStrategy.apply(getContext(), false);
+            refreshDayNightToggle();
+        });
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(context);
         connectivityManager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -282,6 +349,11 @@ public class CardWeather extends FrameLayout implements Runnable {
         } catch (Exception e) {
             CarLog.e(TAG, "Error binding to TelemetryService", e);
         }
+
+        // Suit la luminosité système pour le sélecteur Jour/Nuit
+        getContext().getContentResolver().registerContentObserver(
+                Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS), false, brightnessObserver);
+        refreshDayNightToggle();
 
         // Charge la position depuis les SharedPreferences
         loadLocationFromPrefs();
@@ -335,7 +407,7 @@ public class CardWeather extends FrameLayout implements Runnable {
     private void subscribeToLocationUpdates() {
         if (!PermissionManager.hasLocationPermission(getContext())) {
             CarLog.w(TAG, "Location permission missing for weather.");
-            if (txtCity != null) txtCity.setText("Permission GPS manquante");
+            showStatus(WeatherStatus.NO_GPS);
             return;
         }
 
@@ -383,7 +455,7 @@ public class CardWeather extends FrameLayout implements Runnable {
     private void executeWeatherUpdate() {
         if (lastKnownLocation == null) {
             CarLog.w(TAG, "Waiting for GPS fix...");
-            if (txtCity != null) txtCity.setText("Recherche position...");
+            showStatus(WeatherStatus.SEARCHING);
             scheduleNextUpdate();
             return;
         }
@@ -427,7 +499,7 @@ public class CardWeather extends FrameLayout implements Runnable {
 
         isWaitingForNetwork = true;
         CarLog.i(TAG, "No Internet connection. Subscribing to network availability events...");
-        if (txtCity != null) txtCity.setText("Attente de connexion...");
+        showStatus(WeatherStatus.OFFLINE);
 
         NetworkRequest request = new NetworkRequest.Builder()
                 .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
@@ -519,19 +591,9 @@ public class CardWeather extends FrameLayout implements Runnable {
 
                         WeatherType type = mapWeatherCodeToType(weatherCode);
                         WeatherTime time = determineWeatherTime(currentTimeStr, sunriseStr, sunsetStr);
-                        WeatherInfo info = getWeatherInfo(time, type);
+                        int icon = getWeatherIcon(time, type);
 
-                        post(() -> {
-                            if (imageViewWeatherIcon != null) {
-                                imageViewWeatherIcon.setImageResource(info.icon);
-                            }
-                            if (imageViewWeatherBackground != null) {
-                                imageViewWeatherBackground.setImageResource(info.background);
-                            }
-                            if (txtCity != null) {
-                                txtCity.setText("");
-                            }
-                        });
+                        post(() -> showWeatherIcon(icon));
 
                         scheduleNextUpdate();
 
@@ -615,21 +677,57 @@ public class CardWeather extends FrameLayout implements Runnable {
     }
 
     /**
-     * Récupère les ressources visuelles (fonds et icônes) adaptées aux conditions.
+     * Récupère l'icône adaptée aux conditions.
      *
      * @param time La période de la journée (Jour/Nuit).
      * @param type Les conditions météorologiques.
-     * @return L'objet WeatherInfo encapsulant les références graphiques.
+     * @return La référence R.drawable de l'icône.
      */
-    private WeatherInfo getWeatherInfo(WeatherTime time, WeatherType type) {
-        if (weatherInfoMap.containsKey(time)) {
-            Map<WeatherType, WeatherInfo> infoMap = weatherInfoMap.get(time);
-            if (infoMap.containsKey(type)) {
-                return infoMap.get(type);
-            }
-            return infoMap.get(WeatherType.SUN);
-        }
-        return weatherInfoMap.get(WeatherTime.DAY).get(WeatherType.SUN);
+    private int getWeatherIcon(WeatherTime time, WeatherType type) {
+        Map<WeatherType, Integer> iconMap = weatherIconMap.getOrDefault(time, weatherIconMap.get(WeatherTime.DAY));
+        return iconMap.getOrDefault(type, iconMap.get(WeatherType.SUN));
+    }
+
+    /**
+     * Affiche l'icône météo et masque le statut. À appeler sur le thread principal.
+     *
+     * @param icon La référence R.drawable de l'icône.
+     */
+    private void showWeatherIcon(int icon) {
+        imageViewWeatherIcon.setImageResource(icon);
+        imageViewWeatherIcon.setVisibility(View.VISIBLE);
+        layoutWeatherStatus.setVisibility(View.GONE);
+    }
+
+    /**
+     * Affiche un statut à la place de l'icône météo (peut être appelée depuis n'importe quel thread).
+     *
+     * @param status Le statut à afficher.
+     */
+    private void showStatus(WeatherStatus status) {
+        post(() -> {
+            int color = ContextCompat.getColor(getContext(), status.color);
+            imgWeatherStatus.setImageResource(status.icon);
+            imgWeatherStatus.setImageTintList(ColorStateList.valueOf(color));
+            txtWeatherStatus.setText(status.text);
+            txtWeatherStatus.setTextColor(color);
+            layoutWeatherStatus.setVisibility(View.VISIBLE);
+            imageViewWeatherIcon.setVisibility(View.GONE);
+        });
+    }
+
+    /**
+     * Met en évidence le bouton Jour ou Nuit selon la luminosité système courante.
+     */
+    private void refreshDayNightToggle() {
+        boolean day = DayNightStrategy.isDay(getContext());
+        int selectedColor = ContextCompat.getColor(getContext(), R.color.ui_sun);
+        int idleColor = ContextCompat.getColor(getContext(), R.color.ui_text_secondary);
+
+        btnDay.setBackgroundResource(day ? R.drawable.bg_ui_toggle_selected : 0);
+        btnDay.setImageTintList(ColorStateList.valueOf(day ? selectedColor : idleColor));
+        btnNight.setBackgroundResource(day ? 0 : R.drawable.bg_ui_toggle_selected);
+        btnNight.setImageTintList(ColorStateList.valueOf(day ? idleColor : selectedColor));
     }
 
     /**
@@ -640,6 +738,8 @@ public class CardWeather extends FrameLayout implements Runnable {
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+
+        getContext().getContentResolver().unregisterContentObserver(brightnessObserver);
 
         if (weatherHandler != null) {
             weatherHandler.removeCallbacks(this);

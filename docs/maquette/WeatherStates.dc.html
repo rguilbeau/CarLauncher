@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Météo — états</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1112px; height: 1010px; box-sizing: border-box; padding: 40px; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7; display: flex; flex-direction: column; gap: 32px">
+
+<header>
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Météo — états</h1>
+<p style="margin: 8px 0 0; font-size: 15px; color: #9AA3AF">Icône d'après le code Open-Meteo, version nuit entre le coucher et le lever du soleil. La température vient du bus CAN (trame 0F6), indépendamment de la météo.</p>
+</header>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #9AA3AF">Icônes</h2>
+<div style="display: grid; grid-template-columns: 70px repeat(6, minmax(0, 1fr)); gap: 12px; align-items: stretch">
+<span></span>
+<sc-for list="{{types}}" as="t" hint-placeholder-count="6">
+<div style="text-align: center">
+<div style="font-size: 16px; font-weight: 600">{{t.name}}</div>
+<div style="font-size: 13px; color: #9AA3AF; margin-top: 2px">code {{t.codes}}</div>
+</div>
+</sc-for>
+
+<span style="align-self: center; font-size: 15px; font-weight: 600; color: #C9CED6">Jour</span>
+<sc-for list="{{types}}" as="t" hint-placeholder-count="6">
+<div style="height: 100px; border-radius: 20px; background: #14171C; display: flex; align-items: center; justify-content: center">
+<dc-import name="WeatherIcon" meteo="{{t.name}}" periode="Jour" size="56" hint-size="56px,56px"></dc-import>
+</div>
+</sc-for>
+
+<span style="align-self: center; font-size: 15px; font-weight: 600; color: #C9CED6">Nuit</span>
+<sc-for list="{{types}}" as="t" hint-placeholder-count="6">
+<div style="height: 100px; border-radius: 20px; background: #14171C; display: flex; align-items: center; justify-content: center">
+<dc-import name="WeatherIcon" meteo="{{t.name}}" periode="Nuit" size="56" hint-size="56px,56px"></dc-import>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #9AA3AF">Carte horloge</h2>
+<div style="display: grid; grid-template-columns: repeat(2, 500px); gap: 32px">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Météo reçue <span style="font-weight: 400; color: #9AA3AF">· luminosité Jour</span></span>
+<dc-import name="ClockCard" meteo="Soleil + nuages" periode="Jour" luminosite="Jour" heure="14:20" date="mardi 25 août" temperature="22°C" hint-size="500px,184px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">En attente du premier fix GPS</span>
+<dc-import name="ClockCard" statut="Recherche position" hint-size="500px,184px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Pas d'internet <span style="font-weight: 400; color: #9AA3AF">· relance dès que le réseau revient</span></span>
+<dc-import name="ClockCard" statut="Attente de connexion" hint-size="500px,184px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Permission GPS refusée <span style="font-weight: 400; color: #9AA3AF">· CAN absent : --°C</span></span>
+<dc-import name="ClockCard" statut="Permission GPS manquante" temperature="--°C" hint-size="500px,184px"></dc-import>
+</div>
+
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1112,"height":1010}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      types: [
+        { name: 'Soleil', codes: '0' },
+        { name: 'Soleil + nuages', codes: '1–2' },
+        { name: 'Nuages', codes: '3 · autres' },
+        { name: 'Pluie', codes: '51–67' },
+        { name: 'Neige', codes: '71–77' },
+        { name: 'Orage', codes: '95+' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,17 +1,17 @@
 package com.rguilbeau.carlauncher.component;
 
-import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
-import android.graphics.Color;
+import android.content.res.ColorStateList;
 import android.os.IBinder;
 import android.util.AttributeSet;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -19,6 +19,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.rguilbeau.carlauncher.R;
+import com.rguilbeau.carlauncher.component.dialog.UiDialog;
+import com.rguilbeau.carlauncher.manager.AccentManager;
 import com.rguilbeau.carlauncher.service.trip.TripListener;
 import com.rguilbeau.carlauncher.service.trip.TripService;
 import com.rguilbeau.carlauncher.service.trip.TripStats;
@@ -31,7 +33,7 @@ import java.util.Locale;
  * <p>
  * Ce composant assure l'affichage des données de statistiques de trajet (distance parcourue et temps de conduite).
  * Il s'abonne à {@link TripService} via {@link TripListener} afin de mettre à jour l'affichage en temps réel
- * et permet une réinitialisation manuelle (côté affichage uniquement) via un clic sur la carte.
+ * et permet une réinitialisation manuelle (côté affichage uniquement) via le bouton poubelle.
  * </p>
  *
  * @author rguilbeau
@@ -53,6 +55,21 @@ public class CardTrip extends FrameLayout implements TripListener {
      * Composant visuel affichant le temps de trajet formaté (heures et minutes).
      */
     private final TextView txtTripTime;
+
+    /**
+     * Unité du temps de conduite (« min »), masquée au-delà d'une heure (« 1h06 »).
+     */
+    private final TextView txtTripTimeUnit;
+
+    /**
+     * Icône du titre « Aujourd'hui », teintée de la couleur d'accent.
+     */
+    private final ImageView imgTripIcon;
+
+    /**
+     * Instance stable de l'observateur d'accent, conservée pour pouvoir se désabonner.
+     */
+    private final AccentManager.AccentListener accentListener;
 
     /**
      * Référence vers le service de trajet une fois la connexion établie.
@@ -101,13 +118,16 @@ public class CardTrip extends FrameLayout implements TripListener {
 
         txtTripDistance = findViewById(R.id.txtTripDistance);
         txtTripTime = findViewById(R.id.txtTripTime);
+        txtTripTimeUnit = findViewById(R.id.txtTripTimeUnit);
+        imgTripIcon = findViewById(R.id.imgTripIcon);
+        accentListener = color -> imgTripIcon.setImageTintList(ColorStateList.valueOf(color));
 
-        // Attachement de l'écouteur de clic sur la vue racine pour proposer la réinitialisation
-        View root = findViewById(R.id.card_root);
-        if (root != null) {
-            root.setOnClickListener(v -> reset());
+        // Bouton poubelle : propose la réinitialisation du trajet du jour
+        View btnReset = findViewById(R.id.btnTripReset);
+        if (btnReset != null) {
+            btnReset.setOnClickListener(v -> reset());
         } else {
-            CarLog.e(TAG, "ID card_root not found (CardTrip)");
+            CarLog.e(TAG, "ID btnTripReset not found (CardTrip)");
         }
     }
 
@@ -118,6 +138,7 @@ public class CardTrip extends FrameLayout implements TripListener {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        AccentManager.addListener(getContext(), accentListener);
 
         Intent intent = new Intent(getContext(), TripService.class);
         isBound = getContext().bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE);
@@ -143,15 +164,16 @@ public class CardTrip extends FrameLayout implements TripListener {
             if (hours > 0) {
                 timeFormatted = String.format(Locale.FRANCE, "%dh%02d", hours, minutes);
             } else {
-                timeFormatted = String.format(Locale.FRANCE, "%d min", minutes);
+                timeFormatted = String.valueOf(minutes);
             }
 
             // Formatage de la distance selon la valeur (1 décimale sous 1 km, sans décimale au-delà).
             // Seuil à 0,95 plutôt que 1 : la somme en float de 10 × 100 m peut donner 999,99 m,
-            // qui s'afficherait "1,0" au lieu de "1".
+            // qui s'afficherait "1.0" au lieu de "1".
             String distanceFormatted;
             if (distanceKm > 0f && distanceKm < 0.95f) {
-                distanceFormatted = String.format(Locale.FRANCE, "%.1f", distanceKm);
+                // Point décimal (et non virgule), comme sur le compteur
+                distanceFormatted = String.format(Locale.ROOT, "%.1f", distanceKm);
             } else {
                 distanceFormatted = String.format(Locale.FRANCE, "%.0f", distanceKm);
             }
@@ -160,6 +182,7 @@ public class CardTrip extends FrameLayout implements TripListener {
                 if (txtTripDistance != null && txtTripTime != null) {
                     txtTripDistance.setText(distanceFormatted);
                     txtTripTime.setText(timeFormatted);
+                    txtTripTimeUnit.setVisibility(hours > 0 ? View.GONE : View.VISIBLE);
                 }
             });
         } catch (Exception e) {
@@ -174,23 +197,19 @@ public class CardTrip extends FrameLayout implements TripListener {
      */
     public void reset() {
         try {
-            AlertDialog dialog = new AlertDialog.Builder(getContext())
-                    .setTitle("Réinitialiser le trajet ?")
-                    .setMessage("Voulez-vous vraiment remettre la distance et le temps à zéro ?")
-                    .setPositiveButton("Oui", (dialogInterface, which) -> {
+            new UiDialog(getContext())
+                    .setWidth(R.dimen.ui_confirm_width)
+                    .setTitle("Effacer le trajet du jour ?")
+                    .setMessage("Les kilomètres et le temps de conduite d'aujourd'hui repartent de zéro.")
+                    .addButton("Annuler", UiDialog.ButtonStyle.SECONDARY, null)
+                    .addButton("Effacer", UiDialog.ButtonStyle.DANGER, () -> {
                         if (tripService != null) {
                             tripService.resetDaily();
-                            Toast.makeText(getContext(), "Compteur réinitialisé !", Toast.LENGTH_SHORT).show();
                         } else {
                             Toast.makeText(getContext(), "Service non connecté", Toast.LENGTH_SHORT).show();
                         }
                     })
-                    .setNegativeButton("Non", null)
                     .show();
-
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.WHITE);
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(Color.WHITE);
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.WHITE);
         } catch (Exception e) {
             CarLog.e(TAG, "Error displaying reset confirmation dialog", e);
         }
@@ -203,6 +222,7 @@ public class CardTrip extends FrameLayout implements TripListener {
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        AccentManager.removeListener(accentListener);
 
         if (isBound) {
             if (tripService != null) {

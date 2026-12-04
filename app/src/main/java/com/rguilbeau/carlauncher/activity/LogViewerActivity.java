@@ -1,24 +1,25 @@
 package com.rguilbeau.carlauncher.activity;
 
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.rguilbeau.carlauncher.R;
+import com.rguilbeau.carlauncher.component.dialog.UiDialog;
+import com.rguilbeau.carlauncher.manager.AccentManager;
 import com.rguilbeau.carlauncher.utils.log.LogExporter;
 import com.rguilbeau.carlauncher.utils.log.LogRepository;
 import com.rguilbeau.carlauncher.view.LogViewAdapter;
@@ -43,17 +44,17 @@ public class LogViewerActivity extends AppCompatActivity {
     /**
      * Bouton déclenchant l'exportation et l'envoi des journaux vers un service d'hébergement temporaire.
      */
-    private Button btnExportLogs;
+    private TextView btnExportLogs;
 
     /**
      * Bouton déclenchant la suppression complète des journaux d'événements.
      */
-    private Button btnClearLogs;
+    private TextView btnClearLogs;
 
     /**
      * Bouton permettant de charger la date de journal précédente disponible.
      */
-    private Button btnLoadMore;
+    private TextView btnLoadMore;
 
     /**
      * Composant affichant la liste défilante des lignes de journal.
@@ -107,6 +108,9 @@ public class LogViewerActivity extends AppCompatActivity {
         recyclerLogs = findViewById(R.id.recycler_logs);
         textEmptyLogs = findViewById(R.id.text_empty_logs);
 
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        btnExportLogs.setBackgroundTintList(ColorStateList.valueOf(AccentManager.getColor(this)));
+
         logRepository = new LogRepository(this);
 
         setupRecyclerView();
@@ -115,6 +119,19 @@ public class LogViewerActivity extends AppCompatActivity {
         setupClearButton();
         setupLoadMoreButton();
         loadInitialLogs();
+    }
+
+    /**
+     * Réapplique le mode immersif (barres système masquées), comme sur l'accueil.
+     */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
     }
 
     /**
@@ -169,7 +186,7 @@ public class LogViewerActivity extends AppCompatActivity {
     private void setupExportButton() {
         btnExportLogs.setOnClickListener(v -> {
             btnExportLogs.setEnabled(false);
-            btnExportLogs.setText("Envoi...");
+            btnExportLogs.setText("Envoi…");
 
             LogExporter exporter = new LogExporter(this);
             exporter.exportAndUploadAsync(new LogExporter.ExportCallback() {
@@ -181,39 +198,28 @@ public class LogViewerActivity extends AppCompatActivity {
                     btnExportLogs.setEnabled(true);
                     btnExportLogs.setText("Exporter");
 
-                    ImageView imageView = new ImageView(LogViewerActivity.this);
-                    imageView.setImageBitmap(qrCode);
-                    imageView.setPadding(32, 32, 32, 32);
+                    View body = LayoutInflater.from(LogViewerActivity.this).inflate(R.layout.dialog_logs_export, null);
+                    ((ImageView) body.findViewById(R.id.imgQrCode)).setImageBitmap(qrCode);
+                    ((TextView) body.findViewById(R.id.txtExportUrl)).setText("Lien direct : " + url);
 
-                    AlertDialog dialog = new AlertDialog.Builder(LogViewerActivity.this)
+                    new UiDialog(LogViewerActivity.this)
                             .setTitle("Exportation réussie")
-                            .setMessage("Scannez ce code QR pour télécharger le fichier ZIP (48h).\n\nLien direct : " + url)
-                            .setView(imageView)
-                            .setPositiveButton("Fermer", null)
+                            .setMessage("Scannez ce code QR pour télécharger le fichier ZIP (48 h).")
+                            .setBody(body)
+                            .addButton("OK", UiDialog.ButtonStyle.PRIMARY, null)
                             .show();
-
-                    dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setTextColor(Color.WHITE);
-                    dialog.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).setTextColor(Color.WHITE);
-                    dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.WHITE);
                 }
 
-                /**
-                 * Affiche une boîte de dialogue décrivant l'erreur survenue lors de l'export.
-                 */
                 @Override
                 public void onError(String message) {
                     btnExportLogs.setEnabled(true);
                     btnExportLogs.setText("Exporter");
 
-                    AlertDialog dialog = new AlertDialog.Builder(LogViewerActivity.this)
+                    new UiDialog(LogViewerActivity.this)
                             .setTitle("Erreur d'exportation")
                             .setMessage(message)
-                            .setPositiveButton("OK", null)
+                            .addButton("Fermer", UiDialog.ButtonStyle.SECONDARY, null)
                             .show();
-
-                    dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setTextColor(Color.WHITE);
-                    dialog.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).setTextColor(Color.WHITE);
-                    dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.WHITE);
                 }
             });
         });
@@ -224,16 +230,13 @@ public class LogViewerActivity extends AppCompatActivity {
      */
     private void setupClearButton() {
         btnClearLogs.setOnClickListener(v -> {
-            AlertDialog dialog = new AlertDialog.Builder(this)
-                    .setTitle("Vider les journaux")
-                    .setMessage("Êtes-vous sûr de vouloir supprimer définitivement tous les historiques d'événements ?")
-                    .setPositiveButton("Supprimer", (dialogInterface, which) -> clearLogs())
-                    .setNegativeButton("Annuler", null)
+            new UiDialog(this)
+                    .setWidth(R.dimen.ui_confirm_width)
+                    .setTitle("Vider les journaux ?")
+                    .setMessage("Tout l'historique des événements sera supprimé définitivement.")
+                    .addButton("Annuler", UiDialog.ButtonStyle.SECONDARY, null)
+                    .addButton("Vider", UiDialog.ButtonStyle.DANGER, this::clearLogs)
                     .show();
-
-            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setTextColor(Color.WHITE);
-            dialog.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).setTextColor(Color.WHITE);
-            dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.WHITE);
         });
     }
 

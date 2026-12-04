@@ -16,6 +16,7 @@ import com.hoho.android.usbserial.driver.UsbSerialProber;
 import com.hoho.android.usbserial.util.SerialInputOutputManager;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.data.VehicleData;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.Frame;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.sniffer.CanSniffer;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.reader.CanReader;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
 
@@ -460,6 +461,9 @@ public class CanableReader implements CanReader {
      * suivantes.
      */
     private void dispatchFrame(String id, String dataHex) {
+        // Toutes les trames, décodées ou non, passent par le sniffer (inactif hors séance)
+        CanSniffer.onFrame(id, dataHex);
+
         Frame frame = frames.get(id);
         if (frame == null) return;
 

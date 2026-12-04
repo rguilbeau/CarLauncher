@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Ligne de journal en police monospace, colorée selon le niveau par LogViewAdapter -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/text_log_line"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:fontFamily="monospace"
-    android:paddingHorizontal="4dp"
-    android:paddingVertical="2dp"
-    android:textColor="#DCDCDC"
-    android:textSize="12sp" />
+    android:lineSpacingMultiplier="1.15"
+    android:paddingTop="3dp"
+    android:paddingBottom="3dp"
+    android:textColor="@color/ui_text_tertiary"
+    android:textSize="@dimen/ui_text_small" />

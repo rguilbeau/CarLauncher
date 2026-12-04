@@ -1,5 +1,6 @@
 package com.rguilbeau.carlauncher.service.telemetry.canbus.data;
 
+import com.rguilbeau.carlauncher.service.telemetry.canbus.data.dto.ClimState;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.data.dto.VehicleMessage;
 
 import java.util.Optional;
@@ -35,4 +36,7 @@ public class VehicleData {
 
     /** Message d'information. Si optional est vide, aucun message d'information d'affiché */
     public final Property<VehicleMessage> vehicleMessage = new Property<>();
+
+    /** État de la climatisation (trame 1D0). Vide tant qu'aucune trame clim n'a été reçue */
+    public final Property<ClimState> clim = new Property<>();
 }

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Choisir une application</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;border:0;cursor:pointer;text-align:left}
+a{color:#9AA3AF}a:hover{color:#F2F4F7}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<dc-import name="Main" accent="{{accent}}" hint-size="1280px,720px"></dc-import>
+</div>
+
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 108px 20px 20px; background: rgba(7,9,11,0.62); display: flex; align-items: center; justify-content: center">
+<section role="dialog" aria-label="Choisir une application" style="width: 600px; box-sizing: border-box; padding: 24px 28px; background: #14171C; border: 1px solid #232830; border-radius: 32px; display: flex; flex-direction: column; gap: 18px">
+
+<div>
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Choisir une application</h1>
+<p style="margin: 4px 0 0; font-size: 16px; color: #9AA3AF">{{subtitle}}</p>
+</div>
+
+<ul style="margin: 0; padding: 0; list-style: none; max-height: 320px; overflow-y: auto; scrollbar-width: none; border-radius: 22px; background: #1B1F26">
+<sc-for list="{{apps}}" as="a" hint-placeholder-count="8">
+<li>
+<a href="Main.dc.html" aria-current="{{a.current}}" style="height: 64px; box-sizing: border-box; padding: 0 22px 0 16px; border-bottom: 1px solid #262B33; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 16px">
+<span role="img" aria-label="Icône de l'application" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: {{a.radius}}; background: {{a.color}}; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{a.d}}"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0; font-size: 19px; font-weight: {{a.weight}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.name}}</span>
+<sc-if value="{{a.selected}}" hint-placeholder-val="{{ false }}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</sc-if>
+</a>
+</li>
+</sc-for>
+</ul>
+
+<div style="display: flex; justify-content: flex-end">
+<a href="Main.dc.html" style="width: 180px; height: 60px; border-radius: 30px; background: #1B1F26; color: #F2F4F7; font-size: 20px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Annuler</a>
+</div>
+
+</section>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5EEAD4","options":["#5EEAD4","#7CC4FF","#FFB547","#B7F36A","#FF8A7A","#B9A6FF"]},"cible":{"editor":"enum","options":["Téléphone","Musique","Paramètres de la voiture"],"default":"Téléphone"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const cible = p.cible ?? 'Téléphone';
+    const subtitles = {
+      'Téléphone': 'Appli ouverte par la tuile Téléphone',
+      'Musique': 'Appli ouverte par la carte Musique et lancée au contact',
+      'Paramètres de la voiture': 'Appli ouverte par « Paramètres de la voiture »'
+    };
+    const selectedByTarget = { 'Téléphone': 'Téléphone', 'Musique': 'Musique', 'Paramètres de la voiture': 'Réglages véhicule' };
+    // Icônes factices : dans l'app, icône Android affichée telle quelle
+    const apps = [
+      { name: 'Contacts', color: '#0E7C86', radius: '22px', d: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M4 21a8 8 0 0 1 16 0' },
+      { name: 'Messages', color: '#15803D', radius: '12px', d: 'M4 5h16v11H9l-5 4z' },
+      { name: 'Musique', color: '#BE185D', radius: '22px', d: 'M9 17V5l10-2v12 M3 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M13 15a3 3 0 1 0 6 0a3 3 0 1 0-6 0' },
+      { name: 'Podcasts', color: '#6D28D9', radius: '6px', d: 'M10.5 12.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0 M12 14v7 M7.8 16.2a6 6 0 1 1 8.4 0 M5 19a10 10 0 1 1 14 0' },
+      { name: 'Radio', color: '#C2410C', radius: '12px', d: 'M4 9h16v11H4z M4 9l13-5 M8 14.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0 M14 13h3 M14 16h3' },
+      { name: 'Réglages véhicule', color: '#334155', radius: '22px', d: 'M5 17h14v-5l-2-5H7l-2 5z M5 12h14 M7 17v2 M17 17v2' },
+      { name: 'Téléphone', color: '#15803D', radius: '22px', d: 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z' },
+      { name: 'Vidéos', color: '#9F1239', radius: '12px', d: 'M4 6h12v12H4z M16 10l5-3v10l-5-3' }
+    ];
+    const sel = selectedByTarget[cible];
+    return {
+      accent: p.accent ?? '#5EEAD4',
+      subtitle: subtitles[cible],
+      apps: apps.map((a) => Object.assign({}, a, {
+        selected: a.name === sel,
+        current: a.name === sel ? 'true' : 'false',
+        weight: a.name === sel ? 600 : 500
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

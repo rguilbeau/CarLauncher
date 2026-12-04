@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Interrupteur de la barre clim (A/C) : icône, libellé avec ON/OFF en dessous, puis
+     l'interrupteur. Rempli par CardClim. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="64dp"
+    android:background="@drawable/bg_ui_surface_round"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingEnd="10dp">
+
+    <ImageView
+        android:id="@+id/imgSwitchIcon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="54dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/txtSwitchLabel"
+            style="@style/UiText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_semibold"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.02"
+            android:maxLines="1"
+            android:textSize="18dp" />
+
+        <TextView
+            android:id="@+id/txtSwitchState"
+            style="@style/UiText.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="@font/inter_semibold"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="--"
+            android:textSize="13dp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/switchTrack"
+        android:layout_width="60dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="10dp"
+        android:background="@drawable/bg_ui_accent_round"
+        android:backgroundTint="@color/ui_inactive">
+
+        <View
+            android:id="@+id/switchKnob"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="center_vertical|start"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_ui_accent_round"
+            android:backgroundTint="@color/ui_text_primary" />
+    </FrameLayout>
+</LinearLayout>

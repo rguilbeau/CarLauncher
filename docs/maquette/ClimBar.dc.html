@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Barre clim</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes acPending{0%,100%{opacity:1}50%{opacity:0.35}}
+@font-face{font-family:'Compteur 407';src:url('/_blob/cb0602b2ae58cc1326369cf7c111ab61') format('truetype');font-weight:400;font-style:normal}
+</style>
+</helmet>
+<div style="width: 1240px; height: 96px; box-sizing: border-box; padding: 0 28px; background: #14171C; border-radius: 28px; display: flex; align-items: center; justify-content: space-between; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+
+<div role="group" aria-label="Zone conducteur" style="display: flex; align-items: center; gap: 14px">
+<div style="width: 120px">
+<div style="font-size: 14px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #9AA3AF">Conducteur</div>
+<div style="font-family: 'Compteur 407', Inter, sans-serif; font-size: 34px; font-weight: 400; line-height: 1.1; color: {{tempColor}}">{{tempG}}</div>
+</div>
+<div style="position: relative; width: 108px; height: 48px">
+<svg width="56" height="48" viewBox="0 0 56 48" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="{{ariaG}}" style="position: absolute; left: 0; top: 0">
+<circle cx="11" cy="12" r="4" stroke="{{seatColor}}" stroke-width="2.5"></circle>
+<path d="M12 18 L14 29 L25 29 L26 40" stroke="{{seatColor}}" stroke-width="2.5"></path>
+<path d="M47 20 V4 M42.5 8.5 L47 4 L51.5 8.5" stroke="{{gUp}}" stroke-width="2.5"></path>
+<path d="M38 12 H22 M26.5 7.5 L22 12 L26.5 16.5" stroke="{{gFace}}" stroke-width="2.5"></path>
+<path d="M46 26 L34 40 M33.5 34 L34 40 L40 39.5" stroke="{{gDown}}" stroke-width="2.5"></path>
+</svg>
+<sc-if value="{{showAutoG}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 32px; top: 12px; padding: 4px 8px; border-radius: 8px; background: {{accentSoft}}; color: {{accent}}; font-size: 14px; font-weight: 700; letter-spacing: 0.5px">AUTO</span></sc-if>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px">
+
+<div role="img" aria-label="{{fanAria}}" style="display: flex; align-items: center; gap: 10px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{fanIcon}}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10.8 16.4a6.1 6.1 0 0 1-8.6-7l5.4 1.4a6.1 6.1 0 0 1 7-8.6l-1.4 5.4a6.1 6.1 0 0 1 8.6 7l-5.4-1.4a6.1 6.1 0 0 1-7 8.6z"></path></svg>
+<sc-if value="{{showBars}}" hint-placeholder-val="{{ true }}">
+<div style="height: 22px; display: flex; align-items: flex-end; gap: 3px">
+<sc-for list="{{fanBars}}" as="b" hint-placeholder-count="8"><span style="width: 5px; height: {{b.h}}; border-radius: 2px; background: {{b.c}}"></span></sc-for>
+</div>
+</sc-if>
+<span style="width: 40px; display: flex; align-items: center">
+<sc-if value="{{showFanNum}}" hint-placeholder-val="{{ true }}"><span style="font-family: 'Compteur 407', Inter, sans-serif; font-size: 22px; font-weight: 400">{{fan}}</span></sc-if>
+<sc-if value="{{showFanAuto}}" hint-placeholder-val="{{ false }}"><span style="padding: 4px 8px; border-radius: 8px; background: {{accentSoft}}; color: {{accent}}; font-size: 14px; font-weight: 700; letter-spacing: 0.5px">AUTO</span></sc-if>
+<sc-if value="{{showFanOff}}" hint-placeholder-val="{{ false }}"><span style="font-size: 16px; font-weight: 700; letter-spacing: 0.5px; color: #9AA3AF">OFF</span></sc-if>
+</span>
+</div>
+
+<!-- Pictogrammes d'état : affichés seulement quand ils sont actifs, dans une zone de largeur fixe -->
+<div role="group" aria-label="{{indicatorsAria}}" style="width: 156px; display: flex; gap: 6px">
+<sc-if value="{{airInt}}" hint-placeholder-val="{{ false }}">
+<span title="Air intérieur forcé (recyclage)" style="width: 48px; height: 48px; border-radius: 14px; background: {{chipSolid}}; color: {{accent}}; display: flex; align-items: center; justify-content: center">
+<svg width="32" height="32" viewBox="0 0 32 32" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Air intérieur forcé (recyclage)"><path d="M3 21.6 V18.4 C3 17 3.9 16 5.3 15.6 L9.4 14.5 L12.4 10.6 C13.1 9.7 14.2 9.2 15.4 9.2 H21 C22.2 9.2 23.2 9.8 23.9 10.7 L26.6 14.4 L28.3 15 C29.3 15.3 30 16.2 30 17.2 V21.6 C30 22.3 29.5 22.8 28.8 22.8 H27.2 A3.2 3.2 0 0 0 20.8 22.8 H11.2 A3.2 3.2 0 0 0 4.8 22.8 H4.2 C3.5 22.8 3 22.3 3 21.6 Z" fill="currentColor"></path><circle cx="8" cy="23" r="2.4" fill="currentColor"></circle><circle cx="24" cy="23" r="2.4" fill="currentColor"></circle><path d="M18.6 12.9 H14.7 A2.7 2.7 0 0 0 14.7 18.3 H20.4" stroke="{{chipSolid}}" stroke-width="1.7" fill="none"></path><path d="M18.6 16.5 L20.5 18.3 L18.6 20.1" stroke="{{chipSolid}}" stroke-width="1.7" fill="none"></path></svg>
+</span>
+</sc-if>
+<sc-if value="{{airExt}}" hint-placeholder-val="{{ false }}">
+<span title="Air extérieur forcé" style="width: 48px; height: 48px; border-radius: 14px; background: {{chipSolid}}; color: {{accent}}; display: flex; align-items: center; justify-content: center">
+<svg width="38" height="32" viewBox="-6 0 38 32" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Air extérieur forcé"><path d="M3 21.6 V18.4 C3 17 3.9 16 5.3 15.6 L9.4 14.5 L12.4 10.6 C13.1 9.7 14.2 9.2 15.4 9.2 H21 C22.2 9.2 23.2 9.8 23.9 10.7 L26.6 14.4 L28.3 15 C29.3 15.3 30 16.2 30 17.2 V21.6 C30 22.3 29.5 22.8 28.8 22.8 H27.2 A3.2 3.2 0 0 0 20.8 22.8 H11.2 A3.2 3.2 0 0 0 4.8 22.8 H4.2 C3.5 22.8 3 22.3 3 21.6 Z" fill="currentColor"></path><circle cx="8" cy="23" r="2.4" fill="currentColor"></circle><circle cx="24" cy="23" r="2.4" fill="currentColor"></circle><path d="M-5 16.4 H1.6" stroke="currentColor" stroke-width="2" fill="none"></path><path d="M4.6 16.4 H15" stroke="{{chipSolid}}" stroke-width="1.7" fill="none"></path><path d="M12.4 13.8 L15 16.4 L12.4 19" stroke="{{chipSolid}}" stroke-width="1.7" fill="none"></path></svg>
+</span>
+</sc-if>
+<sc-if value="{{demistFront}}" hint-placeholder-val="{{ false }}">
+<span title="Désembuage avant actif" style="width: 48px; height: 48px; border-radius: 14px; background: {{chipSolid}}; color: {{accent}}; display: flex; align-items: center; justify-content: center">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Désembuage avant"><path d="M3.5 9.5 C11 5.5 21 5.5 28.5 9.5 L25 25 C19 23 13 23 7 25 Z"></path><path d="M11 21 c-1.3-1.4 1.3-2.8 0-4.2 s1.3-2.8 0-4.2 M9 14.4 L11 12.4 L13 14.4"></path><path d="M16 20.5 c-1.3-1.4 1.3-2.8 0-4.2 s1.3-2.8 0-4.2 M14 13.9 L16 11.9 L18 13.9"></path><path d="M21 21 c-1.3-1.4 1.3-2.8 0-4.2 s1.3-2.8 0-4.2 M19 14.4 L21 12.4 L23 14.4"></path></svg>
+</span>
+</sc-if>
+<sc-if value="{{demistRear}}" hint-placeholder-val="{{ false }}">
+<span title="Désembuage arrière actif" style="width: 48px; height: 48px; border-radius: 14px; background: {{chipSolid}}; color: {{accent}}; display: flex; align-items: center; justify-content: center">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Désembuage arrière"><rect x="4" y="7" width="24" height="18" rx="4"></rect><path d="M11 21.5 c-1.3-1.4 1.3-2.8 0-4.2 s1.3-2.8 0-4.2 M9 14.6 L11 12.6 L13 14.6"></path><path d="M16 21.5 c-1.3-1.4 1.3-2.8 0-4.2 s1.3-2.8 0-4.2 M14 14.6 L16 12.6 L18 14.6"></path><path d="M21 21.5 c-1.3-1.4 1.3-2.8 0-4.2 s1.3-2.8 0-4.2 M19 14.6 L21 12.6 L23 14.6"></path></svg>
+</span>
+</sc-if>
+</div>
+
+<button onClick="{{toggleAc}}" role="switch" aria-checked="{{acPressed}}" aria-busy="{{acBusy}}" aria-label="Climatisation A/C" style="height: 64px; box-sizing: border-box; padding: 0 10px 0 16px; border: 0; border-radius: 32px; background: #1B1F26; color: #F2F4F7; font: inherit; cursor: pointer; display: flex; align-items: center; gap: 10px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{acIcon}}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2 3-2M9 20.5l3-2 3 2"></path></svg>
+<span style="width: 50px; display: flex; flex-direction: column; line-height: 1.15">
+<span style="font-size: 18px; font-weight: 600; letter-spacing: 0.5px">A/C</span>
+<span style="font-size: 13px; font-weight: 600; color: #9AA3AF">{{acLabel}}</span>
+</span>
+<span style="position: relative; width: 60px; height: 34px; border-radius: 17px; background: {{acTrack}}; transition: background-color 200ms ease-out">
+<span style="position: absolute; top: 4px; left: {{acKnob}}; width: 26px; height: 26px; border-radius: 13px; background: #F2F4F7; transition: left 200ms ease-out; animation: {{acKnobAnim}}"></span>
+</span>
+</button>
+</div>
+
+<div role="group" aria-label="Zone passager" style="display: flex; align-items: center; gap: 14px">
+<div style="position: relative; width: 108px; height: 48px">
+<sc-if value="{{showAutoD}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: 32px; top: 12px; padding: 4px 8px; border-radius: 8px; background: {{accentSoft}}; color: {{accent}}; font-size: 14px; font-weight: 700; letter-spacing: 0.5px">AUTO</span></sc-if>
+<svg width="56" height="48" viewBox="0 0 56 48" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="{{ariaD}}" style="position: absolute; right: 0; top: 0; transform: scaleX(-1)">
+<circle cx="11" cy="12" r="4" stroke="{{seatColor}}" stroke-width="2.5"></circle>
+<path d="M12 18 L14 29 L25 29 L26 40" stroke="{{seatColor}}" stroke-width="2.5"></path>
+<path d="M47 20 V4 M42.5 8.5 L47 4 L51.5 8.5" stroke="{{dUp}}" stroke-width="2.5"></path>
+<path d="M38 12 H22 M26.5 7.5 L22 12 L26.5 16.5" stroke="{{dFace}}" stroke-width="2.5"></path>
+<path d="M46 26 L34 40 M33.5 34 L34 40 L40 39.5" stroke="{{dDown}}" stroke-width="2.5"></path>
+</svg>
+</div>
+<div style="width: 120px; text-align: right">
+<div style="font-size: 14px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #9AA3AF">Passager</div>
+<div style="font-family: 'Compteur 407', Inter, sans-serif; font-size: 34px; font-weight: 400; line-height: 1.1; color: {{tempColor}}">{{tempD}}</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5EEAD4","options":["#5EEAD4","#7CC4FF","#FFB547","#B7F36A"]},"off":{"editor":"boolean","default":false,"section":"État"},"ac":{"editor":"boolean","default":true,"section":"État"},"acPending":{"editor":"boolean","default":false,"section":"État"},"tempG":{"editor":"text","default":"21.5°","section":"Températures"},"tempD":{"editor":"text","default":"22°","section":"Températures"},"distribG":{"editor":"enum","options":["Aérateurs","Pare-brise","Pare-brise + pieds","Pieds","Aérateurs + pieds","Pare-brise + aérateurs + pieds"],"default":"Aérateurs + pieds","section":"Répartition"},"autoG":{"editor":"boolean","default":false,"section":"Répartition"},"distribD":{"editor":"enum","options":["Aérateurs","Pare-brise","Pare-brise + pieds","Pieds","Aérateurs + pieds","Pare-brise + aérateurs + pieds"],"default":"Pieds","section":"Répartition"},"autoD":{"editor":"boolean","default":false,"section":"Répartition"},"fan":{"editor":"int","min":0,"max":8,"step":1,"default":3,"section":"Soufflerie"},"fanAuto":{"editor":"boolean","default":false,"section":"Soufflerie"},"air":{"editor":"enum","options":["Auto","Air intérieur","Air extérieur"],"default":"Auto","section":"Flux d'air"},"degivAvant":{"editor":"boolean","default":false,"section":"Désembuage"},"degivArriere":{"editor":"boolean","default":false,"section":"Désembuage"},"$preview":{"width":1240,"height":96}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { acOn: null, pending: false };
+  }
+  renderVals() {
+    const B = (v) => v === true || v === 'true';
+    const p = this.props;
+    const accent = p.accent ?? '#5EEAD4';
+    const hx = accent.replace('#', '');
+    const soft = 'rgba(' + parseInt(hx.slice(0, 2), 16) + ',' + parseInt(hx.slice(2, 4), 16) + ',' + parseInt(hx.slice(4, 6), 16) + ',0.14)';
+    const off = B(p.off);
+    const dim = '#2A313B';
+    const offc = '#5B6573';
+    // Anciennes propriétés (recyclage, visibilite) encore acceptées par compatibilité
+    const air = p.air ?? (B(p.recyclage) ? 'Air intérieur' : 'Auto');
+    const demistFront = !off && (B(p.degivAvant) || B(p.visibilite));
+    const demistRear = !off && B(p.degivArriere);
+    const airInt = !off && air === 'Air intérieur';
+    const airExt = !off && air === 'Air extérieur';
+    const all3 = (m) => m === 'Pare-brise + aérateurs + pieds';
+    const arrows = (m) => off ? { f: false, u: false, d: false } : {
+      f: all3(m) || m === 'Aérateurs' || m === 'Aérateurs + pieds',
+      u: all3(m) || demistFront || m === 'Pare-brise' || m === 'Pare-brise + pieds',
+      d: all3(m) || m === 'Pieds' || m === 'Pare-brise + pieds' || m === 'Aérateurs + pieds'
+    };
+    const col = (b) => (b ? accent : dim);
+    const dg = p.distribG ?? 'Aérateurs + pieds';
+    const dd = p.distribD ?? 'Pieds';
+    const ga = arrows(dg), da = arrows(dd);
+    const autoG = !off && B(p.autoG), autoD = !off && B(p.autoD);
+    const fan = off ? 0 : Math.max(0, Math.min(8, Number(p.fan ?? 3)));
+    const fanAuto = !off && B(p.fanAuto);
+    const acDefault = p.ac === undefined ? true : B(p.ac);
+    const acOn = !off && (this.state.acOn === null ? acDefault : this.state.acOn);
+    // Commande envoyée, pas encore confirmée par le bus CAN (1D0) : bouton au milieu de la piste,
+    // piste en accent atténué, libellé « ON… » / « OFF… » (état demandé), bouton qui clignote
+    const pending = !off && (this.state.pending || B(p.acPending));
+    const acTarget = pending ? !acOn : acOn;
+    const accentPending = 'rgba(' + parseInt(hx.slice(0, 2), 16) + ',' + parseInt(hx.slice(2, 4), 16) + ',' + parseInt(hx.slice(4, 6), 16) + ',0.38)';
+    // Fond plein des pictogrammes actifs (accent à 14 % sur la carte), réutilisé pour les découpes
+    const mix = (i) => Math.round(parseInt(hx.slice(i, i + 2), 16) * 0.14 + [20, 23, 28][i / 2] * 0.86);
+    const chipSolid = 'rgb(' + mix(0) + ',' + mix(2) + ',' + mix(4) + ')';
+    const zone = (who, m, auto) => off ? 'Répartition ' + who + ' : arrêt' : 'Répartition ' + who + ' : ' + m + (auto ? ' (auto)' : '');
+    const active = [airInt && 'air intérieur forcé', airExt && 'air extérieur forcé', demistFront && 'désembuage avant', demistRear && 'désembuage arrière'].filter(Boolean);
+    return {
+      accent: accent, accentSoft: soft, chipSolid: chipSolid,
+      tempG: p.tempG ?? '21.5°', tempD: p.tempD ?? '22°',
+      tempColor: off ? offc : '#F2F4F7',
+      seatColor: off ? '#3A424D' : '#C9CED6',
+      gUp: autoG ? 'none' : col(ga.u), gFace: autoG ? 'none' : col(ga.f), gDown: autoG ? 'none' : col(ga.d),
+      dUp: autoD ? 'none' : col(da.u), dFace: autoD ? 'none' : col(da.f), dDown: autoD ? 'none' : col(da.d),
+      showBars: !fanAuto,
+      ariaG: zone('conducteur', dg, autoG), ariaD: zone('passager', dd, autoD),
+      showAutoG: autoG, showAutoD: autoD,
+      fan: fan,
+      fanIcon: off ? offc : '#9AA3AF',
+      fanBars: [6, 8, 10, 12, 14, 16, 18, 20].map((h, i) => ({ h: h + 'px', c: i < fan ? accent : dim })),
+      fanAria: off ? 'Soufflerie arrêtée' : 'Soufflerie ' + fan + ' sur 8' + (fanAuto ? ' (auto)' : ''),
+      showFanNum: !off && !fanAuto, showFanAuto: fanAuto, showFanOff: off,
+      airInt: airInt, airExt: airExt, demistFront: demistFront, demistRear: demistRear,
+      indicatorsAria: active.length ? 'Actif : ' + active.join(', ') : 'Flux d\'air auto, pas de désembuage',
+      // Simule la latence : confirmation ~1,2 s après l'appui (un appui pendant l'attente est ignoré)
+      toggleAc: () => {
+        if (off || pending) return;
+        this.setState({ pending: true });
+        setTimeout(() => this.setState({ pending: false, acOn: !acOn }), 1200);
+      },
+      acPressed: acOn ? 'true' : 'false',
+      acBusy: pending ? 'true' : 'false',
+      acLabel: pending ? (acTarget ? 'ON…' : 'OFF…') : (acOn ? 'ON' : 'OFF'),
+      acIcon: acOn && !pending ? accent : '#9AA3AF',
+      acTrack: pending ? accentPending : (acOn ? accent : '#2A313B'),
+      // En attente : bouton au milieu de la piste (17 px = (60 - 26) / 2)
+      acKnob: pending ? '17px' : (acOn ? '30px' : '4px'),
+      acKnobAnim: pending ? 'acPending 0.9s ease-in-out infinite' : 'none'
+    };
+  }
+}
+</script>
+</body>
+</html>

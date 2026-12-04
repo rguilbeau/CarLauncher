@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte musique — états</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1560px; height: 900px; box-sizing: border-box; padding: 40px; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7; display: flex; flex-direction: column; gap: 32px">
+
+<header>
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Carte musique — états</h1>
+<p style="margin: 8px 0 0; font-size: 15px; color: #9AA3AF">Tap sur la zone titre : ouvre l'appli musique choisie. Appui long : « Choisir une application » (cette appli sert aussi au lancement automatique au contact).</p>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(2, 724px); gap: 32px">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Lecture en cours</span>
+<dc-import name="MusicCard" etat="Lecture" progression="43" hint-size="724px,180px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">En pause</span>
+<dc-import name="MusicCard" etat="Pause" progression="43" hint-size="724px,180px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Lancement automatique au contact <span style="font-weight: 400; color: #9AA3AF">· boutons masqués</span></span>
+<dc-import name="MusicCard" etat="Lancement auto" hint-size="724px,180px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Aucune lecture <span style="font-weight: 400; color: #9AA3AF">· lecture relance l'appli choisie</span></span>
+<dc-import name="MusicCard" etat="Aucune musique" hint-size="724px,180px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Aucune appli choisie</span>
+<dc-import name="MusicCard" etat="Aucune appli choisie" hint-size="724px,180px"></dc-import>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

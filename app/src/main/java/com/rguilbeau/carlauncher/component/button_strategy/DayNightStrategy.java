@@ -50,6 +50,27 @@ public class DayNightStrategy implements ButtonStrategy {
      */
     @Override
     public void onClick(Context context) {
+        apply(context, !isDay(context));
+    }
+
+    /**
+     * Indique si l'écran est actuellement en luminosité « Jour » (au-dessus de la mi-course).
+     *
+     * @param context Le contexte Android utilisé pour lire les paramètres système.
+     * @return true si la luminosité courante est supérieure à 127.
+     */
+    public static boolean isDay(Context context) {
+        return Settings.System.getInt(context.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 127) > 127;
+    }
+
+    /**
+     * Applique la luminosité « Jour » (maximale) ou « Nuit » (minimale).
+     * Vérifie la permission de modification des paramètres et passe la luminosité en mode manuel.
+     *
+     * @param context Le contexte Android utilisé pour accéder aux paramètres et afficher des messages Toast.
+     * @param day     true pour la luminosité Jour, false pour la luminosité Nuit.
+     */
+    public static void apply(Context context, boolean day) {
         try {
             if (!Settings.System.canWrite(context)) {
                 Toast.makeText(context, "Veuillez autoriser la modification des paramètres pour gérer la luminosité.", Toast.LENGTH_LONG).show();
@@ -65,11 +86,7 @@ public class DayNightStrategy implements ButtonStrategy {
                     Settings.System.SCREEN_BRIGHTNESS_MODE,
                     Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
 
-            int currentBrightness = Settings.System.getInt(context.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 127);
-
-            int newBrightness = (currentBrightness > 127) ? BRIGHTNESS_MIN : BRIGHTNESS_MAX;
-
-            Settings.System.putInt(context.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, newBrightness);
+            Settings.System.putInt(context.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, day ? BRIGHTNESS_MAX : BRIGHTNESS_MIN);
 
         } catch (Exception e) {
             CarLog.e(TAG, "Error while switching brightness", e);

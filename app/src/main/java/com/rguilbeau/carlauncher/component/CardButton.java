@@ -2,24 +2,26 @@ package com.rguilbeau.carlauncher.component;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.cardview.widget.CardView;
 
 import com.rguilbeau.carlauncher.R;
 import com.rguilbeau.carlauncher.component.button_strategy.ActivityRunnerStrategy;
 import com.rguilbeau.carlauncher.component.button_strategy.ButtonStrategy;
-import com.rguilbeau.carlauncher.component.button_strategy.ClimStrategy;
 import com.rguilbeau.carlauncher.component.button_strategy.DayNightStrategy;
+import com.rguilbeau.carlauncher.component.button_strategy.LauncherSettingsStrategy;
 import com.rguilbeau.carlauncher.component.button_strategy.ShortcutStrategy;
+import com.rguilbeau.carlauncher.manager.AccentManager;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
 
 /**
@@ -47,8 +49,20 @@ public class CardButton extends FrameLayout implements View.OnClickListener, Vie
     private ButtonStrategy buttonStrategy;
 
     /**
+     * Icône de la tuile, teintée de la couleur d'accent (la tuile elle-même reste grise).
+     */
+    private ImageView buttonIcon;
+
+    /**
+     * Instance stable de l'observateur d'accent, conservée pour pouvoir se désabonner.
+     */
+    private final AccentManager.AccentListener accentListener = color -> {
+        if (buttonIcon != null) buttonIcon.setImageTintList(ColorStateList.valueOf(color));
+    };
+
+    /**
      * Constructeur utilisé lors de l'instanciation de la vue depuis un fichier de layout XML.
-     * Lit les attributs personnalisés ("type", "cardColor", "cardIcon"), instancie la stratégie
+     * Lit les attributs personnalisés ("type", "cardIcon", "cardTitle"...), instancie la stratégie
      * correspondante et applique le style visuel.
      *
      * @param context Le contexte Android associé à l'environnement d'exécution.
@@ -60,13 +74,12 @@ public class CardButton extends FrameLayout implements View.OnClickListener, Vie
 
         // Inflation du layout XML définissant la structure visuelle interne de la carte
         LayoutInflater.from(context).inflate(R.layout.card_button, this, true);
-        CardView root = findViewById(R.id.card_root);
+        View root = findViewById(R.id.card_root);
 
         String type = "";
         String title = "";
         String description = "";
         String activityName = "";
-        int cardColor = 0;
         int cardIconResId = 0;
 
         // Lecture et extraction des attributs déclarés directement dans le layout XML
@@ -77,7 +90,6 @@ public class CardButton extends FrameLayout implements View.OnClickListener, Vie
                 type = a.getString(R.styleable.CardButton_type);
                 title = a.getString(R.styleable.CardButton_cardTitle);
                 description = a.getString(R.styleable.CardButton_cardDescription);
-                cardColor = a.getColor(R.styleable.CardButton_cardColor, 0);
                 cardIconResId = a.getResourceId(R.styleable.CardButton_cardIcon, 0);
                 activityName = a.getString(R.styleable.CardButton_cardActivityName);
                 a.recycle();
@@ -88,14 +100,9 @@ public class CardButton extends FrameLayout implements View.OnClickListener, Vie
 
         // Application dynamique des styles et contenus textuels sur les composants enfants
         try {
-            androidx.cardview.widget.CardView buttonRoot = findViewById(R.id.card_root);
-            android.widget.ImageView buttonIcon = findViewById(R.id.button_icon);
+            buttonIcon = findViewById(R.id.button_icon);
             TextView txtTitle = findViewById(R.id.button_title);
             TextView txtDescription = findViewById(R.id.button_description);
-
-            if (buttonRoot != null && cardColor != 0) {
-                buttonRoot.setCardBackgroundColor(cardColor);
-            }
 
             if (buttonIcon != null && cardIconResId != 0) {
                 buttonIcon.setImageResource(cardIconResId);
@@ -124,8 +131,8 @@ public class CardButton extends FrameLayout implements View.OnClickListener, Vie
                 this.buttonStrategy = new ActivityRunnerStrategy(activityName);
             } else if (DayNightStrategy.TYPE.equals(type)) {
                 this.buttonStrategy = new DayNightStrategy();
-            } else if (ClimStrategy.TYPE.equals(type)) {
-                this.buttonStrategy = new ClimStrategy();
+            } else if (LauncherSettingsStrategy.TYPE.equals(type)) {
+                this.buttonStrategy = new LauncherSettingsStrategy();
             } else if (!type.isEmpty()) {
                 this.buttonStrategy = new ShortcutStrategy(type);
             } else {
@@ -142,6 +149,24 @@ public class CardButton extends FrameLayout implements View.OnClickListener, Vie
         } catch (Exception e) {
             CarLog.e(TAG, "Error during button strategy initialization", e);
         }
+    }
+
+    /**
+     * S'abonne à la couleur d'accent pour teinter l'icône.
+     */
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        AccentManager.addListener(getContext(), accentListener);
+    }
+
+    /**
+     * Se désabonne de la couleur d'accent.
+     */
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        AccentManager.removeListener(accentListener);
     }
 
     /**

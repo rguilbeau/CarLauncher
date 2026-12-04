@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Air intérieur forcé : flèche de recyclage, teintée de la couleur du fond de la pastille pour
+     paraître découpée dans la voiture (ic_clim_air_car). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="38dp"
+    android:height="32dp"
+    android:viewportWidth="38"
+    android:viewportHeight="32">
+    <group android:translateX="6">
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="1.7"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M18.6,12.9H14.7A2.7,2.7 0 0,0 14.7,18.3H20.4M18.6,16.5L20.5,18.3L18.6,20.1" />
+    </group>
+</vector>

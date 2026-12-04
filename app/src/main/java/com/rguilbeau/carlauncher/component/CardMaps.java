@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.util.AttributeSet;
@@ -20,13 +21,15 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.rguilbeau.carlauncher.R;
+import com.rguilbeau.carlauncher.manager.AccentManager;
 import com.rguilbeau.carlauncher.service.notification.NotificationService;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
 
 /**
- * Composant d'interface utilisateur affichant la carte dédiée à Google Maps.
- * Affiche l'état par défaut ou les informations de guidage en direct (durée, distance, heure d'arrivée, prochaine direction et icône)
- * reçues via les diffusions de notifications du {@link NotificationService}.
+ * Tuile Navigation (docs/maquette/NavTile.dc.html) dédiée à Google Maps.
+ * Affiche « Lancer le GPS » ou les informations de guidage en direct (icône et distance de la
+ * prochaine manœuvre, rue / instruction, heure d'arrivée et temps restant) reçues via les
+ * diffusions de notifications du {@link NotificationService}.
  *
  * @author rguilbeau
  * @version 1.0
@@ -40,9 +43,24 @@ public class CardMaps extends FrameLayout implements View.OnClickListener {
     private static final String TAG = "CardMaps";
 
     /**
-     * Zone de texte affichant la description par défaut ou le résumé du trajet (temps restant, distance, ETA).
+     * Zone de texte affichant la ligne d'arrivée (« Arrivée 18:42 · 12 min »).
      */
     private final TextView txtDescription;
+
+    /**
+     * Zone de texte affichant la rue ou l'instruction de la prochaine manœuvre.
+     */
+    private final TextView txtStreet;
+
+    /**
+     * Contenu affiché hors guidage (« Navigation / Lancer le GPS »).
+     */
+    private final View layoutIdle;
+
+    /**
+     * Instance stable de l'observateur d'accent, conservée pour pouvoir se désabonner.
+     */
+    private final AccentManager.AccentListener accentListener;
 
     /**
      * Conteneur des éléments de direction (icône et texte de la prochaine manœuvre).
@@ -74,16 +92,16 @@ public class CardMaps extends FrameLayout implements View.OnClickListener {
 
                 // Réinitialisation de l'affichage si aucun trajet n'est en cours
                 if (!isNavigating) {
-                    txtDescription.setText("Ouverture de Maps");
                     layoutDirection.setVisibility(View.GONE);
+                    layoutIdle.setVisibility(View.VISIBLE);
                     return;
                 }
 
                 // Extraction des données de navigation envoyées par le service
                 String timeRemaining = intent.getStringExtra("time_remaining");
-                String distanceRemaining = intent.getStringExtra("distance_remaining");
                 String eta = intent.getStringExtra("eta");
                 String nextDist = intent.getStringExtra("next_direction_distance");
+                String instruction = intent.getStringExtra("instruction");
 
                 // Récupération de l'icône de manœuvre avec gestion de la compatibilité Android 13+ (Tiramisu)
                 Icon turnIcon;
@@ -94,9 +112,11 @@ public class CardMaps extends FrameLayout implements View.OnClickListener {
                 }
 
                 // Mise à jour visuelle des éléments de la carte
+                layoutIdle.setVisibility(View.GONE);
                 layoutDirection.setVisibility(View.VISIBLE);
-                txtDescription.setText(timeRemaining + " • " + distanceRemaining + " • " + eta);
                 txtDirection.setText(nextDist);
+                setTextOrHide(txtStreet, instruction);
+                setTextOrHide(txtDescription, formatArrival(eta, timeRemaining));
 
                 if (turnIcon != null) {
                     imageViewDirection.setImageIcon(turnIcon);
@@ -121,6 +141,15 @@ public class CardMaps extends FrameLayout implements View.OnClickListener {
         layoutDirection = findViewById(R.id.layoutDirection);
         imageViewDirection = findViewById(R.id.imageViewDirection);
         txtDirection = findViewById(R.id.txtDirection);
+        txtStreet = findViewById(R.id.txtStreet);
+        layoutIdle = findViewById(R.id.layoutIdle);
+
+        ImageView imgNavigationIcon = findViewById(R.id.imgNavigationIcon);
+        accentListener = color -> {
+            ColorStateList tint = ColorStateList.valueOf(color);
+            imgNavigationIcon.setImageTintList(tint);
+            imageViewDirection.setImageTintList(tint);
+        };
 
         View root = findViewById(R.id.card_maps_root);
         if (root != null) {
@@ -137,6 +166,7 @@ public class CardMaps extends FrameLayout implements View.OnClickListener {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        AccentManager.addListener(getContext(), accentListener);
         IntentFilter filter = new IntentFilter(NotificationService.ACTION_MAPS_UPDATE);
 
         // Enregistrement sécurisé pour les applications cibles sous Android 13+
@@ -154,11 +184,39 @@ public class CardMaps extends FrameLayout implements View.OnClickListener {
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        AccentManager.removeListener(accentListener);
         try {
             getContext().unregisterReceiver(mapsReceiver);
         } catch (IllegalArgumentException e) {
             // Ignoré si le récepteur n'était pas enregistré
         }
+    }
+
+    /**
+     * Construit la ligne d'arrivée de la maquette (« Arrivée 18:42 · 12 min »), en omettant
+     * les informations absentes.
+     *
+     * @param eta           L'heure d'arrivée (peut être null).
+     * @param timeRemaining Le temps restant (peut être null).
+     * @return La ligne d'arrivée, ou null si aucune information n'est disponible.
+     */
+    @Nullable
+    private static String formatArrival(@Nullable String eta, @Nullable String timeRemaining) {
+        boolean hasEta = eta != null && !eta.isEmpty();
+        boolean hasTime = timeRemaining != null && !timeRemaining.isEmpty();
+        if (hasEta && hasTime) return "Arrivée " + eta + " · " + timeRemaining;
+        if (hasEta) return "Arrivée " + eta;
+        if (hasTime) return timeRemaining;
+        return null;
+    }
+
+    /**
+     * Affiche le texte, ou masque la ligne si le texte est absent.
+     */
+    private static void setTextOrHide(TextView view, @Nullable String text) {
+        boolean visible = text != null && !text.isEmpty();
+        view.setText(visible ? text : "");
+        view.setVisibility(visible ? View.VISIBLE : View.GONE);
     }
 
     /**

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tuile navigation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@font-face{font-family:'Compteur 407';src:url('/_blob/cb0602b2ae58cc1326369cf7c111ab61') format('truetype');font-weight:400;font-style:normal}
+</style>
+</helmet>
+<div style="width: 354px; height: 134px; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+
+<sc-if value="{{inactive}}" hint-placeholder-val="{{ true }}">
+<button style="width: 354px; height: 134px; box-sizing: border-box; padding: 16px 24px; border: 0; border-radius: 28px; background: #14171C; color: #F2F4F7; font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 18px">
+<span style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 26px; background: #1B1F26; color: {{accent}}; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 20 21 12 17 4 21z"></path></svg>
+</span>
+<span>
+<span style="display: block; font-size: 24px; font-weight: 600">Navigation</span>
+<span style="display: block; font-size: 16px; color: #9AA3AF; margin-top: 3px">Lancer le GPS</span>
+</span>
+</button>
+</sc-if>
+
+<sc-if value="{{active}}" hint-placeholder-val="{{ false }}">
+<button aria-label="{{aria}}" style="width: 354px; height: 134px; box-sizing: border-box; padding: 14px 22px; border: 0; border-radius: 28px; background: #14171C; color: #F2F4F7; font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 18px">
+<span style="width: 84px; height: 84px; flex-shrink: 0; border-radius: 22px; background: #1B1F26; color: {{accent}}; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{mDroit}}" hint-placeholder-val="{{ false }}"><svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 42 V8 M14 18 L24 8 L34 18"></path></svg></sc-if>
+<sc-if value="{{mRight}}" hint-placeholder-val="{{ true }}"><svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 42 V25 a7 7 0 0 1 7 -7 H38 M30 10 L38 18 L30 26"></path></svg></sc-if>
+<sc-if value="{{mLeft}}" hint-placeholder-val="{{ false }}"><svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 42 V25 a7 7 0 0 0 -7 -7 H10 M18 10 L10 18 L18 26"></path></svg></sc-if>
+<sc-if value="{{mSlight}}" hint-placeholder-val="{{ false }}"><svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 42 V28 L35 11 M24 10 H36 V22"></path></svg></sc-if>
+<sc-if value="{{mRound}}" hint-placeholder-val="{{ false }}"><svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="21" r="8" stroke="#5B6573" stroke-width="4"></circle><path d="M24 44 V29 A8 8 0 0 0 24 13 V5 M16.5 11.5 L24 4 L31.5 11.5" stroke="currentColor" stroke-width="5"></path></svg></sc-if>
+<sc-if value="{{mUturn}}" hint-placeholder-val="{{ false }}"><svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 42 V20 a9 9 0 0 0 -18 0 V32 M7 25 L14 32 L21 25"></path></svg></sc-if>
+<sc-if value="{{mArrive}}" hint-placeholder-val="{{ false }}"><svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 43 V7 M14 8 H36 L31 16 L36 24 H14"></path></svg></sc-if>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-family: 'Compteur 407', Inter, sans-serif; font-size: 34px; font-weight: 400; line-height: 1.05">{{distance}}</span>
+<span style="display: block; font-size: 17px; font-weight: 500; color: #C9CED6; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{rue}}</span>
+<span style="display: block; font-size: 15px; color: #9AA3AF; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{eta}}</span>
+</span>
+</button>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5EEAD4","options":["#5EEAD4","#7CC4FF","#FFB547","#B7F36A"]},"active":{"editor":"boolean","default":false,"section":"Guidage"},"maneuver":{"editor":"enum","options":["Tout droit","À droite","À gauche","Légèrement à droite","Rond-point","Demi-tour","Arrivée"],"default":"À droite","section":"Guidage"},"distance":{"editor":"text","default":"300 m","section":"Guidage"},"rue":{"editor":"text","default":"Rue de la République","section":"Guidage"},"eta":{"editor":"text","default":"Arrivée 18:42 · 12 min","section":"Guidage"},"$preview":{"width":354,"height":134}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const active = p.active === true || p.active === 'true';
+    const m = p.maneuver ?? 'À droite';
+    const distance = p.distance ?? '300 m';
+    const rue = p.rue ?? 'Rue de la République';
+    return {
+      accent: p.accent ?? '#5EEAD4',
+      active: active,
+      inactive: !active,
+      mDroit: m === 'Tout droit',
+      mRight: m === 'À droite',
+      mLeft: m === 'À gauche',
+      mSlight: m === 'Légèrement à droite',
+      mRound: m === 'Rond-point',
+      mUturn: m === 'Demi-tour',
+      mArrive: m === 'Arrivée',
+      distance: distance,
+      rue: rue,
+      eta: p.eta ?? 'Arrivée 18:42 · 12 min',
+      aria: 'Navigation en cours : ' + m + ', ' + distance + ', ' + rue
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Polices des chiffres — comparaison</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Saira:wght@600&amp;family=Saira+Semi+Condensed:wght@600&amp;family=Barlow:wght@600&amp;family=Titillium+Web:wght@600&amp;family=Rajdhani:wght@600&amp;family=Space+Grotesk:wght@600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1600px; height: 1420px; box-sizing: border-box; padding: 40px; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7; display: flex; flex-direction: column; gap: 24px">
+
+<header style="display: flex; gap: 32px; align-items: flex-start">
+<div style="flex: 1">
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Polices des chiffres — comparaison</h1>
+<p style="margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: #9AA3AF; max-width: 640px">Candidates proches des chiffres du compteur de la 407 (zéros en rectangle arrondi, trait régulier, graisse moyenne). Toutes libres (OFL), donc intégrables dans l'app. Mêmes tailles que dans l'accueil : heure 116, vitesse 80, km 60, durée 36, températures clim 40.</p>
+</div>
+<img src="/_blob/0d1f6864986db8bc8ccc4e099e8227a7" alt="Compteur de la Peugeot 407 (référence)" style="width: 560px; height: 248px; object-fit: cover; border-radius: 20px">
+</header>
+
+<sc-for list="{{fonts}}" as="f" hint-placeholder-count="6">
+<section style="height: 150px; box-sizing: border-box; padding: 0 32px; background: #14171C; border-radius: 28px; display: flex; align-items: center; gap: 40px">
+<div style="width: 230px; flex-shrink: 0">
+<div style="font-size: 20px; font-weight: 600">{{f.name}}</div>
+<div style="font-size: 14px; color: #9AA3AF; margin-top: 4px">{{f.note}}</div>
+</div>
+<div style="display: flex; align-items: baseline; gap: 44px; font-family: {{f.family}}; font-weight: 600; white-space: nowrap">
+<span style="font-size: 116px; line-height: 1; letter-spacing: -2px">13:39</span>
+<span style="font-size: 80px; line-height: 1">108</span>
+<span style="font-size: 60px; line-height: 1">92<span style="font-family: Inter, sans-serif; font-size: 22px; font-weight: 400; color: #C9CED6; margin-left: 6px">km</span></span>
+<span style="font-size: 36px; line-height: 1">1h09</span>
+<span style="font-size: 40px; line-height: 1">21,5°</span>
+<span style="font-size: 30px; line-height: 1; color: #C9CED6">0123456789</span>
+</div>
+</section>
+</sc-for>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      fonts: [
+        { name: 'Saira', note: 'Rectangles arrondis, la plus proche du compteur', family: "'Saira', sans-serif" },
+        { name: 'Saira Semi Condensed', note: 'Même dessin, plus étroite', family: "'Saira Semi Condensed', sans-serif" },
+        { name: 'Barlow', note: 'Style DIN, très lisible', family: "'Barlow', sans-serif" },
+        { name: 'Titillium Web', note: 'Sport, plus géométrique', family: "'Titillium Web', sans-serif" },
+        { name: 'Rajdhani', note: 'Carrée et étroite, techno', family: "'Rajdhani', sans-serif" },
+        { name: 'Space Grotesk', note: 'Police actuelle', family: "'Space Grotesk', sans-serif" }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

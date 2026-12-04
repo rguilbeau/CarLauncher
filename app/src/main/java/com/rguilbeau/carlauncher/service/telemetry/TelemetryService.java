@@ -9,9 +9,13 @@ import com.rguilbeau.carlauncher.service.telemetry.canbus.CanBus;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.data.Property;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.data.VehicleData;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.Vehicle;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.qf.DemistAcKeeper;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.qf.QfClimCommand;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.reader.CanReader;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.reader.canable.CanableReader;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.reader.simulator.ReaderSimulatorPeugeot407;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.sniffer.CanSniffer;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.sniffer.CanSnifferReceiver;
 import com.rguilbeau.carlauncher.utils.DeviceEnvironment;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
 
@@ -41,6 +45,16 @@ public class TelemetryService extends Service {
 
     /** Point d'entrée du sous-système CAN, {@code null} tant que {@link #onCreate} n'a pas réussi. */
     private CanBus canBus;
+
+    /** Récepteur des commandes adb du {@link CanSniffer} (rétro-ingénierie du bus). */
+    private CanSnifferReceiver snifferReceiver;
+
+    /** Rallume l'A/C à l'entrée en désembuage avant (voir {@link DemistAcKeeper}). */
+    private final DemistAcKeeper demistAcKeeper =
+            new DemistAcKeeper(() -> {
+                CarLog.d(TAG, "Désembuage avant avec A/C coupée : rallumage de l'A/C");
+                QfClimCommand.setAcOn(this, true);
+            });
 
     /** Fournit l'instance du service aux composants clients lors du binding. */
     public class LocalBinder extends Binder {
@@ -83,10 +97,17 @@ public class TelemetryService extends Service {
                     : new ReaderSimulatorPeugeot407(this);
 
             canBus = new CanBus(reader, Vehicle.PEUGEOT_407);
+            canBus.getData().clim.bind(demistAcKeeper);
             canBus.start();
             CarLog.d(TAG, "CanBus started (" + reader.getClass().getSimpleName() + ")");
         } catch (Exception e) {
             CarLog.e(TAG, "Échec du démarrage du CanBus", e);
+        }
+
+        try {
+            snifferReceiver = CanSnifferReceiver.register(this);
+        } catch (Exception e) {
+            CarLog.e(TAG, "Échec de l'enregistrement du récepteur du sniffer CAN", e);
         }
     }
 
@@ -106,7 +127,13 @@ public class TelemetryService extends Service {
     @Override
     public void onDestroy() {
         super.onDestroy();
+        if (snifferReceiver != null) {
+            unregisterReceiver(snifferReceiver);
+            snifferReceiver = null;
+        }
+        CanSniffer.stop();
         if (canBus != null) {
+            canBus.getData().clim.unbind(demistAcKeeper);
             canBus.stop();
             CarLog.d(TAG, "CanBus stopped");
         }

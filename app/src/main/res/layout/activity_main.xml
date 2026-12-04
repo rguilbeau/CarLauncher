@@ -1,150 +1,130 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Écran d'accueil (docs/maquette/Main.dc.html). La bande du haut (ui_overlay_top) est laissée
+     libre pour l'overlay Android. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000">
+    android:background="@color/ui_background">
 
     <LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="horizontal"
-    android:paddingStart="@dimen/_20sdp"
-    android:paddingTop="@dimen/_45sdp"
-    android:paddingEnd="@dimen/_20sdp"
-    android:paddingBottom="@dimen/_10sdp">
-
-    <!-- COLONNE GAUCHE -->
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/_10sdp"
-        android:layout_weight="1.3"
-        android:orientation="vertical">
-
-        <com.rguilbeau.carlauncher.component.CardWeather
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_90sdp"
-            android:layout_marginBottom="@dimen/_10sdp" />
-
-        <com.rguilbeau.carlauncher.component.CardMusic
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_88sdp"
-            android:layout_marginBottom="@dimen/_10sdp" />
-
-        <com.rguilbeau.carlauncher.component.CardMaps
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_39sdp"
-            app:type="navigation" />
-    </LinearLayout>
-
-    <!-- COLONNE DROITE -->
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/ui_margin"
+        android:paddingTop="@dimen/ui_overlay_top"
+        android:paddingEnd="@dimen/ui_margin"
+        android:paddingBottom="@dimen/ui_margin">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/_10sdp"
-            android:orientation="horizontal"
-            android:weightSum="2">
-
-            <com.rguilbeau.carlauncher.component.CardSpeed
-                android:layout_width="0dp"
-                android:layout_height="@dimen/_90sdp"
-                android:layout_marginEnd="@dimen/_5sdp"
-                android:layout_weight="1" />
-
-            <com.rguilbeau.carlauncher.component.CardTrip
-                android:layout_width="0dp"
-                android:layout_height="@dimen/_90sdp"
-                android:layout_marginStart="@dimen/_5sdp"
-                android:layout_weight="1" />
-        </LinearLayout>
-
-        <com.rguilbeau.carlauncher.component.CardButton
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_39sdp"
-            android:layout_marginBottom="@dimen/_10sdp"
-            app:cardColor="#329163"
-            app:cardDescription="Lancement du téléphone"
-            app:cardIcon="@drawable/ic_button_phone"
-            app:cardTitle="Téléphone"
-            app:type="phone" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:orientation="horizontal">
 
-            <com.rguilbeau.carlauncher.component.CardButton
-                android:layout_weight="2"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/_39sdp"
-                android:layout_marginEnd="@dimen/_7sdp"
-                android:layout_marginBottom="@dimen/_10sdp"
-                app:cardColor="#00505B"
-                app:cardDescription="Luminosité +/−"
-                app:cardIcon="@drawable/ic_button_day_night"
-                app:cardTitle="Jour/Nuit"
-                app:type="day_night" />
+            <!-- COLONNE GAUCHE : horloge / météo, puis Conduite -->
+            <LinearLayout
+                android:layout_width="@dimen/ui_left_column_width"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
 
-            <com.rguilbeau.carlauncher.component.CardButton
-                android:layout_width="@dimen/_50sdp"
-                android:layout_height="@dimen/_39sdp"
-                android:layout_marginBottom="@dimen/_10sdp"
-                app:cardColor="#263038"
-                app:cardDescription=""
-                app:cardIcon="@drawable/ic_button_settings"
-                app:cardTitle="App"
-                app:type="settings"/>
+                <com.rguilbeau.carlauncher.component.CardWeather
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/ui_clock_card_height" />
+
+                <!-- Carte Conduite : arc de régime + vitesse, trajet du jour -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="@dimen/ui_gap"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_ui_card"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="28dp"
+                    android:paddingEnd="28dp">
+
+                    <com.rguilbeau.carlauncher.component.CardSpeed
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+
+                    <com.rguilbeau.carlauncher.component.CardTrip
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="28dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- COLONNE DROITE : musique, puis grille 2×2 -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/ui_gap"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <com.rguilbeau.carlauncher.component.CardMusic
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/ui_music_card_height" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="@dimen/ui_gap"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <com.rguilbeau.carlauncher.component.CardMaps
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1" />
+
+                    <com.rguilbeau.carlauncher.component.CardButton
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="@dimen/ui_gap"
+                        android:layout_weight="1"
+                        app:cardDescription="Réglages du launcher"
+                        app:cardIcon="@drawable/ic_ui_settings"
+                        app:cardTitle="Paramètres"
+                        app:type="launcher_settings" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="@dimen/ui_gap"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <com.rguilbeau.carlauncher.component.CardButton
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        app:cardDescription="Appels et contacts"
+                        app:cardIcon="@drawable/ic_ui_phone"
+                        app:cardTitle="Téléphone"
+                        app:type="phone" />
+
+                    <com.rguilbeau.carlauncher.component.CardButton
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="@dimen/ui_gap"
+                        android:layout_weight="1"
+                        app:cardActivityName="com.rguilbeau.carlauncher.activity.AppDrawerActivity"
+                        app:cardDescription="Toutes les applis"
+                        app:cardIcon="@drawable/ic_ui_apps"
+                        app:cardTitle="Applications"
+                        app:type="run_activity" />
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
 
-        <LinearLayout
+        <com.rguilbeau.carlauncher.component.CardClim
+            android:id="@+id/cardClim"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <com.rguilbeau.carlauncher.component.CardButton
-                android:layout_weight="2"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/_39sdp"
-                android:layout_marginEnd="@dimen/_7sdp"
-                android:layout_marginBottom="@dimen/_10sdp"
-                app:cardColor="#502A87"
-                app:cardDescription="Air conditionné"
-                app:cardIcon="@drawable/ic_button_clim"
-                app:cardTitle="Clim"
-                app:type="clim_popup" />
-
-            <com.rguilbeau.carlauncher.component.CardButton
-                android:layout_width="@dimen/_50sdp"
-                android:layout_height="@dimen/_39sdp"
-                android:layout_marginBottom="@dimen/_10sdp"
-                app:cardColor="#5C7182"
-                app:cardDescription=""
-                app:cardIcon="@drawable/ic_button_apps"
-                app:cardTitle="App"
-                app:type="run_activity"
-                app:cardActivityName="com.rguilbeau.carlauncher.activity.AppDrawerActivity"/>
-        </LinearLayout>
-
+            android:layout_height="@dimen/ui_clim_bar_height"
+            android:layout_marginTop="@dimen/ui_gap" />
     </LinearLayout>
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/txtDevBadge"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="@dimen/_4sdp"
-        android:text="Environnement: DEV"
-        android:textColor="#FF0000"
-        android:textStyle="bold"
-        android:textSize="@dimen/_9sdp"
-        android:visibility="gone" />
-
 </FrameLayout>

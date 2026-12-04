@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Palette de la maquette (docs/maquette/README.md). Thème sombre uniquement. -->
+<resources>
+    <!-- Fonds et surfaces -->
+    <color name="ui_background">#07090B</color>
+    <color name="ui_card">#14171C</color>
+    <color name="ui_surface">#1B1F26</color>
+    <color name="ui_surface_list">#262B33</color>
+    <color name="ui_track">#232830</color>
+    <color name="ui_inactive">#2A313B</color>
+    <color name="ui_toggle_background">#0D1013</color>
+    <color name="ui_scrim">#9E07090B</color>
+
+    <!-- Textes -->
+    <color name="ui_text_primary">#F2F4F7</color>
+    <color name="ui_text_secondary">#9AA3AF</color>
+    <color name="ui_text_tertiary">#C9CED6</color>
+    <color name="ui_text_on_accent">#0B0D10</color>
+    <color name="ui_text_off">#5B6573</color>
+
+    <!-- Couleurs fonctionnelles -->
+    <color name="ui_sun">#FFB547</color>
+    <color name="ui_cloud">#C9CED6</color>
+    <color name="ui_info">#7CC4FF</color>
+    <color name="ui_warning">#FFB547</color>
+    <color name="ui_danger">#FF6B6B</color>
+    <color name="ui_danger_background">#2A1517</color>
+
+    <!-- Couleurs d'accent (choix dans Paramètres) -->
+    <color name="accent_mint">#5EEAD4</color>
+    <color name="accent_blue">#7CC4FF</color>
+    <color name="accent_amber">#FFB547</color>
+    <color name="accent_lime">#B7F36A</color>
+    <color name="accent_coral">#FF8A7A</color>
+    <color name="accent_lavender">#B9A6FF</color>
+</resources>

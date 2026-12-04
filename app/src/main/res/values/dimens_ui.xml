@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mesures de la maquette (docs/maquette). Écran 1280×720 à 160 dpi : 1 dp = 1 px de la maquette. -->
+<resources>
+    <!-- Mise en page -->
+    <dimen name="ui_overlay_top">@dimen/_45sdp</dimen>
+    <dimen name="ui_margin">20dp</dimen>
+    <dimen name="ui_gap">16dp</dimen>
+    <dimen name="ui_card_radius">28dp</dimen>
+    <dimen name="ui_dialog_radius">32dp</dimen>
+    <dimen name="ui_left_column_width">500dp</dimen>
+    <dimen name="ui_clock_card_height">184dp</dimen>
+    <dimen name="ui_music_card_height">180dp</dimen>
+    <dimen name="ui_clim_bar_height">96dp</dimen>
+    <dimen name="ui_dialog_width">600dp</dimen>
+    <dimen name="ui_confirm_width">520dp</dimen>
+
+    <!-- Éléments -->
+    <dimen name="ui_icon_circle">52dp</dimen>
+    <dimen name="ui_icon">22dp</dimen>
+    <dimen name="ui_button_round">56dp</dimen>
+    <dimen name="ui_button_play">68dp</dimen>
+    <dimen name="ui_button_small">44dp</dimen>
+    <dimen name="ui_button_height">60dp</dimen>
+    <dimen name="ui_list_row_height">64dp</dimen>
+    <dimen name="ui_album_size">144dp</dimen>
+    <dimen name="ui_rpm_arc_size">204dp</dimen>
+    <dimen name="ui_rpm_arc_stroke">12.75dp</dimen>
+    <dimen name="ui_maneuver_box">84dp</dimen>
+    <dimen name="ui_maneuver_icon">52dp</dimen>
+    <dimen name="ui_app_icon">72dp</dimen>
+    <dimen name="ui_app_tile_height">156dp</dimen>
+    <dimen name="ui_clim_chip">48dp</dimen>
+    <dimen name="ui_vehicle_alert_width">640dp</dimen>
+    <dimen name="ui_vehicle_alert_top">124dp</dimen>
+
+    <!-- Textes en dp (et non sp) : gabarit fixe de la maquette, indépendant de la taille de police système -->
+    <dimen name="ui_text_clock">76dp</dimen>
+    <dimen name="ui_text_speed">48dp</dimen>
+    <dimen name="ui_text_trip_km">52dp</dimen>
+    <dimen name="ui_text_nav_distance">34dp</dimen>
+    <dimen name="ui_text_clim_temp">34dp</dimen>
+    <dimen name="ui_text_trip_time">32dp</dimen>
+    <dimen name="ui_text_alert">30dp</dimen>
+    <dimen name="ui_text_dialog_title">30dp</dimen>
+    <dimen name="ui_text_weather_temp">26dp</dimen>
+    <dimen name="ui_text_music_title">28dp</dimen>
+    <dimen name="ui_text_tile_title">24dp</dimen>
+    <dimen name="ui_text_date">22dp</dimen>
+    <dimen name="ui_text_button">20dp</dimen>
+    <dimen name="ui_text_list_title">19dp</dimen>
+    <dimen name="ui_text_body">18dp</dimen>
+    <dimen name="ui_text_subtitle">16dp</dimen>
+    <dimen name="ui_text_label">15dp</dimen>
+    <dimen name="ui_text_small">14dp</dimen>
+</resources>

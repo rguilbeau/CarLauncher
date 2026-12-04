@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Barre clim — états</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes acPending{0%,100%{opacity:1}50%{opacity:0.35}}
+@font-face{font-family:'Compteur 407';src:url('/_blob/cb0602b2ae58cc1326369cf7c111ab61') format('truetype');font-weight:400;font-style:normal}
+</style>
+</helmet>
+<div style="width: 1320px; height: 2770px; box-sizing: border-box; padding: 40px; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7; display: flex; flex-direction: column; gap: 32px">
+
+<header>
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Barre clim — tous les états</h1>
+<p style="margin: 8px 0 0; font-size: 15px; color: #9AA3AF; max-width: 1150px">Décodage relevé en voiture le 2026-12-04 (docs/can-session.md) : températures et répartitions lues dans 1E3 (valeurs affichées, sans retard), soufflerie, flux d'air, désembuage avant et A/C dans 1D0, lunette arrière dans 227. Les pictogrammes de flux d'air et de désembuage n'apparaissent que lorsqu'ils sont actifs. Seul l'interrupteur A/C est une commande, passée à l'appli QF : entre l'appui et la confirmation par le bus (1D0), il affiche un état intermédiaire.</p>
+</header>
+
+<section aria-label="Pictogrammes de répartition">
+<div style="font-size: 16px; font-weight: 600; margin-bottom: 10px">Pictogrammes de répartition (1E3 octets 4 et 5, quartet haut)</div>
+<div style="box-sizing: border-box; padding: 20px 28px; background: #14171C; border-radius: 28px; display: flex; justify-content: space-between">
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<svg width="56" height="48" viewBox="0 0 56 48" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Aérateurs">
+<circle cx="11" cy="12" r="4" stroke="#C9CED6" stroke-width="2.5"></circle><path d="M12 18 L14 29 L25 29 L26 40" stroke="#C9CED6" stroke-width="2.5"></path>
+<path d="M47 20 V4 M42.5 8.5 L47 4 L51.5 8.5" stroke="#2A313B" stroke-width="2.5"></path><path d="M38 12 H22 M26.5 7.5 L22 12 L26.5 16.5" stroke="#5EEAD4" stroke-width="2.5"></path><path d="M46 26 L34 40 M33.5 34 L34 40 L40 39.5" stroke="#2A313B" stroke-width="2.5"></path>
+</svg>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA3AF">3</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<svg width="56" height="48" viewBox="0 0 56 48" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Pare-brise">
+<circle cx="11" cy="12" r="4" stroke="#C9CED6" stroke-width="2.5"></circle><path d="M12 18 L14 29 L25 29 L26 40" stroke="#C9CED6" stroke-width="2.5"></path>
+<path d="M47 20 V4 M42.5 8.5 L47 4 L51.5 8.5" stroke="#5EEAD4" stroke-width="2.5"></path><path d="M38 12 H22 M26.5 7.5 L22 12 L26.5 16.5" stroke="#2A313B" stroke-width="2.5"></path><path d="M46 26 L34 40 M33.5 34 L34 40 L40 39.5" stroke="#2A313B" stroke-width="2.5"></path>
+</svg>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA3AF">4</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<svg width="56" height="48" viewBox="0 0 56 48" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Pare-brise et pieds">
+<circle cx="11" cy="12" r="4" stroke="#C9CED6" stroke-width="2.5"></circle><path d="M12 18 L14 29 L25 29 L26 40" stroke="#C9CED6" stroke-width="2.5"></path>
+<path d="M47 20 V4 M42.5 8.5 L47 4 L51.5 8.5" stroke="#5EEAD4" stroke-width="2.5"></path><path d="M38 12 H22 M26.5 7.5 L22 12 L26.5 16.5" stroke="#2A313B" stroke-width="2.5"></path><path d="M46 26 L34 40 M33.5 34 L34 40 L40 39.5" stroke="#5EEAD4" stroke-width="2.5"></path>
+</svg>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA3AF">6</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<svg width="56" height="48" viewBox="0 0 56 48" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Pieds">
+<circle cx="11" cy="12" r="4" stroke="#C9CED6" stroke-width="2.5"></circle><path d="M12 18 L14 29 L25 29 L26 40" stroke="#C9CED6" stroke-width="2.5"></path>
+<path d="M47 20 V4 M42.5 8.5 L47 4 L51.5 8.5" stroke="#2A313B" stroke-width="2.5"></path><path d="M38 12 H22 M26.5 7.5 L22 12 L26.5 16.5" stroke="#2A313B" stroke-width="2.5"></path><path d="M46 26 L34 40 M33.5 34 L34 40 L40 39.5" stroke="#5EEAD4" stroke-width="2.5"></path>
+</svg>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA3AF">2</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<svg width="56" height="48" viewBox="0 0 56 48" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Aérateurs et pieds">
+<circle cx="11" cy="12" r="4" stroke="#C9CED6" stroke-width="2.5"></circle><path d="M12 18 L14 29 L25 29 L26 40" stroke="#C9CED6" stroke-width="2.5"></path>
+<path d="M47 20 V4 M42.5 8.5 L47 4 L51.5 8.5" stroke="#2A313B" stroke-width="2.5"></path><path d="M38 12 H22 M26.5 7.5 L22 12 L26.5 16.5" stroke="#5EEAD4" stroke-width="2.5"></path><path d="M46 26 L34 40 M33.5 34 L34 40 L40 39.5" stroke="#5EEAD4" stroke-width="2.5"></path>
+</svg>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA3AF">5</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<svg width="56" height="48" viewBox="0 0 56 48" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Désembuage avant">
+<circle cx="11" cy="12" r="4" stroke="#C9CED6" stroke-width="2.5"></circle><path d="M12 18 L14 29 L25 29 L26 40" stroke="#C9CED6" stroke-width="2.5"></path>
+<path d="M47 20 V4 M42.5 8.5 L47 4 L51.5 8.5" stroke="#5EEAD4" stroke-width="2.5"></path><path d="M38 12 H22 M26.5 7.5 L22 12 L26.5 16.5" stroke="#2A313B" stroke-width="2.5"></path><path d="M46 26 L34 40 M33.5 34 L34 40 L40 39.5" stroke="#2A313B" stroke-width="2.5"></path>
+</svg>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA3AF">1</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<svg width="56" height="48" viewBox="0 0 56 48" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Pare-brise, aérateurs et pieds">
+<circle cx="11" cy="12" r="4" stroke="#C9CED6" stroke-width="2.5"></circle><path d="M12 18 L14 29 L25 29 L26 40" stroke="#C9CED6" stroke-width="2.5"></path>
+<path d="M47 20 V4 M42.5 8.5 L47 4 L51.5 8.5" stroke="#5EEAD4" stroke-width="2.5"></path><path d="M38 12 H22 M26.5 7.5 L22 12 L26.5 16.5" stroke="#5EEAD4" stroke-width="2.5"></path><path d="M46 26 L34 40 M33.5 34 L34 40 L40 39.5" stroke="#5EEAD4" stroke-width="2.5"></path>
+</svg>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA3AF">8</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<span style="height: 48px; display: flex; align-items: center"><span style="padding: 4px 8px; border-radius: 8px; background: rgba(94,234,212,0.14); color: #5EEAD4; font-size: 12px; font-weight: 700; letter-spacing: 0.5px">AUTO</span></span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA3AF">0</span>
+</div>
+
+</div>
+</section>
+
+<section aria-label="Pictogrammes d'état et A/C">
+<div style="font-size: 16px; font-weight: 600; margin-bottom: 10px">Flux d'air, désembuage et A/C</div>
+<div style="box-sizing: border-box; padding: 20px 28px; background: #14171C; border-radius: 28px; display: flex; justify-content: space-between; align-items: flex-start">
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 150px">
+<span style="width: 48px; height: 48px; box-sizing: border-box; border-radius: 14px; border: 1px dashed #2A313B"></span>
+<span style="font-size: 14px; font-weight: 600">Flux d'air auto</span>
+<span style="font-size: 13px; color: #9AA3AF; text-align: center">pas de pictogramme</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 150px">
+<span style="width: 48px; height: 48px; border-radius: 14px; background: #1E3536; color: #5EEAD4; display: flex; align-items: center; justify-content: center"><svg width="32" height="32" viewBox="0 0 32 32" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Air intérieur forcé (recyclage)"><path d="M3 21.6 V18.4 C3 17 3.9 16 5.3 15.6 L9.4 14.5 L12.4 10.6 C13.1 9.7 14.2 9.2 15.4 9.2 H21 C22.2 9.2 23.2 9.8 23.9 10.7 L26.6 14.4 L28.3 15 C29.3 15.3 30 16.2 30 17.2 V21.6 C30 22.3 29.5 22.8 28.8 22.8 H27.2 A3.2 3.2 0 0 0 20.8 22.8 H11.2 A3.2 3.2 0 0 0 4.8 22.8 H4.2 C3.5 22.8 3 22.3 3 21.6 Z" fill="currentColor"></path><circle cx="8" cy="23" r="2.4" fill="currentColor"></circle><circle cx="24" cy="23" r="2.4" fill="currentColor"></circle><path d="M18.6 12.9 H14.7 A2.7 2.7 0 0 0 14.7 18.3 H20.4" stroke="#1E3536" stroke-width="1.7" fill="none"></path><path d="M18.6 16.5 L20.5 18.3 L18.6 20.1" stroke="#1E3536" stroke-width="1.7" fill="none"></path></svg></span>
+<span style="font-size: 14px; font-weight: 600">Air intérieur forcé</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA3AF">1D0 octet 4 = 3x</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 150px">
+<span style="width: 48px; height: 48px; border-radius: 14px; background: #1E3536; color: #5EEAD4; display: flex; align-items: center; justify-content: center"><svg width="38" height="32" viewBox="-6 0 38 32" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Air extérieur forcé"><path d="M3 21.6 V18.4 C3 17 3.9 16 5.3 15.6 L9.4 14.5 L12.4 10.6 C13.1 9.7 14.2 9.2 15.4 9.2 H21 C22.2 9.2 23.2 9.8 23.9 10.7 L26.6 14.4 L28.3 15 C29.3 15.3 30 16.2 30 17.2 V21.6 C30 22.3 29.5 22.8 28.8 22.8 H27.2 A3.2 3.2 0 0 0 20.8 22.8 H11.2 A3.2 3.2 0 0 0 4.8 22.8 H4.2 C3.5 22.8 3 22.3 3 21.6 Z" fill="currentColor"></path><circle cx="8" cy="23" r="2.4" fill="currentColor"></circle><circle cx="24" cy="23" r="2.4" fill="currentColor"></circle><path d="M-5 16.4 H1.6" stroke="currentColor" stroke-width="2" fill="none"></path><path d="M4.6 16.4 H15" stroke="#1E3536" stroke-width="1.7" fill="none"></path><path d="M12.4 13.8 L15 16.4 L12.4 19" stroke="#1E3536" stroke-width="1.7" fill="none"></path></svg></span>
+<span style="font-size: 14px; font-weight: 600">Air extérieur forcé</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA3AF">1D0 octet 4 = 2x</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 150px">
+<span style="width: 48px; height: 48px; border-radius: 14px; background: #1E3536; color: #5EEAD4; display: flex; align-items: center; justify-content: center"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Désembuage avant"><path d="M3.5 9.5 C11 5.5 21 5.5 28.5 9.5 L25 25 C19 23 13 23 7 25 Z"></path><path d="M11 21 c-1.3-1.4 1.3-2.8 0-4.2 s1.3-2.8 0-4.2 M9 14.4 L11 12.4 L13 14.4"></path><path d="M16 20.5 c-1.3-1.4 1.3-2.8 0-4.2 s1.3-2.8 0-4.2 M14 13.9 L16 11.9 L18 13.9"></path><path d="M21 21 c-1.3-1.4 1.3-2.8 0-4.2 s1.3-2.8 0-4.2 M19 14.4 L21 12.4 L23 14.4"></path></svg></span>
+<span style="font-size: 14px; font-weight: 600">Désembuage avant</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA3AF">1D0 octet 0 bit 4</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 150px">
+<span style="width: 48px; height: 48px; border-radius: 14px; background: #1E3536; color: #5EEAD4; display: flex; align-items: center; justify-content: center"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Désembuage arrière"><rect x="4" y="7" width="24" height="18" rx="4"></rect><path d="M11 21.5 c-1.3-1.4 1.3-2.8 0-4.2 s1.3-2.8 0-4.2 M9 14.6 L11 12.6 L13 14.6"></path><path d="M16 21.5 c-1.3-1.4 1.3-2.8 0-4.2 s1.3-2.8 0-4.2 M14 14.6 L16 12.6 L18 14.6"></path><path d="M21 21.5 c-1.3-1.4 1.3-2.8 0-4.2 s1.3-2.8 0-4.2 M19 14.6 L21 12.6 L23 14.6"></path></svg></span>
+<span style="font-size: 14px; font-weight: 600">Désembuage arrière</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA3AF">227 octet 1 bit 2</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 230px">
+<span style="height: 48px; display: flex; align-items: center; gap: 12px">
+<span style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="position: relative; width: 60px; height: 34px; border-radius: 17px; background: #2A313B"><span style="position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 13px; background: #F2F4F7"></span></span></span>
+<span style="position: relative; width: 60px; height: 34px; border-radius: 17px; background: rgba(94,234,212,0.38)"><span style="position: absolute; top: 4px; left: 17px; width: 26px; height: 26px; border-radius: 13px; background: #F2F4F7; animation: acPending 0.9s ease-in-out infinite"></span></span>
+<span style="position: relative; width: 60px; height: 34px; border-radius: 17px; background: #5EEAD4"><span style="position: absolute; top: 4px; left: 30px; width: 26px; height: 26px; border-radius: 13px; background: #F2F4F7"></span></span>
+</span>
+<span style="font-size: 14px; font-weight: 600">A/C : OFF · en attente · ON</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA3AF; text-align: center">commande via l'appli QF · 1ED 18 / 10</span>
+</div>
+
+</div>
+</section>
+
+<div style="display: flex; flex-direction: column; gap: 24px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="14">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: baseline; gap: 14px"><span style="font-size: 16px; font-weight: 600">{{r.title}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA3AF">{{r.code}}</span></div>
+<dc-import name="ClimBar" off="{{r.off}}" ac="{{r.ac}}" ac-pending="{{r.acPending}}" temp-g="{{r.tempG}}" temp-d="{{r.tempD}}" distrib-g="{{r.dg}}" distrib-d="{{r.dd}}" auto-g="{{r.autoG}}" auto-d="{{r.autoD}}" fan="{{r.fan}}" fan-auto="{{r.fanAuto}}" air="{{r.air}}" degiv-avant="{{r.front}}" degiv-arriere="{{r.rear}}" hint-size="1240px,96px"></dc-import>
+</div>
+</sc-for>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1320,"height":2770}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const base = { off: false, ac: true, acPending: false, tempG: '21.5°', tempD: '22°', dg: 'Aérateurs + pieds', dd: 'Pieds', autoG: false, autoD: false, fan: 3, fanAuto: false, air: 'Auto', front: false, rear: false };
+    const row = (title, code, over) => Object.assign({}, base, { title: title, code: code }, over);
+    return {
+      rows: [
+        row('Clim complètement éteinte', '1D0 octet 0 bit 7 · soufflerie 0F', { off: true }),
+        row('Manuel, répartition différente de chaque côté, flux d\'air auto', '1E3 octets 4 / 5 · aucun pictogramme', {}),
+        row('Répartition AUTO des deux côtés', 'code 0 · flèches masquées', { dg: 'Aérateurs', dd: 'Aérateurs', autoG: true, autoD: true }),
+        row('AUTO côté conducteur, manuel côté passager', 'répartitions indépendantes', { dd: 'Pare-brise + pieds', autoG: true, fan: 4 }),
+        row('Programme AUTO (soufflerie + répartition)', '1D0 octet 0 bit 5 = 0 · badge AUTO seul', { dd: 'Aérateurs + pieds', autoG: true, autoD: true, fan: 4, fanAuto: true }),
+        row('Répartition pare-brise + aérateurs + pieds', 'code 8', { dg: 'Pare-brise + aérateurs + pieds', dd: 'Pare-brise + aérateurs + pieds', fan: 5 }),
+        row('A/C coupée, ventilation active', '1D0 octet 0 bit 1 · 1ED = 18', { ac: false, dg: 'Aérateurs', dd: 'Aérateurs', fan: 2 }),
+        row('A/C demandée, en attente de confirmation', 'appui → commande QF · bouton au milieu, clignote jusqu\'au 1D0 (3 s max, sinon retour à l\'état lu)', { ac: false, acPending: true, dg: 'Aérateurs', dd: 'Aérateurs', fan: 2 }),
+        row('Air intérieur forcé (recyclage)', '1D0 octet 4 = 3x', { dg: 'Aérateurs', dd: 'Aérateurs', fan: 5, air: 'Air intérieur' }),
+        row('Air extérieur forcé', '1D0 octet 4 = 2x', { dg: 'Aérateurs', dd: 'Aérateurs', fan: 4, air: 'Air extérieur' }),
+        row('Désembuage avant', '1D0 octet 0 bit 4 · répartition code 1', { dg: 'Pare-brise', dd: 'Pare-brise', fan: 8, front: true }),
+        row('Désembuage arrière', '227 octet 1 bit 2', { dg: 'Aérateurs', dd: 'Aérateurs', rear: true }),
+        row('Désembuage avant + arrière, air extérieur forcé', 'tous les pictogrammes affichés', { dg: 'Pare-brise', dd: 'Pare-brise', fan: 8, air: 'Air extérieur', front: true, rear: true }),
+        row('Températures extrêmes', '1E3 : 00 (LO) → MIN · 16 (HI) → MAX', { tempG: 'MIN', tempD: 'MAX', dg: 'Pieds', dd: 'Aérateurs', fan: 6 })
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

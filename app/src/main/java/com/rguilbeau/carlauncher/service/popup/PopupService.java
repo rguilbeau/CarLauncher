@@ -5,7 +5,9 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.res.ColorStateList;
 import android.graphics.PixelFormat;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
@@ -15,6 +17,9 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 
 import com.rguilbeau.carlauncher.R;
 import com.rguilbeau.carlauncher.manager.PermissionManager;
@@ -228,35 +233,42 @@ public class PopupService extends Service {
      * @param level Le niveau du message.
      */
     private void applyLevel(VehicleMessage.Level level) {
-        int cardRes;
-        int iconBackgroundRes;
+        int color;
+        int cardColor;
         int iconRes;
+        float softAlpha;
 
         if (level == VehicleMessage.Level.INFORMATION) {
-            cardRes = R.drawable.bg_popup_card_information;
-            iconBackgroundRes = R.drawable.bg_popup_icon_information;
-            iconRes = R.drawable.ic_popup_information;
+            color = ContextCompat.getColor(this, R.color.ui_info);
+            cardColor = ContextCompat.getColor(this, R.color.ui_card);
+            iconRes = R.drawable.ic_alert_info;
+            softAlpha = 0.16f;
         } else if (level == VehicleMessage.Level.DANGER) {
-            cardRes = R.drawable.bg_popup_card_danger;
-            iconBackgroundRes = R.drawable.bg_popup_icon_danger;
-            iconRes = R.drawable.ic_popup_warning;
+            color = ContextCompat.getColor(this, R.color.ui_danger);
+            cardColor = ContextCompat.getColor(this, R.color.ui_danger_background);
+            iconRes = R.drawable.ic_alert_danger;
+            softAlpha = 0.18f;
         } else {
-            cardRes = R.drawable.bg_popup_card_warning;
-            iconBackgroundRes = R.drawable.bg_popup_icon_warning;
-            iconRes = R.drawable.ic_popup_warning;
+            color = ContextCompat.getColor(this, R.color.ui_warning);
+            cardColor = ContextCompat.getColor(this, R.color.ui_card);
+            iconRes = R.drawable.ic_alert_warning;
+            softAlpha = 0.16f;
         }
 
-        // setBackgroundResource réinitialise le padding au padding intrinsèque du drawable (nul
-        // ici) : on conserve celui défini dans le layout.
-        int paddingStart = popupView.getPaddingStart();
-        int paddingTop = popupView.getPaddingTop();
-        int paddingEnd = popupView.getPaddingEnd();
-        int paddingBottom = popupView.getPaddingBottom();
-        popupView.setBackgroundResource(cardRes);
-        popupView.setPaddingRelative(paddingStart, paddingTop, paddingEnd, paddingBottom);
+        // Carte arrondie au contour de la couleur du niveau. setBackground conserve le padding du
+        // layout (le drawable n'a pas de padding intrinsèque).
+        GradientDrawable card = new GradientDrawable();
+        card.setColor(cardColor);
+        card.setCornerRadius(getResources().getDimension(R.dimen.ui_card_radius));
+        card.setStroke(Math.round(2 * getResources().getDisplayMetrics().density), color);
+        popupView.setBackground(card);
 
-        iconView.setBackgroundResource(iconBackgroundRes);
+        GradientDrawable iconBackground = new GradientDrawable();
+        iconBackground.setShape(GradientDrawable.OVAL);
+        iconBackground.setColor(ColorUtils.setAlphaComponent(color, Math.round(255 * softAlpha)));
+        iconView.setBackground(iconBackground);
         iconView.setImageResource(iconRes);
+        iconView.setImageTintList(ColorStateList.valueOf(color));
     }
 
     /**
@@ -320,9 +332,9 @@ public class PopupService extends Service {
      * cours (seul le bandeau lui-même capte les appuis).
      */
     private WindowManager.LayoutParams buildLayoutParams() {
-        int horizontalMargin = getResources().getDimensionPixelSize(com.intuit.sdp.R.dimen._12sdp);
-        int topMargin = getResources().getDimensionPixelSize(com.intuit.sdp.R.dimen._30sdp);
-        int width = getResources().getDisplayMetrics().widthPixels - 2 * horizontalMargin;
+        // Ancrée en haut, juste sous la bande réservée à l'overlay Android
+        int topMargin = getResources().getDimensionPixelSize(R.dimen.ui_vehicle_alert_top);
+        int width = getResources().getDimensionPixelSize(R.dimen.ui_vehicle_alert_width);
 
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(
                 width,

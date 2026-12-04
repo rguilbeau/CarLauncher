@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Styles de texte de la maquette (docs/maquette/README.md, section Typographie) -->
+<resources>
+    <style name="UiText">
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:textColor">@color/ui_text_primary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Chiffres : police « Compteur 407 » (Michroma retouchée, voir tools/fonts) -->
+    <style name="UiText.Number">
+        <item name="android:fontFamily">@font/compteur_407</item>
+    </style>
+    <style name="UiText.Number.Clock">
+        <item name="android:textSize">@dimen/ui_text_clock</item>
+    </style>
+    <style name="UiText.Number.Speed">
+        <item name="android:textSize">@dimen/ui_text_speed</item>
+    </style>
+    <style name="UiText.Number.TripKm">
+        <item name="android:textSize">@dimen/ui_text_trip_km</item>
+    </style>
+    <style name="UiText.Number.TripTime">
+        <item name="android:textSize">@dimen/ui_text_trip_time</item>
+    </style>
+    <style name="UiText.Number.NavDistance">
+        <item name="android:textSize">@dimen/ui_text_nav_distance</item>
+    </style>
+    <style name="UiText.Number.ClimTemp">
+        <item name="android:textSize">@dimen/ui_text_clim_temp</item>
+    </style>
+    <style name="UiText.Number.WeatherTemp">
+        <item name="android:textSize">@dimen/ui_text_weather_temp</item>
+    </style>
+
+    <!-- Petit titre en majuscules (« VITESSE », « MUSIQUE »...) -->
+    <style name="UiText.Label">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">@dimen/ui_text_label</item>
+        <item name="android:textColor">@color/ui_text_secondary</item>
+        <item name="android:letterSpacing">0.067</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="UiText.Unit">
+        <item name="android:textSize">@dimen/ui_text_date</item>
+        <item name="android:textColor">@color/ui_text_tertiary</item>
+    </style>
+    <style name="UiText.Secondary">
+        <item name="android:textSize">@dimen/ui_text_subtitle</item>
+        <item name="android:textColor">@color/ui_text_secondary</item>
+    </style>
+    <style name="UiText.Body">
+        <item name="android:textSize">@dimen/ui_text_body</item>
+        <item name="android:textColor">@color/ui_text_tertiary</item>
+    </style>
+
+    <style name="UiText.TileTitle">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">@dimen/ui_text_tile_title</item>
+    </style>
+    <style name="UiText.TileSubtitle" parent="UiText.Secondary">
+        <item name="android:layout_marginTop">3dp</item>
+    </style>
+    <style name="UiText.MusicTitle">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">@dimen/ui_text_music_title</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+    <style name="UiText.DialogTitle">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">@dimen/ui_text_dialog_title</item>
+    </style>
+    <style name="UiText.ListTitle">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">@dimen/ui_text_list_title</item>
+    </style>
+    <style name="UiText.Button">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">@dimen/ui_text_button</item>
+        <item name="android:gravity">center</item>
+    </style>
+    <style name="UiText.Alert">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">@dimen/ui_text_alert</item>
+        <item name="android:lineSpacingMultiplier">1.1</item>
+    </style>
+
+    <!-- Badge « AUTO » de la barre clim (fond accent à 14 %, teinté à l'exécution) -->
+    <style name="UiText.ClimAuto">
+        <item name="android:fontFamily">@font/inter_bold</item>
+        <item name="android:textSize">@dimen/ui_text_small</item>
+        <item name="android:letterSpacing">0.035</item>
+        <item name="android:text">AUTO</item>
+        <item name="android:background">@drawable/bg_ui_badge_auto</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+</resources>

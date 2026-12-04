@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Silhouette de berline pleine (docs/maquette/ClimBar.dc.html), commune aux pictogrammes air
+     intérieur / extérieur forcé. Teintée en accent ; la flèche découpée est un calque à part. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="38dp"
+    android:height="32dp"
+    android:viewportWidth="38"
+    android:viewportHeight="32">
+    <group android:translateX="6">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M3,21.6V18.4C3,17 3.9,16 5.3,15.6L9.4,14.5L12.4,10.6C13.1,9.7 14.2,9.2 15.4,9.2H21C22.2,9.2 23.2,9.8 23.9,10.7L26.6,14.4L28.3,15C29.3,15.3 30,16.2 30,17.2V21.6C30,22.3 29.5,22.8 28.8,22.8H27.2A3.2,3.2 0 0,0 20.8,22.8H11.2A3.2,3.2 0 0,0 4.8,22.8H4.2C3.5,22.8 3,22.3 3,21.6Z M5.6,23a2.4,2.4 0 1,0 4.8,0a2.4,2.4 0 1,0 -4.8,0Z M21.6,23a2.4,2.4 0 1,0 4.8,0a2.4,2.4 0 1,0 -4.8,0Z" />
+    </group>
+</vector>

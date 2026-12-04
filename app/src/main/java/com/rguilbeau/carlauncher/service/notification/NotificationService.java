@@ -7,12 +7,26 @@ import android.os.Bundle;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
+import com.rguilbeau.carlauncher.utils.log.CarLog;
+
+import java.util.Objects;
+
 /**
  * Service d'écoute des notifications système.
  * Spécialisé dans l'interception des notifications de navigation de Google Maps
  * pour en extraire et diffuser les informations de guidage (temps, distance, ETA, direction).
  */
 public class NotificationService extends NotificationListenerService {
+
+    /**
+     * Tag utilisé pour l'identification des messages de journalisation (logs) de cette classe.
+     */
+    private static final String TAG = "NotificationService";
+
+    /**
+     * Dernière instruction de guidage reçue, pour ne journaliser qu'à chaque changement.
+     */
+    private String lastInstruction;
 
     /**
      * Nom de paquet officiel de l'application Google Maps.
@@ -44,6 +58,14 @@ public class NotificationService extends NotificationListenerService {
                 CharSequence subTextChars = extras.getCharSequence(Notification.EXTRA_SUB_TEXT);
                 String subText = subTextChars != null ? subTextChars.toString() : null;
 
+                // Rue / instruction de la prochaine manœuvre (à confirmer sur la tablette : journalisé à chaque changement)
+                CharSequence textChars = extras.getCharSequence(Notification.EXTRA_TEXT);
+                String instruction = textChars != null ? textChars.toString() : null;
+                if (!Objects.equals(instruction, lastInstruction)) {
+                    lastInstruction = instruction;
+                    CarLog.d(TAG, "Maps : titre=\"" + title + "\", texte=\"" + instruction + "\", sous-texte=\"" + subText + "\"");
+                }
+
                 Icon turnIcon = notification.getLargeIcon();
 
                 if (subText != null && title != null) {
@@ -65,6 +87,7 @@ public class NotificationService extends NotificationListenerService {
                         intent.putExtra("distance_remaining", distanceRemaining);
                         intent.putExtra("eta", eta);
                         intent.putExtra("next_direction_distance", title);
+                        intent.putExtra("instruction", instruction);
                         intent.putExtra("turn_icon", turnIcon);
 
                         sendBroadcast(intent);

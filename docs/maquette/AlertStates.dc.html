@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Messages véhicule — états</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1392px; height: 820px; box-sizing: border-box; padding: 40px; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7; display: flex; flex-direction: column; gap: 32px">
+
+<header>
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Messages véhicule — popups</h1>
+<p style="margin: 8px 0 0; font-size: 15px; color: #9AA3AF">Une icône par niveau, un message et un bouton de fermeture. Comme aujourd'hui : la popup glisse depuis le haut juste sous la zone overlay, sans voile, les touchers passent au travers, et elle disparaît aussi quand le véhicule ne remonte plus l'alerte.</p>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">INFO</span>
+<dc-import name="VehicleAlert" level="INFO" message="Allumage automatique des feux" hint-size="640px,160px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">INFO</span>
+<dc-import name="VehicleAlert" level="INFO" message="Frein de stationnement serré" hint-size="640px,160px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">WARNING</span>
+<dc-import name="VehicleAlert" level="WARNING" message="Niveau de carburant bas" hint-size="640px,160px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">WARNING</span>
+<dc-import name="VehicleAlert" level="WARNING" message="Porte passager ouverte" hint-size="640px,160px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">DANGER</span>
+<dc-import name="VehicleAlert" level="DANGER" message="Température moteur trop élevée" hint-size="640px,160px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">DANGER</span>
+<dc-import name="VehicleAlert" level="DANGER" message="Pression d'huile insuffisante" hint-size="640px,160px"></dc-import>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1392,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

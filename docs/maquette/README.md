@@ -1,0 +1,177 @@
+# CarLauncher — maquette de référence
+
+Maquette du launcher (tablette Android, Peugeot 407), faite sur le canevas Design de Claude.
+Lien d'origine (privé) : https://claude.ai/artifact/A8m3oF9UCiAbLCNQX2nh3X
+
+Les fichiers `.dc.html` sont du HTML avec styles en ligne. Ils ne s'ouvrent pas seuls dans un navigateur (ils dépendent du runtime du canevas, `support.js`, non inclus), mais toutes les couleurs, tailles, marges et icônes SVG y sont lisibles telles quelles : c'est la référence à reproduire dans l'app.
+
+## Fichiers
+
+### Écrans (1280×720)
+| Fichier | Contenu |
+|---|---|
+| `Main.dc.html` | Écran d'accueil |
+| `AppDrawer.dc.html` | Toutes les applications |
+| `Logs.dc.html` | Journaux (Paramètres › Développeur) |
+
+### Popups par-dessus l'accueil (1280×720)
+| Fichier | Contenu |
+|---|---|
+| `Parametres.dc.html` | Popup Paramètres (couleur d'accent, liens, version) |
+| `AppChooser.dc.html` | « Choisir une application » (appui long) |
+| `TripReset.dc.html` | Confirmation d'effacement du trajet du jour |
+| `AlerteAccueil.dc.html` | Accueil avec une popup véhicule DANGER (sans voile) |
+| `ClimOverlay.dc.html` | Barre clim en overlay par-dessus une autre appli (navigation) |
+
+### Planches d'états
+| Fichier | Contenu |
+|---|---|
+| `ClimStates.dc.html` | Tous les états de la barre clim + légende des codes DDD |
+| `NavStates.dc.html` | États de la tuile Navigation |
+| `MusicStates.dc.html` | États de la carte musique |
+| `WeatherStates.dc.html` | Icônes météo jour/nuit + états de la carte horloge |
+| `UpdateStates.dc.html` | Dialogues de mise à jour |
+| `LogsDialogs.dc.html` | Dialogues des journaux (export, erreur, vider) |
+| `AlertStates.dc.html` | Popups INFO / WARNING / DANGER |
+| `PoliceCompteur.dc.html` | Police « Compteur 407 » comparée au compteur de la 407 |
+| `PolicesChiffres.dc.html` | Premières polices candidates pour les chiffres (historique) |
+
+### Composants
+| Fichier | Taille | Contenu |
+|---|---|---|
+| `ClockCard.dc.html` | 500×184 | Horloge, date, météo, sélecteur Jour/Nuit |
+| `WeatherIcon.dc.html` | 28×28 (variable) | Icône météo (6 types × jour/nuit) |
+| `MusicCard.dc.html` | 724×180 | Lecteur audio (5 états) |
+| `NavTile.dc.html` | 354×134 | Tuile Navigation : lancement / guidage |
+| `ClimBar.dc.html` | 1240×96 | Barre clim |
+| `VehicleAlert.dc.html` | 640×160 | Popup message véhicule |
+
+`canvas.json` : disposition des planches sur le canevas.
+
+## Zone réservée à l'overlay Android
+
+Un overlay Android occupe le haut de l'écran. **Tous les écrans laissent libre une bande de 108 px en haut** (= `@dimen/_45sdp`, la marge actuelle de `activity_main.xml`). Les popups se centrent dans la zone située en dessous (de 108 px à 700 px) et n'empiètent jamais sur la bande. Le voile sombre derrière les popups de l'app (Paramètres, choix d'appli, confirmations) couvre tout l'écran. Écran de la tablette : 1280×720 à 160 dpi, donc 1 dp = 1 px. Dans la maquette, la bande est marquée par un cadre en pointillés (réglage « zoneOverlay ») qui n'existe pas dans l'app.
+
+## Mise en page de l'accueil (1280×720)
+
+- Marges : 108 px en haut, 20 px sur les côtés et en bas. Espacement entre blocs 16 px, rayon des cartes 28 px.
+- Ligne principale de 480 px de haut, puis la barre clim (96 px) sur toute la largeur.
+- Colonne gauche 500 px :
+  - carte horloge (184 px) : date, météo, heure, sélecteur Jour/Nuit ;
+  - carte Conduite (280 px) : **arc de régime** avec la vitesse au centre, plus le trajet du jour. Un bouton rond 44 px avec une icône poubelle, à droite de « Aujourd'hui », ouvre la confirmation d'effacement.
+- Colonne droite 724 px :
+  - carte musique (180 px), avec la pochette en 144 px ;
+  - grille 2×2 de tuiles 354×134 : Navigation | Paramètres, puis Téléphone | Applications.
+- Thème sombre uniquement. Jour/Nuit ne change que la luminosité de l'écran.
+
+### Arc de régime
+L'arc fait 270° (`stroke-dasharray` 311 sur 415) et le remplissage en accent est proportionnel au régime, plein à 6500 tr/min. La vitesse est au centre (48 px, taille fixe). Le régime n'est pas écrit en chiffres : l'arc suffit.
+
+## Couleurs
+
+| Rôle | Valeur |
+|---|---|
+| Fond écran | `#07090B` |
+| Cartes | `#14171C` |
+| Surfaces secondaires (ronds d'icônes, boutons) | `#1B1F26` |
+| Surfaces dans une liste de popup | `#262B33` |
+| Pistes, séparateurs | `#232830` |
+| Éléments inactifs (flèches, barres) | `#2A313B` |
+| Texte principal | `#F2F4F7` |
+| Texte secondaire | `#9AA3AF` |
+| Texte intermédiaire | `#C9CED6` |
+| Soleil / lune (Jour/Nuit, météo) | `#FFB547` |
+| Nuages / pluie / neige | `#C9CED6` / `#7CC4FF` / `#F2F4F7` |
+| Texte posé sur l'accent | `#06231E` / `#0B0D10` |
+| Action destructive (effacer, vider), badge DEV | `#FF6B6B`, fond `#2A1517` |
+
+Couleurs d'accent (choix dans Paramètres) : Menthe `#5EEAD4` (défaut), Bleu `#7CC4FF`, Ambre `#FFB547`, Citron `#B7F36A`, Corail `#FF8A7A`, Lavande `#B9A6FF`.
+L'accent sert à : icônes des tuiles, bouton lecture, progressions, arc de régime, flèches de répartition actives, barres de soufflerie, voyants actifs, interrupteur A/C, coche de sélection. Les tuiles elles-mêmes restent grises (pas de tuile pleine couleur, sinon elle paraît sélectionnée).
+
+Popups véhicule : INFO `#7CC4FF`, WARNING `#FFB547`, DANGER `#FF6B6B` (fond de carte `#2A1517`).
+
+## Typographie
+
+- Texte : Inter. Chiffres (heure, vitesse, températures, distances, versions) : **« Compteur 407 »**, la police Michroma (OFL) retouchée pour ressembler au compteur de la 407 (« 1 » sans pied et resserré, « ° » remonté) ; les décimales s'écrivent avec un point. Elle est générée par `tools/fonts/build_compteur407.py`. Journaux : police monospace.
+- Heure 76 px (la police est large : l'heure tient à côté du sélecteur Jour/Nuit), vitesse 48 px (taille fixe), km du jour 52 px, durée de conduite 32 px, distance de guidage 34 px, températures clim 34 px, température extérieure 26 px.
+- Titres de popup 30 px, titres de tuiles 24 px, sous-titres 16 px, petits titres en majuscules 15 px (14 px dans la barre clim).
+
+## Carte horloge et météo
+
+- La température vient du bus CAN (trame `0F6`) ; elle affiche `--°C` si le CAN ne répond pas.
+- L'icône vient du code Open-Meteo : 0 soleil ; 1–2 soleil + nuages ; 3 et autres codes nuages ; 51–67 pluie ; 71–77 neige ; 95 et plus orage. Version nuit (lune) entre le coucher et le lever du soleil.
+- Sans météo, l'icône est remplacée par un statut : « Recherche position… », « Attente de connexion… », « Permission GPS manquante » (en ambre).
+- Sélecteur Jour/Nuit : la tablette règle déjà la luminosité selon les phares (QF, « Détection des phares »). Le sélecteur sert à la corriger à la main.
+
+## Carte musique
+
+- États : lecture, pause, lancement automatique au contact (« Lancement de la musique… / Patientez… », boutons masqués), aucune lecture (pochette par défaut), aucune appli choisie (« Appui long ici pour en choisir une »).
+- Tap sur la zone titre : ouvre l'appli musique choisie. Appui long : « Choisir une application ». Cette appli sert aussi au lancement automatique au contact.
+- Le fond de la carte reste gris (il ne prend plus la couleur de la pochette).
+
+## Choix d'application (appui long)
+
+Disponible sur : la tuile Téléphone, la carte Musique et « Paramètres de la voiture » (popup Paramètres). L'appli choisie est cochée ; un tap la choisit et ferme. Icônes : celles fournies par Android, affichées telles quelles.
+
+## App drawer
+
+En-tête : retour (64 px), titre, nombre d'applis. Grille de 6 colonnes, tuiles grises de 156 px de haut, icône 72 px **affichée telle quelle** (ni masque, ni fond, ni teinte), nom en 18 px. La grille défile.
+
+## Barre clim
+
+Lecture seule, sauf l'interrupteur A/C (libellé et ON/OFF l'un sous l'autre, puis l'interrupteur), qui passe la commande à l'appli QF (voir docs/can-session.md). La popup clim de l'autoradio est désactivée (`KeyAcPopupWindow`).
+- Animations de l'interrupteur A/C : le bouton glisse (200 ms, décélération) et la couleur de la piste passe en fondu (200 ms).
+- Interrupteur A/C en attente : dès l'appui, le bouton glisse **au milieu de la piste**, la piste passe en accent atténué (38 %), le libellé affiche l'état demandé `ON…` / `OFF…` et le bouton clignote (opacité 100 % → 35 %, cycle de 0,9 s). L'icône reste grise. L'état réel s'affiche quand le bus CAN le confirme (1D0) ; sans confirmation au bout de 3 s, l'interrupteur revient à l'état lu, sans message. Un appui pendant l'attente est ignoré.
+- Conducteur à gauche, passager à droite (bonhomme en miroir). Températures au format `21.5°` (point décimal, comme sur le compteur), `MIN`, `MAX`.
+- Répartition : bonhomme bâton + 3 flèches (haut = pare-brise, avant = aérateurs, bas = pieds), sans texte. Flèche active = accent, inactive = `#2A313B`.
+- Répartition en AUTO : flèches masquées, badge AUTO collé au bonhomme.
+- Soufflerie : 8 barres + chiffre (8 crans sur la voiture) ; en AUTO, barres masquées et badge AUTO ; clim arrêtée : OFF.
+- Flux d'air : en auto, aucun pictogramme ; en air intérieur forcé, pictogramme recyclage (voiture + flèche circulaire) en surbrillance accent ; en air extérieur forcé, pictogramme voiture + flèche qui arrive par l'avant et entre dans l'habitacle, en surbrillance.
+- Désembuage avant (pare-brise) et arrière (lunette) : pictogrammes 48×48 affichés en surbrillance uniquement quand ils sont actifs. Les pictogrammes de flux d'air et de désembuage occupent une zone de largeur fixe, pour que la barre ne bouge pas.
+
+### Barre clim en overlay
+
+Quand l'accueil n'est pas visible (Maps, Spotify… au premier plan), la barre clim s'affiche par-dessus l'appli **quand un réglage clim change** (températures, répartition, soufflerie, AUTO, flux d'air, désembuage, A/C, arrêt), puis disparaît seule après 4 s sans nouveau changement. Les premières valeurs reçues du bus (démarrage) ne la font pas apparaître.
+- Même place et même taille que sur l'accueil : en bas, marges de 20 px (x = 20, y = 604, 1240×96). Ombre `0 12px 40px rgba(0,0,0,.6)` et contour 1 px `#2A313B` pour la détacher de l'appli. Dans l'app, contour seul : la fenêtre overlay a la taille exacte de la barre (une fenêtre plus grande pour l'ombre capterait les appuis autour de la barre).
+- Pas de voile : les touchers à côté passent à l'appli. L'interrupteur A/C reste utilisable ; un appui relance le délai de 4 s.
+- Apparition / disparition : la même animation que les messages véhicule (fondu + glissement de `_20sdp`, 250 ms), mais depuis le bas puisque la barre est en bas. Un nouveau changement pendant l'affichage ne rejoue pas l'animation : il relance seulement le délai de 4 s. La planche `ClimOverlay` a un bouton de démo (absent de l'app) pour la voir.
+- Elle se ferme aussitôt quand l'accueil revient au premier plan.
+
+### Trames CAN (relevées en voiture le 2026-12-04, détail dans docs/can-session.md)
+
+- `1E3` — valeurs affichées, 200 ms, sans retard : températures (octets 2 et 3, `& 0x1F` ; `00` = MIN, `16` = MAX), répartitions conducteur / passager (octets 4 et 5, quartet haut : `0` AUTO, `1` désembuage, `2` pieds, `3` aérateurs, `4` pare-brise, `5` aérateurs + pieds, `6` pare-brise + pieds, `8` les trois).
+- `1D0` — valeurs appliquées, 500 ms (températures et répartitions ~1 s en retard, non utilisées) : clim arrêtée, soufflerie (`0F` = OFF, `0`–`7` = crans 1 à 8), soufflerie AUTO, flux d'air (octet 4 : `3x` intérieur, `2x` extérieur, `0x` auto), désembuage avant, A/C.
+- `227` — lunette arrière (octet 1 bit 2).
+- `1ED` — émis par le boîtier CAN de l'autoradio QF (`10` A/C autorisée, `18` A/C coupée). CarLauncher n'émet rien : l'interrupteur A/C passe par l'appli QF.
+
+## Tuile Navigation
+
+- GPS inactif : « Navigation / Lancer le GPS ».
+- Guidage en cours : icône de manœuvre (carré 84 px, icône 52 px, teintée accent), distance 40 px, rue / instruction, ligne « Arrivée HH:MM · X min ».
+- Dans l'app, afficher l'icône fournie par la notification Google Maps à la place des flèches dessinées. La distance vient de `EXTRA_TITLE` (déjà lu) ; la rue / instruction viendra de `EXTRA_TEXT` (à confirmer dans les logs). Retirer une ligne si l'info n'est pas disponible.
+
+## Popup Paramètres
+
+Couleur d'accent (6 pastilles, aperçu en direct), puis une liste :
+- **Paramètres de la voiture** : tap = ouvre l'appli choisie ; appui long = « Choisir une application ».
+- **Mise à jour** : système de self-update (voir `UpdateStates`).
+- **Développeur** : écran Journaux (voir `Logs`).
+
+En bas : « CarLauncher / Version x.y.z » (versionName du paquet), suivi d'un badge **DEV** hors production (`DeviceEnvironment.isProd()`), puis le bouton Terminé.
+
+## Mise à jour
+
+1. « Connexion à GitHub… » (progression indéterminée, bouton Fermer).
+2. « Choisir une version » : liste des releases, version installée marquée.
+3. Téléchargement en % (barre accent).
+4. « Installation… », puis le launcher redémarre.
+5. « Mise à jour installée ! » ; en cas d'erreur, message en rouge et popup fermable.
+
+## Journaux
+
+Écran plein (bande overlay respectée) : retour vers Paramètres, boutons Exporter (accent) et Vider (rouge), champ de filtre, « Afficher plus… », lignes en monospace colorées par niveau (E `#FF6B6B`, W `#FFB547`, I `#7CC4FF`, D `#9AA3AF`).
+Dialogues : export réussi (QR code + lien direct, valable 48 h), erreur d'export, confirmation pour vider.
+
+## Popups messages véhicule
+
+Même fonctionnement qu'aujourd'hui (`PopupService`) : fenêtre overlay ancrée en haut, qui glisse depuis le haut, **juste sous la bande overlay** (y = 124 px), centrée, 640 px de large. **Pas de voile**, les touchers passent au travers. **Bouton de fermeture** (×, 56 px). Elle disparaît aussi quand l'alerte n'est plus remontée. Une icône par niveau (INFO : rond « i », WARNING : triangle « ! », DANGER : octogone « ! ») et un seul message en 30 px.

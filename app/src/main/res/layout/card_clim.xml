@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barre clim (docs/maquette/ClimBar.dc.html) : conducteur à gauche ; soufflerie, pictogrammes
+     actifs (flux d'air forcé, désembuage) et A/C au centre ; passager à droite (bonhomme en
+     miroir). Lecture seule, sauf l'interrupteur A/C. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_ui_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="28dp"
+    android:paddingEnd="28dp">
+
+    <!-- Conducteur -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="120dp"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/UiText.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="Conducteur"
+            android:textSize="@dimen/ui_text_small" />
+
+        <TextView
+            android:id="@+id/txtTempLeft"
+            style="@style/UiText.Number.ClimTemp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="--" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/distribLeft"
+        android:layout_width="108dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="14dp">
+
+        <ImageView
+            android:id="@+id/imgSeatLeft"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_clim_seat" />
+
+        <ImageView
+            android:id="@+id/arrowWindshieldLeft"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_clim_arrow_windshield" />
+
+        <ImageView
+            android:id="@+id/arrowVentsLeft"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_clim_arrow_vents" />
+
+        <ImageView
+            android:id="@+id/arrowFeetLeft"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_clim_arrow_feet" />
+
+        <TextView
+            android:id="@+id/badgeAutoLeft"
+            style="@style/UiText.ClimAuto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="32dp"
+            android:layout_marginTop="12dp" />
+    </FrameLayout>
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Soufflerie -->
+    <LinearLayout
+        android:id="@+id/layoutFan"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/imgFan"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_clim_fan" />
+
+        <LinearLayout
+            android:id="@+id/layoutFanBars"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:layout_marginStart="10dp"
+            android:gravity="bottom"
+            android:orientation="horizontal" />
+
+        <!-- Au moins 40 dp (chiffre, OFF) ; le badge AUTO, plus large, remplace aussi les barres -->
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:minWidth="40dp">
+
+            <TextView
+                android:id="@+id/txtFan"
+                style="@style/UiText.Number"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:text="--"
+                android:textSize="22dp" />
+
+            <TextView
+                android:id="@+id/badgeFanAuto"
+                style="@style/UiText.ClimAuto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Pictogrammes d'état, affichés seulement quand ils sont actifs, dans une zone de largeur
+         fixe pour que la barre ne bouge pas. Air intérieur / extérieur : voiture pleine en accent
+         + flèche teintée du fond de la pastille (effet découpe). -->
+    <!-- 3 pastilles au plus (air intérieur et extérieur s'excluent) : 3 × (48 + 6) -->
+    <LinearLayout
+        android:layout_width="162dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/chipAirInterior"
+            android:layout_width="@dimen/ui_clim_chip"
+            android:layout_height="@dimen/ui_clim_chip"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_ui_clim_chip"
+            android:contentDescription="Air intérieur forcé (recyclage)"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/imgAirInteriorCar"
+                android:layout_width="38dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:translationX="-3dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_clim_air_car" />
+            <ImageView
+                android:id="@+id/imgAirInteriorCut"
+                android:layout_width="38dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:translationX="-3dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_clim_air_interior_cut" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/chipAirExterior"
+            android:layout_width="@dimen/ui_clim_chip"
+            android:layout_height="@dimen/ui_clim_chip"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_ui_clim_chip"
+            android:contentDescription="Air extérieur forcé"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/imgAirExteriorCar"
+                android:layout_width="38dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_clim_air_car" />
+            <ImageView
+                android:id="@+id/imgAirExteriorIn"
+                android:layout_width="38dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_clim_air_exterior_in" />
+            <ImageView
+                android:id="@+id/imgAirExteriorCut"
+                android:layout_width="38dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_clim_air_exterior_cut" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/chipDemistFront"
+            android:layout_width="@dimen/ui_clim_chip"
+            android:layout_height="@dimen/ui_clim_chip"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_ui_clim_chip"
+            android:contentDescription="Désembuage avant"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/imgDemistFront"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_clim_windshield" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/chipDemistRear"
+            android:layout_width="@dimen/ui_clim_chip"
+            android:layout_height="@dimen/ui_clim_chip"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_ui_clim_chip"
+            android:contentDescription="Désembuage arrière"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/imgDemistRear"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_clim_rear_window" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- A/C : commande -->
+    <include
+        android:id="@+id/btnAc"
+        layout="@layout/view_clim_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="64dp"
+        android:layout_marginStart="6dp" />
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Passager (bonhomme en miroir) -->
+    <FrameLayout
+        android:id="@+id/distribRight"
+        android:layout_width="108dp"
+        android:layout_height="48dp"
+        android:layout_marginEnd="14dp">
+
+        <TextView
+            android:id="@+id/badgeAutoRight"
+            style="@style/UiText.ClimAuto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="32dp" />
+
+        <ImageView
+            android:id="@+id/imgSeatRight"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:layout_gravity="end"
+            android:importantForAccessibility="no"
+            android:scaleX="-1"
+            android:src="@drawable/ic_clim_seat" />
+
+        <ImageView
+            android:id="@+id/arrowWindshieldRight"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:layout_gravity="end"
+            android:importantForAccessibility="no"
+            android:scaleX="-1"
+            android:src="@drawable/ic_clim_arrow_windshield" />
+
+        <ImageView
+            android:id="@+id/arrowVentsRight"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:layout_gravity="end"
+            android:importantForAccessibility="no"
+            android:scaleX="-1"
+            android:src="@drawable/ic_clim_arrow_vents" />
+
+        <ImageView
+            android:id="@+id/arrowFeetRight"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:layout_gravity="end"
+            android:importantForAccessibility="no"
+            android:scaleX="-1"
+            android:src="@drawable/ic_clim_arrow_feet" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:minWidth="120dp"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/UiText.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="Passager"
+            android:textSize="@dimen/ui_text_small" />
+
+        <TextView
+            android:id="@+id/txtTempRight"
+            style="@style/UiText.Number.ClimTemp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="--" />
+    </LinearLayout>
+</LinearLayout>
