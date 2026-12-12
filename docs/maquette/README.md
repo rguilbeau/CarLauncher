@@ -22,6 +22,8 @@ Les fichiers `.dc.html` sont du HTML avec styles en ligne. Ils ne s'ouvrent pas 
 | `TripReset.dc.html` | Confirmation d'effacement du trajet du jour |
 | `AlerteAccueil.dc.html` | Accueil avec une popup véhicule DANGER (sans voile) |
 | `ClimOverlay.dc.html` | Barre clim en overlay par-dessus une autre appli (navigation) |
+| `DoorOverlay.dc.html` | Popup ouvrants par-dessus l'accueil (démo interactive) |
+| `AlerteOuvrants.dc.html` | Message véhicule et popup ouvrants empilés |
 
 ### Planches d'états
 | Fichier | Contenu |
@@ -33,6 +35,7 @@ Les fichiers `.dc.html` sont du HTML avec styles en ligne. Ils ne s'ouvrent pas 
 | `UpdateStates.dc.html` | Dialogues de mise à jour |
 | `LogsDialogs.dc.html` | Dialogues des journaux (export, erreur, vider) |
 | `AlertStates.dc.html` | Popups INFO / WARNING / DANGER |
+| `DoorStates.dc.html` | États de la popup ouvrants |
 | `PoliceCompteur.dc.html` | Police « Compteur 407 » comparée au compteur de la 407 |
 | `PolicesChiffres.dc.html` | Premières polices candidates pour les chiffres (historique) |
 
@@ -45,6 +48,7 @@ Les fichiers `.dc.html` sont du HTML avec styles en ligne. Ils ne s'ouvrent pas 
 | `NavTile.dc.html` | 354×134 | Tuile Navigation : lancement / guidage |
 | `ClimBar.dc.html` | 1240×96 | Barre clim |
 | `VehicleAlert.dc.html` | 640×160 | Popup message véhicule |
+| `DoorPopup.dc.html` | 640×240 | Popup ouvrants |
 
 `canvas.json` : disposition des planches sur le canevas.
 
@@ -175,3 +179,16 @@ Dialogues : export réussi (QR code + lien direct, valable 48 h), erreur d'expor
 ## Popups messages véhicule
 
 Même fonctionnement qu'aujourd'hui (`PopupService`) : fenêtre overlay ancrée en haut, qui glisse depuis le haut, **juste sous la bande overlay** (y = 124 px), centrée, 640 px de large. **Pas de voile**, les touchers passent au travers. **Bouton de fermeture** (×, 56 px). Elle disparaît aussi quand l'alerte n'est plus remontée. Une icône par niveau (INFO : rond « i », WARNING : triangle « ! », DANGER : octogone « ! ») et un seul message en 30 px.
+
+## Popup ouvrants
+
+Remplace la popup portes de l'autoradio, coupée par `adb shell settings put system KeyDoorNotShow 1` (install.bat). Service `DoorPopupService`, trame CAN `220` (`Frame220`).
+- Même place que les messages véhicule : sous la bande overlay (y = 124 px), centrée, 640×240, sans voile, bouton de fermeture (×, 56 px), même animation.
+- Vue de dessus de la voiture, avant en haut : une porte ouverte s'écarte de la caisse en ambre (`#FFB547`), le coffre et le capot s'allument. Titre « Porte passager ouverte », « Coffre ouvert », « 3 ouvrants ouverts » (avec la liste dessous) ou « Tout est fermé ». Contour ambre, gris quand tout est fermé.
+- Uniquement contact mis (moteur démarré ou non) ; contact coupé, rien ne s'affiche.
+- Apparaît à chaque nouvelle ouverture d'un ouvrant, y compris déjà ouvert à la première trame ou quand le contact est mis. Par-dessus tout, accueil compris. Le dessin suit l'état sans rejouer l'animation.
+- Pas de délai tant qu'un ouvrant reste ouvert. Tout refermé : « Tout est fermé » 2 s, puis disparition (annulée si un ouvrant se rouvre). Disparition immédiate si le contact est coupé ou si la trame `220` n'arrive plus depuis 2 s.
+- × : la ferme ; elle ne revient qu'à la prochaine ouverture, jamais sur une fermeture.
+- Avec un message véhicule affiché, elle se place 16 px dessous et remonte quand il disparaît.
+- Les messages véhicule « Ouvrant ouvert » (`1A1` codes `0B` et `DE`) restent ignorés.
+- Trame `220` : octet 0, bit 7 conducteur, 6 passager, 5 arrière gauche, 4 arrière droite, 3 coffre, 2 capot. **À vérifier en voiture** (déduit du boîtier Hiworld et de PSA-RE ; seul `220#0000` = tout fermé est relevé).

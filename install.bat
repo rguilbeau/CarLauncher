@@ -84,6 +84,10 @@ echo Desactivation de la popup clim de l'autoradio QF ^(la barre clim de CarLaun
 adb shell settings put system KeyAcPopupWindow 1
 
 echo.
+echo Desactivation de la popup portes de l'autoradio QF ^(la popup ouvrants de CarLauncher la remplace^)...
+adb shell settings put system KeyDoorNotShow 1
+
+echo.
 echo ===================================================
 echo   Est-ce que ce device est le VRAI device de PRODUCTION ?
 echo ===================================================

@@ -1,9 +1,11 @@
 package com.rguilbeau.carlauncher.service.telemetry.canbus.data;
 
 import com.rguilbeau.carlauncher.service.telemetry.canbus.data.dto.ClimState;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.data.dto.DoorState;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.data.dto.VehicleMessage;
 
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 /**
@@ -39,4 +41,14 @@ public class VehicleData {
 
     /** État de la climatisation (trame 1D0). Vide tant qu'aucune trame clim n'a été reçue */
     public final Property<ClimState> clim = new Property<>();
+
+    /** État des ouvrants (trame 220). Vide tant qu'aucune trame 220 n'a été reçue. */
+    public final Property<DoorState> doors = new Property<>();
+
+    /**
+     * Instant ({@link System#nanoTime}) de la dernière trame 220 reçue, 0 si aucune. {@link #doors}
+     * ne notifie que les changements : cet horodatage permet de voir que la trame n'arrive plus
+     * (bus coupé) et que l'état des ouvrants est périmé.
+     */
+    public final AtomicLong doorsLastFrameNanos = new AtomicLong(0);
 }

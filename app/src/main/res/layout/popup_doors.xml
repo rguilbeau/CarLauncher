@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Popup ouvrants (docs/maquette/DoorPopup.dc.html), affichée en overlay par DoorPopupService.
+     Le fond et son contour (ambre si un ouvrant est ouvert) sont appliqués par le service. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/ui_door_popup_height"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="16dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="16dp">
+
+    <FrameLayout
+        android:layout_width="@dimen/ui_door_car_panel_width"
+        android:layout_height="@dimen/ui_door_car_panel_height"
+        android:background="@drawable/bg_ui_door_car_panel">
+
+        <com.rguilbeau.carlauncher.component.DoorCarView
+            android:id="@+id/doors_car"
+            android:layout_width="@dimen/ui_door_car_width"
+            android:layout_height="@dimen/ui_door_car_panel_height"
+            android:layout_gravity="center" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="26dp"
+        android:layout_marginEnd="20dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/doors_kicker"
+            style="@style/UiText.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ouvrants"
+            android:textColor="@color/ui_warning" />
+
+        <TextView
+            android:id="@+id/doors_title"
+            style="@style/UiText.Alert"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            tools:text="Porte passager ouverte" />
+
+        <TextView
+            android:id="@+id/doors_detail"
+            style="@style/UiText.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="@font/inter_medium"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:textColor="@color/ui_text_secondary"
+            android:visibility="gone"
+            tools:text="Passager, coffre"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/doors_close"
+        android:layout_width="@dimen/ui_button_round"
+        android:layout_height="@dimen/ui_button_round"
+        android:layout_gravity="top"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_ui_surface_round"
+        android:backgroundTint="#14F2F4F7"
+        android:clickable="true"
+        android:contentDescription="Fermer la popup des ouvrants"
+        android:focusable="true"
+        android:padding="17dp"
+        android:src="@drawable/ic_ui_close"
+        android:tint="@color/ui_text_tertiary" />
+</LinearLayout>

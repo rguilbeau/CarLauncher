@@ -132,6 +132,12 @@
             android:enabled="true"
             android:exported="false" />
 
+        <!-- Service d'arrière-plan affichant en overlay la popup ouvrants (trame CAN 220), contact mis -->
+        <service
+            android:name=".service.popup.DoorPopupService"
+            android:enabled="true"
+            android:exported="false" />
+
     </application>
 
     <!-- Déclarations de visibilité des paquets pour Android 11+ (Package Visibility / Package Filtering) -->

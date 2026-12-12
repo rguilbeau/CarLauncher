@@ -9,12 +9,14 @@ import android.os.Build;
 
 import com.rguilbeau.carlauncher.service.telemetry.canbus.data.VehicleData;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.data.dto.ClimState;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.data.dto.DoorState;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.Frame;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame0B6;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame0F6;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1A1;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1D0;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1E3;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame220;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame227;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.sniffer.CanSniffer;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.reader.CanReader;
@@ -94,6 +96,12 @@ import java.util.function.Consumer;
  * # désembuage avant, A/C, codes de température G / D (0 = MIN, 6-16 = 18,5-23,5 °C, 22 = MAX).
  * # Émet 1D0 (état appliqué) et 1E3 (températures et répartitions affichées) ; rear (optionnel)
  * # émet en plus la trame 227 (lunette arrière).
+ * # Ouvrants (trame 220, réémise toutes les 500 ms comme sur le bus ; extras booléens optionnels,
+ * # absents = fermé). La popup ouvrants ne s'affiche que contact mis (SET_CONTACT_ON).
+ * adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SET_DOORS \
+ *     --ez driver true --ez passenger false --ez rear_left false --ez rear_right false \
+ *     --ez trunk false
+ *
  * adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SET_CLIM  *     --ei fan 3 --ez fan_auto false --ei dist_left 5 --ei dist_right 3 --es air auto  *     --ez demist false --ez ac true --ei temp_left 12 --ei temp_right 13 --ez rear false
  * }</pre>
  * Les messages d'information passent par une vraie trame {@value #FRAME_ID_POPUP_MESSAGE}
@@ -121,6 +129,7 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
     private static final String ACTION_SHOW_POPUP_MESSAGE = "com.rguilbeau.carlauncher.debug.simulator.SHOW_POPUP_MESSAGE";
     private static final String ACTION_HIDE_POPUP_MESSAGE = "com.rguilbeau.carlauncher.debug.simulator.HIDE_POPUP_MESSAGE";
     private static final String ACTION_SET_CLIM = "com.rguilbeau.carlauncher.debug.simulator.SET_CLIM";
+    private static final String ACTION_SET_DOORS = "com.rguilbeau.carlauncher.debug.simulator.SET_DOORS";
 
     /** Extra {@code float}, optionnel sur {@link #ACTION_START_ROUTINE_1} : vitesse de croisière visée (km/h). */
     private static final String EXTRA_CRUISE_SPEED_KMH = "cruise_speed_kmh";
@@ -151,6 +160,12 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
 
     /** Id de trame CAN utilisé par {@link Frame227} (lunette arrière chauffante). */
     private static final String FRAME_ID_REAR_DEMIST = "227";
+
+    /** Id de trame CAN utilisé par {@link Frame220} (ouvrants). */
+    private static final String FRAME_ID_DOORS = "220";
+
+    /** Période d'émission de la trame ouvrants, comme sur le bus réel (ms). */
+    private static final long DOORS_INTERVAL_MS = 500;
 
     /** Id de trame CAN utilisé par {@link Frame1A1} (message d'information). */
     private static final String FRAME_ID_POPUP_MESSAGE = "1A1";
@@ -210,6 +225,12 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
      * référence de méthode réévaluée à chaque appel ne le permettrait pas, voir sa doc).
      */
     private final Consumer<Double> odometerPersistObserver = this::persistOdometer;
+
+    /** Trame ouvrants courante (réémise par {@link #doorsRepeater}), {@code null} avant tout SET_DOORS. */
+    private volatile String doorsHex;
+
+    /** Réémission périodique de {@link #doorsHex}, démarrée au premier SET_DOORS. */
+    private ScheduledFuture<?> doorsRepeater;
 
     /** Routine actuellement planifiée sur {@link #executor}, ou {@code null} si aucune. */
     private volatile ScheduledFuture<?> activeRoutine;
@@ -297,6 +318,7 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
         filter.addAction(ACTION_SHOW_POPUP_MESSAGE);
         filter.addAction(ACTION_HIDE_POPUP_MESSAGE);
         filter.addAction(ACTION_SET_CLIM);
+        filter.addAction(ACTION_SET_DOORS);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.registerReceiver(debugControlReceiver, filter, Context.RECEIVER_EXPORTED);
@@ -403,6 +425,25 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
                         dispatch(FRAME_ID_CLIM, dataHex);
                         if (rearHex != null) dispatch(FRAME_ID_REAR_DEMIST, rearHex);
                     });
+                    break;
+                }
+
+                case ACTION_SET_DOORS: {
+                    doorsHex = Frame220.encode(new DoorState(
+                            intent.getBooleanExtra("driver", false),
+                            intent.getBooleanExtra("passenger", false),
+                            intent.getBooleanExtra("rear_left", false),
+                            intent.getBooleanExtra("rear_right", false),
+                            intent.getBooleanExtra("trunk", false)));
+                    if (doorsRepeater == null) {
+                        doorsRepeater = executor.scheduleAtFixedRate(() -> {
+                            String hex = doorsHex;
+                            if (hex != null) dispatch(FRAME_ID_DOORS, hex);
+                        }, 0, DOORS_INTERVAL_MS, TimeUnit.MILLISECONDS);
+                    } else {
+                        String hex = doorsHex;
+                        executor.execute(() -> dispatch(FRAME_ID_DOORS, hex));
+                    }
                     break;
                 }
 

@@ -32,6 +32,10 @@
     <dimen name="ui_clim_chip">48dp</dimen>
     <dimen name="ui_vehicle_alert_width">640dp</dimen>
     <dimen name="ui_vehicle_alert_top">124dp</dimen>
+    <dimen name="ui_door_popup_height">240dp</dimen>
+    <dimen name="ui_door_car_panel_width">150dp</dimen>
+    <dimen name="ui_door_car_panel_height">204dp</dimen>
+    <dimen name="ui_door_car_width">114dp</dimen>
 
     <!-- Textes en dp (et non sp) : gabarit fixe de la maquette, indépendant de la taille de police système -->
     <dimen name="ui_text_clock">76dp</dimen>

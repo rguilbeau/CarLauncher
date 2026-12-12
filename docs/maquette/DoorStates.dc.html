@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ouvrants — états</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1392px; height: 1120px; box-sizing: border-box; padding: 40px; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7; display: flex; flex-direction: column; gap: 32px">
+
+<header>
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Ouvrants — popups</h1>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: #9AA3AF; max-width: 1240px">Remplace la popup portes de l'autoradio. Même place que les messages véhicule : en haut, juste sous la zone overlay, centrée, 640 px de large, sans voile (les touchers passent au travers). Uniquement contact mis (moteur démarré ou non) ; contact coupé, rien ne s'affiche. Elle apparaît à chaque nouvelle ouverture d'un ouvrant, y compris s'il est déjà ouvert quand le contact est mis, et suit l'état en direct. Pas de délai tant qu'un ouvrant reste ouvert ; quand tout est refermé, « Tout est fermé » 2 s puis elle disparaît. Disparition immédiate si le contact est coupé ou si le bus ne remonte plus les ouvrants depuis 2 s. Le bouton × la ferme ; elle ne revient qu'à la prochaine ouverture, jamais sur une fermeture. Si un message véhicule est affiché en même temps, la popup ouvrants se place 16 px dessous et remonte quand il disparaît.</p>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Une porte</span>
+<dc-import name="DoorPopup" conducteur="true" passager="false" arriere-gauche="false" arriere-droite="false" coffre="false" capot="false" hint-size="640px,240px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Coffre</span>
+<dc-import name="DoorPopup" conducteur="false" passager="false" arriere-gauche="false" arriere-droite="false" coffre="true" capot="false" hint-size="640px,240px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Plusieurs ouvrants</span>
+<dc-import name="DoorPopup" conducteur="false" passager="true" arriere-gauche="false" arriere-droite="true" coffre="false" capot="false" hint-size="640px,240px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Capot (si la trame le remonte)</span>
+<dc-import name="DoorPopup" conducteur="false" passager="false" arriere-gauche="false" arriere-droite="false" coffre="false" capot="true" hint-size="640px,240px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Tout ouvert</span>
+<dc-import name="DoorPopup" conducteur="true" passager="true" arriere-gauche="true" arriere-droite="true" coffre="true" capot="false" hint-size="640px,240px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Tout refermé (2 s, puis disparaît)</span>
+<dc-import name="DoorPopup" conducteur="false" passager="false" arriere-gauche="false" arriere-droite="false" coffre="false" capot="false" hint-size="640px,240px"></dc-import>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1392,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

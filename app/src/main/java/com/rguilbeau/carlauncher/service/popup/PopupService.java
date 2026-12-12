@@ -23,6 +23,7 @@ import androidx.core.graphics.ColorUtils;
 
 import com.rguilbeau.carlauncher.R;
 import com.rguilbeau.carlauncher.manager.PermissionManager;
+import com.rguilbeau.carlauncher.manager.VehicleAlertVisibility;
 import com.rguilbeau.carlauncher.service.telemetry.TelemetryService;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.data.dto.VehicleMessage;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
@@ -152,6 +153,10 @@ public class PopupService extends Service {
         messageView = popupView.findViewById(R.id.popup_message);
         iconView = popupView.findViewById(R.id.popup_icon);
         popupView.findViewById(R.id.popup_close).setOnClickListener(v -> hidePopup());
+        // Publie la hauteur du bandeau affiché, pour que la popup ouvrants se place dessous
+        popupView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (isPopupAttached) VehicleAlertVisibility.setHeight(v.getHeight());
+        });
 
         Intent intent = new Intent(this, TelemetryService.class);
         isBound = bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE);
@@ -324,6 +329,7 @@ public class PopupService extends Service {
             CarLog.e(TAG, "Failed to remove popup", e);
         }
         isPopupAttached = false;
+        VehicleAlertVisibility.setHeight(0);
     }
 
     /**

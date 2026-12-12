@@ -5,6 +5,7 @@ import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1A1;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1D0;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1E3;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame220;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame227;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
 
@@ -40,6 +41,7 @@ public class FrameResolver {
                 Frame1A1::new,
                 Frame1D0::new,
                 Frame1E3::new,
+                Frame220::new,
                 Frame227::new
         ));
     }

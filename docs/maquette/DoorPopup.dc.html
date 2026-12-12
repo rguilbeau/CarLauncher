@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Popup ouvrants</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div role="status" aria-label="{{aria}}" style="width: 640px; height: 240px; box-sizing: border-box; padding: 16px 24px 16px 16px; border-radius: 28px; background: #14171C; border: 2px solid {{frame}}; box-shadow: 0 24px 60px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 26px; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+
+<!-- Vue de dessus de la voiture, avant en haut : conducteur à gauche, passager à droite -->
+<div style="width: 150px; height: 204px; flex-shrink: 0; border-radius: 20px; background: #1B1F26; display: flex; align-items: center; justify-content: center">
+<svg width="114" height="204" viewBox="0 0 140 250" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<!-- caisse -->
+<rect x="30" y="30" width="80" height="200" rx="28" fill="#262B33" stroke="#3A424D" stroke-width="3"></rect>
+<!-- capot et coffre (surbrillance quand ouverts) -->
+<rect x="35" y="35" width="70" height="42" rx="22" fill="#FFB547" fill-opacity="0.24" opacity="{{bonnetOn}}"></rect>
+<rect x="35" y="191" width="70" height="34" rx="18" fill="#FFB547" fill-opacity="0.24" opacity="{{trunkOn}}"></rect>
+<path d="M38 80 Q70 73 102 80" stroke="{{bonnetC}}" stroke-width="{{bonnetW}}"></path>
+<path d="M38 188 Q70 195 102 188" stroke="{{trunkC}}" stroke-width="{{trunkW}}"></path>
+<!-- vitres -->
+<path d="M40 98 Q70 86 100 98 L96 117 Q70 109 44 117 Z" fill="#14171C"></path>
+<path d="M44 164 Q70 158 96 164 L100 179 Q70 187 40 179 Z" fill="#14171C"></path>
+<!-- rétroviseurs -->
+<rect x="20" y="102" width="11" height="8" rx="3" fill="#3A424D"></rect>
+<rect x="109" y="102" width="11" height="8" rx="3" fill="#3A424D"></rect>
+<!-- jointures des portes -->
+<path d="M30 98 h8 M30 140 h8 M30 180 h8 M110 98 h-8 M110 140 h-8 M110 180 h-8" stroke="#3A424D" stroke-width="2.5"></path>
+<!-- bords de caisse des portes (accent ambre quand la porte est ouverte) -->
+<path d="M30 99 V139" stroke="{{flC}}" stroke-width="{{flW}}"></path>
+<path d="M30 141 V179" stroke="{{rlC}}" stroke-width="{{rlW}}"></path>
+<path d="M110 99 V139" stroke="{{frC}}" stroke-width="{{frW}}"></path>
+<path d="M110 141 V179" stroke="{{rrC}}" stroke-width="{{rrW}}"></path>
+<!-- portes ouvertes : battant pivoté vers l'extérieur depuis la charnière avant -->
+<path d="M30 99 L4 131" stroke="#FFB547" stroke-width="6" opacity="{{flOn}}"></path>
+<path d="M30 141 L7 169" stroke="#FFB547" stroke-width="6" opacity="{{rlOn}}"></path>
+<path d="M110 99 L136 131" stroke="#FFB547" stroke-width="6" opacity="{{frOn}}"></path>
+<path d="M110 141 L133 169" stroke="#FFB547" stroke-width="6" opacity="{{rrOn}}"></path>
+</svg>
+</div>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 15px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{kickerC}}">{{kicker}}</span>
+<span style="font-size: 30px; font-weight: 600; line-height: 1.2">{{title}}</span>
+<sc-if value="{{hasDetail}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 18px; font-weight: 500; line-height: 1.35; color: #9AA3AF">{{detail}}</span>
+</sc-if>
+</div>
+
+<button onClick="{{close}}" aria-label="Fermer la popup des ouvrants" style="width: 56px; height: 56px; flex-shrink: 0; align-self: flex-start; margin-top: 8px; border: 0; border-radius: 28px; background: rgba(242,244,247,0.08); color: #C9CED6; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+</button>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"conducteur":{"editor":"boolean","default":true},"passager":{"editor":"boolean","default":false},"arriereGauche":{"editor":"boolean","default":false},"arriereDroite":{"editor":"boolean","default":false},"coffre":{"editor":"boolean","default":false},"capot":{"editor":"boolean","default":false},"onClose":{"editor":null},"$preview":{"width":640,"height":240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const B = (v, d) => v === undefined ? d : (v === true || v === 'true');
+    const p = this.props;
+    const OPEN = '#FFB547', CLOSED = '#3A424D';
+    const items = [
+      { key: 'fl', on: B(p.conducteur, true), name: 'Porte conducteur', short: 'conducteur', fem: true },
+      { key: 'fr', on: B(p.passager, false), name: 'Porte passager', short: 'passager', fem: true },
+      { key: 'rl', on: B(p.arriereGauche, false), name: 'Porte arrière gauche', short: 'arrière gauche', fem: true },
+      { key: 'rr', on: B(p.arriereDroite, false), name: 'Porte arrière droite', short: 'arrière droite', fem: true },
+      { key: 'trunk', on: B(p.coffre, false), name: 'Coffre', short: 'coffre', fem: false },
+      { key: 'bonnet', on: B(p.capot, false), name: 'Capot', short: 'capot', fem: false }
+    ];
+    const open = items.filter((i) => i.on);
+    const n = open.length;
+    let title, detail = '', kicker = 'Ouvrants';
+    if (n === 0) {
+      title = 'Tout est fermé';
+    } else if (n === 1) {
+      title = open[0].name + (open[0].fem ? ' ouverte' : ' ouvert');
+    } else {
+      title = n + ' ouvrants ouverts';
+      const list = open.map((i) => i.short).join(', ');
+      detail = list.charAt(0).toUpperCase() + list.slice(1);
+    }
+    const v = {
+      title, detail, kicker,
+      hasDetail: detail !== '',
+      kickerC: n === 0 ? '#9AA3AF' : OPEN,
+      frame: n === 0 ? '#2A313B' : OPEN,
+      aria: title + (detail ? ' : ' + detail : ''),
+      close: () => { if (typeof p.onClose === 'function') p.onClose(); }
+    };
+    items.forEach((i) => {
+      v[i.key + 'On'] = i.on ? 1 : 0;
+      v[i.key + 'C'] = i.on ? OPEN : CLOSED;
+      v[i.key + 'W'] = i.on ? 5 : (i.key === 'trunk' || i.key === 'bonnet' ? 2.5 : 3);
+    });
+    return v;
+  }
+}
+</script>
+</body>
+</html>

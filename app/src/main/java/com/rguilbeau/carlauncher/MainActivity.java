@@ -23,6 +23,7 @@ import com.rguilbeau.carlauncher.manager.HomeVisibility;
 import com.rguilbeau.carlauncher.manager.PermissionManager;
 import com.rguilbeau.carlauncher.service.park.ParkService;
 import com.rguilbeau.carlauncher.service.overlay.ClimOverlayService;
+import com.rguilbeau.carlauncher.service.popup.DoorPopupService;
 import com.rguilbeau.carlauncher.service.popup.PopupService;
 import com.rguilbeau.carlauncher.service.telemetry.TelemetryService;
 import com.rguilbeau.carlauncher.service.trip.TripService;
@@ -141,6 +142,7 @@ public class MainActivity extends AppCompatActivity {
 
         startPopupService();
         startClimOverlayService();
+        startDoorPopupService();
 
         IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_ON);
         registerReceiver(screenWakeUpReceiver, filter);
@@ -275,6 +277,17 @@ public class MainActivity extends AppCompatActivity {
             startService(new Intent(this, ClimOverlayService.class));
         } catch (Exception e) {
             CarLog.e(TAG, "Failed to start ClimOverlayService", e);
+        }
+    }
+
+    /**
+     * Démarre le service de la popup ouvrants (DoorPopupService).
+     */
+    private void startDoorPopupService() {
+        try {
+            startService(new Intent(this, DoorPopupService.class));
+        } catch (Exception e) {
+            CarLog.e(TAG, "Failed to start DoorPopupService", e);
         }
     }
 

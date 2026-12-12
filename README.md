@@ -10,6 +10,8 @@
 
 - **Messages du véhicule :** Les alertes du véhicule (informations, avertissements, dangers) s'affichent en surimpression, par-dessus n'importe quelle application.
 
+- **Ouvrants :** Contact mis, une popup montre la voiture vue de dessus dès qu'une porte ou le coffre s'ouvre, par-dessus n'importe quelle application. Elle disparaît 2 s après la fermeture du dernier ouvrant, ou avec son bouton de fermeture, et revient à la prochaine ouverture. Elle remplace la popup portes de l'autoradio.
+
 - **Reprise automatique de la musique (Autoplay) :** Au démarrage du véhicule, le launcher force automatiquement la reprise de la lecture en arrière-plan sur le lecteur multimédia défini par l'utilisateur dans les paramètres (Spotify, YouTube Music, etc.), sans nécessiter la moindre action manuelle.
 
 - **Gestion intelligente des trajets (Smart Reset) :** Le système surveille les actions de contact du véhicule (allumage et coupure du moteur) pour enregistrer de manière autonome les sessions de conduite. Un algorithme de Smart Reset se charge de réinitialiser intelligemment les statistiques journalières (kilomètres parcourus, temps de conduite) entre deux trajets éloignés dans le temps.
@@ -27,7 +29,7 @@ graph TD
     end
 
     subgraph SERVICES ["2. Services d'Arrière-Plan"]
-        SERVICE_CAN["Service Télémétrie<br/>(Vitesse, RPM, Contact, Kilométrage, Clim, Messages)"]
+        SERVICE_CAN["Service Télémétrie<br/>(Vitesse, RPM, Contact, Kilométrage, Clim, Messages, Ouvrants)"]
         SERVICE_TRIP["Service Trajet<br/>(Distance, Chrono)"]
         SERVICE_NOTIF["Service Notification<br/>(Musique, Navigation Maps)"]
     end
@@ -35,6 +37,7 @@ graph TD
     subgraph OVERLAYS ["3. Overlays (par-dessus les autres applis)"]
         POPUP["PopupService<br/>(Messages du véhicule)"]
         CLIM_OVERLAY["ClimOverlayService<br/>(Barre clim sur changement de réglage)"]
+        DOOR_POPUP["DoorPopupService<br/>(Popup ouvrants, contact mis)"]
     end
 
     subgraph ACTIVITIES ["4. Vues & Activités"]
@@ -71,6 +74,7 @@ graph TD
     SERVICE_CAN --> SERVICE_TRIP
     SERVICE_CAN --> POPUP
     SERVICE_CAN --> CLIM_OVERLAY
+    SERVICE_CAN --> DOOR_POPUP
     SERVICE_TRIP --> CARD_TRIP
     SERVICE_NOTIF --> CARD_MUSIC
     SERVICE_NOTIF --> CARD_MAPS

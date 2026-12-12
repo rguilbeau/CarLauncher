@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil avec popup ouvrants</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9AA3AF}a:hover{color:#F2F4F7}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<dc-import name="Main" hint-size="1280px,720px"></dc-import>
+</div>
+
+<!-- Bande réservée à l'overlay Android (n'existe pas dans l'app) -->
+<sc-if value="{{zoneOverlay}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 108px; box-sizing: border-box; border: 2px dashed #3A424D; display: flex; align-items: center; justify-content: center; color: #5B6573; font-size: 15px">Zone overlay Android (108 px)</div>
+</sc-if>
+
+<!-- Popup ouvrants : sous la bande overlay (y = 124), centrée, sans voile.
+     Apparition / disparition comme les messages véhicule : fondu + glissement de 48 px (_20sdp) depuis le haut, 250 ms. -->
+<div aria-hidden="{{hiddenAria}}" style="position: absolute; left: 320px; top: 124px; width: 640px; height: 240px; opacity: {{opacity}}; transform: translateY({{shift}}); transition: opacity 250ms, transform 250ms; pointer-events: {{pointer}}">
+<dc-import name="DoorPopup" conducteur="{{fl}}" passager="{{fr}}" arriere-gauche="{{rl}}" arriere-droite="{{rr}}" coffre="{{trunk}}" capot="{{bonnet}}" on-close="{{close}}" hint-size="640px,240px"></dc-import>
+</div>
+
+<!-- Démonstration (n'existe pas dans l'app) : ouvrir / fermer les ouvrants -->
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; right: 20px; top: 380px; width: 296px; box-sizing: border-box; padding: 14px; border: 2px dashed #5B6573; border-radius: 18px; background: rgba(7, 9, 11, 0.9); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<span style="grid-column: 1 / -1; font-size: 14px; font-weight: 600; color: #9AA3AF">Démo : ouvrir / fermer</span>
+<sc-for list="{{toggles}}" as="t" hint-placeholder-count="6">
+<button onClick="{{t.toggle}}" aria-pressed="{{t.pressed}}" style="height: 44px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: 12px; background: {{t.bg}}; color: {{t.fg}}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{t.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"zoneOverlay":{"editor":"boolean","default":true},"demo":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      doors: { fl: false, fr: true, rl: false, rr: false, trunk: false, bonnet: false },
+      shown: true
+    };
+    this.hideTimer = null;
+  }
+  componentWillUnmount() { clearTimeout(this.hideTimer); }
+  renderVals() {
+    const B = (v, d) => v === undefined ? d : (v === true || v === 'true');
+    const d = this.state.doors;
+    const shown = this.state.shown;
+    const labels = { fl: 'Conducteur', fr: 'Passager', rl: 'Arrière G', rr: 'Arrière D', trunk: 'Coffre', bonnet: 'Capot' };
+    const toggle = (key) => {
+      const doors = Object.assign({}, this.state.doors, { [key]: !this.state.doors[key] });
+      const anyOpen = Object.keys(doors).some((k) => doors[k]);
+      clearTimeout(this.hideTimer);
+      if (doors[key]) {
+        // Un ouvrant vient de s'ouvrir : la popup (ré)apparaît, même après un appui sur ×
+        this.setState({ doors, shown: true });
+      } else {
+        this.setState({ doors });
+        // Tout est refermé : « Tout est fermé » 2 s, puis la popup disparaît
+        if (!anyOpen && this.state.shown) {
+          this.hideTimer = setTimeout(() => this.setState({ shown: false }), 2000);
+        }
+      }
+    };
+    return {
+      fl: d.fl, fr: d.fr, rl: d.rl, rr: d.rr, trunk: d.trunk, bonnet: d.bonnet,
+      opacity: shown ? 1 : 0,
+      shift: shown ? '0px' : '-48px',
+      pointer: shown ? 'auto' : 'none',
+      hiddenAria: shown ? 'false' : 'true',
+      close: () => { clearTimeout(this.hideTimer); this.setState({ shown: false }); },
+      zoneOverlay: B(this.props.zoneOverlay, true),
+      demo: B(this.props.demo, true),
+      toggles: Object.keys(labels).map((k) => ({
+        label: labels[k],
+        pressed: d[k] ? 'true' : 'false',
+        bg: d[k] ? 'rgba(255,181,71,0.18)' : '#1B1F26',
+        fg: d[k] ? '#FFB547' : '#C9CED6',
+        toggle: () => toggle(k)
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
