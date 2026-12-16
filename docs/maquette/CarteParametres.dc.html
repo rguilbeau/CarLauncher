@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Paramètres — carte sur l'accueil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+a{color:#9AA3AF}a:hover{color:#F2F4F7}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0"><dc-import name="Main" accent="{{accent}}" hint-size="1280px,720px"></dc-import></div>
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 88px 20px 20px; background: rgba(7,9,11,0.62); display: flex; align-items: center; justify-content: center">
+<section role="dialog" aria-label="Carte sur l'accueil" style="width: 600px; box-sizing: border-box; padding: 24px 28px; background: #14171C; border: 1px solid #232830; border-radius: 32px">
+
+<div style="display: flex; align-items: center; gap: 16px">
+<a href="Parametres.dc.html" aria-label="Retour aux paramètres" style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 26px; background: #1B1F26; color: #F2F4F7; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg>
+</a>
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Carte sur l'accueil</h1>
+</div>
+
+<button onClick="{{toggle}}" role="switch" aria-checked="{{onAria}}" style="margin-top: 24px; width: 100%; box-sizing: border-box; padding: 16px 18px 16px 20px; border-radius: 22px; background: #1B1F26; color: #F2F4F7; display: flex; align-items: center; gap: 16px">
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 19px; font-weight: 600">Afficher la carte pendant un guidage</span>
+<span style="display: block; font-size: 15px; line-height: 1.35; color: #9AA3AF; margin-top: 4px">Google Maps prend la place de la musique et des raccourcis tant que la navigation est en cours.</span>
+</span>
+<span aria-hidden="true" style="width: 60px; height: 34px; flex-shrink: 0; box-sizing: border-box; padding: 3px; border-radius: 17px; background: {{trackBg}}; display: flex; justify-content: {{knobSide}}">
+<span style="width: 28px; height: 28px; border-radius: 14px; background: {{knobBg}}"></span>
+</span>
+</button>
+
+<div style="margin-top: 24px; opacity: {{dpiOpacity}}">
+<div style="font-size: 15px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #9AA3AF">Densité de la carte</div>
+<div role="radiogroup" aria-label="Densité de la carte" style="margin-top: 14px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{dpis}}" as="d" hint-placeholder-count="5">
+<button onClick="{{d.pick}}" role="radio" aria-checked="{{d.aria}}" style="height: 64px; border-radius: 20px; background: {{d.bg}}; color: {{d.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+<span style="font-size: 20px; font-weight: 600">{{d.v}}</span><span style="font-size: 12px; opacity: 0.8">dpi</span>
+</button>
+</sc-for>
+</div>
+<div style="margin-top: 10px; display: flex; justify-content: space-between; font-size: 14px; color: #9AA3AF"><span>← Plus de carte</span><span>Textes plus gros →</span></div>
+</div>
+
+<div style="margin-top: 24px; display: flex; justify-content: flex-end">
+<a href="Parametres.dc.html" style="width: 220px; height: 60px; border-radius: 30px; background: {{accent}}; color: #0B0D10; font-size: 20px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Terminé</a>
+</div>
+
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5EEAD4","options":["#5EEAD4","#7CC4FF","#FFB547","#B7F36A","#FF8A7A","#B9A6FF"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { on: true, dpi: 120 };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#5EEAD4';
+    const on = this.state.on;
+    return {
+      accent,
+      onAria: on ? 'true' : 'false',
+      trackBg: on ? accent : '#2A313B',
+      knobBg: on ? '#0B0D10' : '#9AA3AF',
+      knobSide: on ? 'flex-end' : 'flex-start',
+      dpiOpacity: on ? 1 : 0.4,
+      toggle: () => this.setState({ on: !on }),
+      dpis: [90, 105, 120, 140, 160].map((v) => {
+        const sel = v === this.state.dpi;
+        return {
+          v,
+          aria: sel ? 'true' : 'false',
+          disabled: !on,
+          bg: sel ? accent : '#1B1F26',
+          fg: sel ? '#0B0D10' : '#F2F4F7',
+          pick: () => this.setState({ dpi: v })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

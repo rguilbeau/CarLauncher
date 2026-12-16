@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zone carte de l'accueil en guidage (docs/maquette/AccueilGuidage.dc.html, CarteEtats.dc.html) :
+     image de l'écran virtuel de Google Maps, puis nos bandeaux et boutons par-dessus.
+     Aucun fond sur la zone ni sur ses parents : il masquerait la surface de la carte. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- Conteneur de la surface : la surface déborde de la zone (rognage du mode épuré) et y est découpée -->
+    <FrameLayout
+        android:id="@+id/mapSurfaceHost"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Chargement : Maps pas encore posé sur l'écran virtuel -->
+    <LinearLayout
+        android:id="@+id/layoutMapLoading"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_ui_card"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/imgMapLoading"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_ui_surface_round"
+            android:importantForAccessibility="no"
+            android:padding="19dp"
+            android:src="@drawable/ic_ui_pin" />
+
+        <TextView
+            style="@style/UiText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/inter_semibold"
+            android:text="Chargement de la carte…"
+            android:textSize="18dp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/mapDot1"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:background="@drawable/bg_ui_accent_round" />
+
+            <View
+                android:id="@+id/mapDot2"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_marginStart="8dp"
+                android:alpha="0.6"
+                android:background="@drawable/bg_ui_accent_round" />
+
+            <View
+                android:id="@+id/mapDot3"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_marginStart="8dp"
+                android:alpha="0.3"
+                android:background="@drawable/bg_ui_accent_round" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Indisponible : démon injoignable ou Maps introuvable -->
+    <LinearLayout
+        android:id="@+id/layoutMapUnavailable"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_ui_card"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingTop="40dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_ui_alert"
+            app:tint="@color/ui_warning" />
+
+        <TextView
+            style="@style/UiText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/inter_semibold"
+            android:text="Carte indisponible"
+            android:textSize="18dp" />
+
+        <TextView
+            style="@style/UiText.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Maps ne répond pas ou le service root est absent"
+            android:textSize="15dp" />
+
+        <LinearLayout
+            android:id="@+id/btnMapRelaunch"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_ui_surface_round"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="@drawable/overlay_ui_pressed"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp">
+
+            <ImageView
+                android:id="@+id/imgMapRelaunch"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_ui_refresh" />
+
+            <TextView
+                style="@style/UiText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="@font/inter_semibold"
+                android:text="Relancer"
+                android:textSize="@dimen/ui_text_subtitle" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Bandeau de guidage (ou « Arrivé ») -->
+    <LinearLayout
+        android:id="@+id/layoutMapBanner"
+        android:layout_width="380dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_ui_glass"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="10dp">
+
+        <ImageView
+            android:id="@+id/imgMapManeuver"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:background="@drawable/bg_ui_maneuver_small"
+            android:importantForAccessibility="no"
+            android:padding="12dp"
+            android:src="@drawable/ic_ui_navigation" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtMapDistance"
+                style="@style/UiText.Number"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textSize="30dp" />
+
+            <TextView
+                android:id="@+id/txtMapStreet"
+                style="@style/UiText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/inter_medium"
+                android:maxLines="1"
+                android:textColor="@color/ui_text_tertiary"
+                android:textSize="@dimen/ui_text_subtitle" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Arrivée : « 13 min · 6,8 km · Arrivée 10:47 » -->
+    <TextView
+        android:id="@+id/txtMapEta"
+        style="@style/UiText"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="14dp"
+        android:layout_marginBottom="14dp"
+        android:background="@drawable/bg_ui_glass_round"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textColor="@color/ui_text_tertiary"
+        android:textSize="15dp" />
+
+    <ImageView
+        android:id="@+id/btnMapFullscreen"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="14dp"
+        android:layout_marginEnd="14dp"
+        android:background="@drawable/bg_ui_glass_round"
+        android:clickable="true"
+        android:contentDescription="Maps en plein écran"
+        android:focusable="true"
+        android:foreground="@drawable/overlay_ui_pressed"
+        android:padding="15dp"
+        android:src="@drawable/ic_ui_fullscreen" />
+
+    <ImageView
+        android:id="@+id/btnMapQuit"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="14dp"
+        android:layout_marginEnd="76dp"
+        android:background="@drawable/bg_ui_glass_round"
+        android:clickable="true"
+        android:contentDescription="Quitter la navigation"
+        android:focusable="true"
+        android:foreground="@drawable/overlay_ui_pressed"
+        android:padding="15dp"
+        android:src="@drawable/ic_ui_close"
+        app:tint="@color/ui_quit" />
+</merge>

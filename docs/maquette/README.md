@@ -13,31 +13,35 @@ Les fichiers `.dc.html` sont du HTML avec styles en ligne. Ils ne s'ouvrent pas 
 | `Main.dc.html` | Écran d'accueil |
 | `AppDrawer.dc.html` | Toutes les applications |
 | `Logs.dc.html` | Journaux (Paramètres › Développeur) |
+| `AccueilGuidage.dc.html` | Accueil pendant un guidage : carte Google Maps à droite |
+| `AccueilTransition.dc.html` | Transition accueil ↔ guidage (animée, en boucle) |
 
 ### Popups par-dessus l'accueil (1280×720)
 | Fichier | Contenu |
 |---|---|
-| `Parametres.dc.html` | Popup Paramètres (couleur d'accent, liens, version) |
+| `Parametres.dc.html` | Popup Paramètres (accent jour / nuit, liens, version) |
 | `AppChooser.dc.html` | « Choisir une application » (appui long) |
 | `TripReset.dc.html` | Confirmation d'effacement du trajet du jour |
 | `AlerteAccueil.dc.html` | Accueil avec une popup véhicule DANGER (sans voile) |
 | `ClimOverlay.dc.html` | Barre clim en overlay par-dessus une autre appli (navigation) |
 | `DoorOverlay.dc.html` | Popup ouvrants par-dessus l'accueil (démo interactive) |
 | `AlerteOuvrants.dc.html` | Message véhicule et popup ouvrants empilés |
+| `QuitterGuidage.dc.html` | Confirmation « Arrêter le guidage ? » |
+| `CarteParametres.dc.html` | Paramètres › Carte sur l'accueil (interrupteur, densité) |
+| `CouleurAccent.dc.html` | Paramètres › Couleur d'accent (onglets Jour / Nuit, couleurs de base, sélecteur, aperçu) |
+| `Redemarrer.dc.html` | Paramètres › Redémarrer (application ou tablette, puis « Redémarrage… ») |
 
 ### Planches d'états
 | Fichier | Contenu |
 |---|---|
 | `ClimStates.dc.html` | Tous les états de la barre clim + légende des codes DDD |
-| `NavStates.dc.html` | États de la tuile Navigation |
-| `MusicStates.dc.html` | États de la carte musique |
+| `MusicStates.dc.html` | États de la carte musique, normale et compacte |
+| `CarteEtats.dc.html` | États de la zone carte (chargement, guidage, arrivée, indisponible) |
 | `WeatherStates.dc.html` | Icônes météo jour/nuit + états de la carte horloge |
 | `UpdateStates.dc.html` | Dialogues de mise à jour |
 | `LogsDialogs.dc.html` | Dialogues des journaux (export, erreur, vider) |
 | `AlertStates.dc.html` | Popups INFO / WARNING / DANGER |
 | `DoorStates.dc.html` | États de la popup ouvrants |
-| `PoliceCompteur.dc.html` | Police « Compteur 407 » comparée au compteur de la 407 |
-| `PolicesChiffres.dc.html` | Premières polices candidates pour les chiffres (historique) |
 
 ### Composants
 | Fichier | Taille | Contenu |
@@ -45,7 +49,8 @@ Les fichiers `.dc.html` sont du HTML avec styles en ligne. Ils ne s'ouvrent pas 
 | `ClockCard.dc.html` | 500×184 | Horloge, date, météo, sélecteur Jour/Nuit |
 | `WeatherIcon.dc.html` | 28×28 (variable) | Icône météo (6 types × jour/nuit) |
 | `MusicCard.dc.html` | 724×180 | Lecteur audio (5 états) |
-| `NavTile.dc.html` | 354×134 | Tuile Navigation : lancement / guidage |
+| `MusicCompact.dc.html` | 496×112 | Lecteur audio compact (accueil en guidage) |
+| `NavTile.dc.html` | 354×134 | Tuile Navigation (l'accueil n'utilise que l'état « Lancer le GPS ») |
 | `ClimBar.dc.html` | 1240×96 | Barre clim |
 | `VehicleAlert.dc.html` | 640×160 | Popup message véhicule |
 | `DoorPopup.dc.html` | 640×240 | Popup ouvrants |
@@ -54,15 +59,15 @@ Les fichiers `.dc.html` sont du HTML avec styles en ligne. Ils ne s'ouvrent pas 
 
 ## Zone réservée à l'overlay Android
 
-Un overlay Android occupe le haut de l'écran. **Tous les écrans laissent libre une bande de 108 px en haut** (= `@dimen/_45sdp`, la marge actuelle de `activity_main.xml`). Les popups se centrent dans la zone située en dessous (de 108 px à 700 px) et n'empiètent jamais sur la bande. Le voile sombre derrière les popups de l'app (Paramètres, choix d'appli, confirmations) couvre tout l'écran. Écran de la tablette : 1280×720 à 160 dpi, donc 1 dp = 1 px. Dans la maquette, la bande est marquée par un cadre en pointillés (réglage « zoneOverlay ») qui n'existe pas dans l'app.
+Un overlay Android occupe le haut de l'écran. La barre Android mesure 72 px : **tous les écrans commencent à 88 px** (72 px + 16 px d'espacement, `@dimen/ui_overlay_top`). Les popups se centrent dans la zone située en dessous (de 88 px à 700 px) et n'empiètent jamais sur la bande. Le voile sombre derrière les popups de l'app (Paramètres, choix d'appli, confirmations) couvre tout l'écran. Écran de la tablette : 1280×720 à 160 dpi, donc 1 dp = 1 px. Dans la maquette, la bande est marquée par un cadre en pointillés (réglage « zoneOverlay ») qui n'existe pas dans l'app.
 
 ## Mise en page de l'accueil (1280×720)
 
-- Marges : 108 px en haut, 20 px sur les côtés et en bas. Espacement entre blocs 16 px, rayon des cartes 28 px.
-- Ligne principale de 480 px de haut, puis la barre clim (96 px) sur toute la largeur.
+- Marges : 88 px en haut, 20 px sur les côtés et en bas. Espacement entre blocs 16 px, rayon des cartes 28 px.
+- Ligne principale de 500 px de haut, puis la barre clim (96 px) sur toute la largeur.
 - Colonne gauche 500 px :
   - carte horloge (184 px) : date, météo, heure, sélecteur Jour/Nuit ;
-  - carte Conduite (280 px) : **arc de régime** avec la vitesse au centre, plus le trajet du jour. Un bouton rond 44 px avec une icône poubelle, à droite de « Aujourd'hui », ouvre la confirmation d'effacement.
+  - carte Conduite (300 px) : **arc de régime** avec la vitesse au centre, plus le trajet du jour. Un bouton rond 44 px avec une icône poubelle, à droite de « Aujourd'hui », ouvre la confirmation d'effacement.
 - Colonne droite 724 px :
   - carte musique (180 px), avec la pochette en 144 px ;
   - grille 2×2 de tuiles 354×134 : Navigation | Paramètres, puis Téléphone | Applications.
@@ -89,7 +94,10 @@ L'arc fait 270° (`stroke-dasharray` 311 sur 415) et le remplissage en accent es
 | Texte posé sur l'accent | `#06231E` / `#0B0D10` |
 | Action destructive (effacer, vider), badge DEV | `#FF6B6B`, fond `#2A1517` |
 
-Couleurs d'accent (choix dans Paramètres) : Menthe `#5EEAD4` (défaut), Bleu `#7CC4FF`, Ambre `#FFB547`, Citron `#B7F36A`, Corail `#FF8A7A`, Lavande `#B9A6FF`.
+Couleurs d'accent : une pour le jour, une pour la nuit, choisies dans Paramètres › Couleur d'accent. Le mode suit le bouton Jour / Nuit (luminosité de l'écran).
+- Jour, vives : Menthe `#5EEAD4` (défaut), Bleu `#7CC4FF`, Lavande `#B9A6FF`, Rose `#FF8FC7`, Corail `#FF8A7A`, Ambre `#FFB547`, Citron `#B7F36A`, Blanc `#E6EAF0`.
+- Nuit, plus douces : Menthe `#2FB39C` (défaut), Bleu `#4C8FE0`, Lavande `#8F7FE0`, Rose `#D9659E`, Rouge `#EA5A50`, Orange `#E8833A`, Ambre `#D9A23A`, Ardoise `#8A94A3`.
+- Couleur personnalisée au sélecteur (saturation-luminosité + teinte). Le texte posé sur l'accent passe en `#F2F4F7` si le contraste avec `#0B0D10` est sous 4,5:1. Avertissements : « Trop sombre » (contraste < 3:1 sur `#1B1F26`), « Très lumineuse » la nuit (luminance > 0,5), « Un peu sombre en plein soleil » le jour (luminance < 0,18).
 L'accent sert à : icônes des tuiles, bouton lecture, progressions, arc de régime, flèches de répartition actives, barres de soufflerie, voyants actifs, interrupteur A/C, coche de sélection. Les tuiles elles-mêmes restent grises (pas de tuile pleine couleur, sinon elle paraît sélectionnée).
 
 Popups véhicule : INFO `#7CC4FF`, WARNING `#FFB547`, DANGER `#FF6B6B` (fond de carte `#2A1517`).
@@ -106,6 +114,7 @@ Popups véhicule : INFO `#7CC4FF`, WARNING `#FFB547`, DANGER `#FF6B6B` (fond de 
 - L'icône vient du code Open-Meteo : 0 soleil ; 1–2 soleil + nuages ; 3 et autres codes nuages ; 51–67 pluie ; 71–77 neige ; 95 et plus orage. Version nuit (lune) entre le coucher et le lever du soleil.
 - Sans météo, l'icône est remplacée par un statut : « Recherche position… », « Attente de connexion… », « Permission GPS manquante » (en ambre).
 - Sélecteur Jour/Nuit : la tablette règle déjà la luminosité selon les phares (QF, « Détection des phares »). Le sélecteur sert à la corriger à la main.
+- C'est un interrupteur : un appui n'importe où dessus bascule Jour ↔ Nuit, la pastille glisse sous l'icône du mode. La zone d'appui déborde de 24 px autour (cible facile en roulant).
 
 ## Carte musique
 
@@ -150,18 +159,31 @@ Quand l'accueil n'est pas visible (Maps, Spotify… au premier plan), la barre c
 
 ## Tuile Navigation
 
-- GPS inactif : « Navigation / Lancer le GPS ».
-- Guidage en cours : icône de manœuvre (carré 84 px, icône 52 px, teintée accent), distance 40 px, rue / instruction, ligne « Arrivée HH:MM · X min ».
-- Dans l'app, afficher l'icône fournie par la notification Google Maps à la place des flèches dessinées. La distance vient de `EXTRA_TITLE` (déjà lu) ; la rue / instruction viendra de `EXTRA_TEXT` (à confirmer dans les logs). Retirer une ligne si l'info n'est pas disponible.
+« Navigation / Lancer le GPS » : ouvre Google Maps en plein écran. Elle n'affiche plus le guidage : pendant un guidage, c'est la carte de l'accueil qui le montre (voir ci-dessous) ; carte désactivée, l'accueil n'affiche aucun guidage.
+
+## Carte sur l'accueil (guidage)
+
+Vraie application Google Maps, rendue dans un écran virtuel et pilotée par le démon root (voir docs/poc-embedded-maps.md).
+- Hors guidage : accueil normal. Maps reste lancé dans l'écran virtuel, rendu coupé.
+- La notification de guidage Maps apparaît : la musique et les tuiles s'effacent (400 ms), la carte (724×372) entre par la droite (600 ms, courbe 0.2/0/0/1), puis la musique compacte (496×112, précédent / lecture / suivant) et le panneau Tél. / Applis / Réglages (214×112) montent depuis le bas.
+- Sur la carte : notre bandeau (flèche, distance, rue), l'arrivée (« 13 min · 6,8 km · Arrivée 10:47 »), ⛶ (Maps en plein écran, même instance) et ✕ (confirmation « Arrêter le guidage ? », action pas encore branchée). La carte se déplace et se zoome au doigt.
+- Arrivée (notification disparue) : bandeau « Arrivé », retour à l'accueil normal après 5 s (transition inverse).
+- Un guidage lancé en plein écran reste en plein écran jusqu'à la touche Accueil.
+- La touche Retour sur l'accueil n'agit jamais sur Maps.
+- États : chargement (≈ 2,5 s après le démarrage), indisponible (Maps ne répond pas ou démon absent, bouton Relancer). Bandeau et boutons restent affichés.
+- Paramètres › Carte sur l'accueil : interrupteur, densité 90 / 105 / 120 / 140 / 160 dpi (120 par défaut ; plus bas = plus de carte).
 
 ## Popup Paramètres
 
-Couleur d'accent (6 pastilles, aperçu en direct), puis une liste :
+Couleur d'accent : deux tuiles Jour et Nuit (pastille, nom et code), qui ouvrent la sous-page `CouleurAccent` sur ce mode. Pendant l'édition, tout l'écran prend la couleur du mode édité. Puis une liste :
 - **Paramètres de la voiture** : tap = ouvre l'appli choisie ; appui long = « Choisir une application ».
 - **Mise à jour** : système de self-update (voir `UpdateStates`).
+- **Carte sur l'accueil** : sous-page (voir `CarteParametres`).
 - **Développeur** : écran Journaux (voir `Logs`).
 
-En bas : « CarLauncher / Version x.y.z » (versionName du paquet), suivi d'un badge **DEV** hors production (`DeviceEnvironment.isProd()`), puis le bouton Terminé.
+En bas : « CarLauncher / Version x.y.z » (versionName du paquet), suivi d'un badge **DEV** hors production (`DeviceEnvironment.isProd()`), puis les boutons « Redémarrer… » et Terminé.
+
+« Redémarrer… » ouvre la sous-page `Redemarrer` : « Redémarrer l'application » (CarLauncher rend Google Maps à l'écran principal, puis se relance) ou « Redémarrer la tablette » (commande `reboot` par le démon root, icône rouge). Le choix s'applique aussitôt et affiche « Redémarrage… » ; si le démon root ne répond pas : « Redémarrage impossible » + Fermer.
 
 ## Mise à jour
 
@@ -178,17 +200,17 @@ Dialogues : export réussi (QR code + lien direct, valable 48 h), erreur d'expor
 
 ## Popups messages véhicule
 
-Même fonctionnement qu'aujourd'hui (`PopupService`) : fenêtre overlay ancrée en haut, qui glisse depuis le haut, **juste sous la bande overlay** (y = 124 px), centrée, 640 px de large. **Pas de voile**, les touchers passent au travers. **Bouton de fermeture** (×, 56 px). Elle disparaît aussi quand l'alerte n'est plus remontée. Une icône par niveau (INFO : rond « i », WARNING : triangle « ! », DANGER : octogone « ! ») et un seul message en 30 px.
+Même fonctionnement qu'aujourd'hui (`PopupService`) : fenêtre overlay ancrée en haut, qui glisse depuis le haut, **juste sous la bande overlay** (y = 88 px), centrée, 640 px de large. **Pas de voile**, les touchers passent au travers. **Bouton de fermeture** (×, 56 px). Elle disparaît aussi quand l'alerte n'est plus remontée. Une icône par niveau (INFO : rond « i », WARNING : triangle « ! », DANGER : octogone « ! ») et un seul message en 30 px.
 
 ## Popup ouvrants
 
 Remplace la popup portes de l'autoradio, coupée par `adb shell settings put system KeyDoorNotShow 1` (install.bat). Service `DoorPopupService`, trame CAN `220` (`Frame220`).
-- Même place que les messages véhicule : sous la bande overlay (y = 124 px), centrée, 640×240, sans voile, bouton de fermeture (×, 56 px), même animation.
-- Vue de dessus de la voiture, avant en haut : une porte ouverte s'écarte de la caisse en ambre (`#FFB547`), le coffre et le capot s'allument. Titre « Porte passager ouverte », « Coffre ouvert », « 3 ouvrants ouverts » (avec la liste dessous) ou « Tout est fermé ». Contour ambre, gris quand tout est fermé.
+- Même place que les messages véhicule : sous la bande overlay (y = 88 px), centrée, 640×240, sans voile, bouton de fermeture (×, 56 px), même animation.
+- Vue de dessus de la voiture, avant en haut : une porte ouverte s'écarte de la caisse en ambre (`#FFB547`), le coffre s'allume (le capot n'est pas suivi). Titre « Porte passager ouverte », « Coffre ouvert », « 3 ouvrants ouverts » (avec la liste dessous) ou « Tout est fermé ». Contour ambre, gris quand tout est fermé.
 - Uniquement contact mis (moteur démarré ou non) ; contact coupé, rien ne s'affiche.
 - Apparaît à chaque nouvelle ouverture d'un ouvrant, y compris déjà ouvert à la première trame ou quand le contact est mis. Par-dessus tout, accueil compris. Le dessin suit l'état sans rejouer l'animation.
 - Pas de délai tant qu'un ouvrant reste ouvert. Tout refermé : « Tout est fermé » 2 s, puis disparition (annulée si un ouvrant se rouvre). Disparition immédiate si le contact est coupé ou si la trame `220` n'arrive plus depuis 2 s.
 - × : la ferme ; elle ne revient qu'à la prochaine ouverture, jamais sur une fermeture.
 - Avec un message véhicule affiché, elle se place 16 px dessous et remonte quand il disparaît.
 - Les messages véhicule « Ouvrant ouvert » (`1A1` codes `0B` et `DE`) restent ignorés.
-- Trame `220` : octet 0, bit 7 conducteur, 6 passager, 5 arrière gauche, 4 arrière droite, 3 coffre, 2 capot. **À vérifier en voiture** (déduit du boîtier Hiworld et de PSA-RE ; seul `220#0000` = tout fermé est relevé).
+- Trame `220` : octet 0, bit 7 conducteur, 6 passager, 5 arrière gauche, 4 arrière droite, 3 coffre (vérifié en voiture le 2026-12-12, tout ouvert = `220#F800`).

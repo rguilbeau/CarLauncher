@@ -5,30 +5,67 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <TextView
-        style="@style/UiText.Label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Couleur d'accent" />
-
-    <!-- Pastilles d'accent, ajoutées par SettingsDialog -->
     <LinearLayout
-        android:id="@+id/layoutSwatches"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:orientation="horizontal" />
+        android:gravity="bottom"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/UiText.Label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Couleur d'accent" />
+
+        <TextView
+            style="@style/UiText.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Suit le bouton Jour / Nuit"
+            android:textSize="@dimen/ui_text_small" />
+    </LinearLayout>
+
+    <!-- Couleur du jour et de la nuit : ouvrent la popup Couleur d'accent -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal">
+
+        <include
+            android:id="@+id/tileAccentDay"
+            layout="@layout/item_accent_tile" />
+
+        <Space
+            android:layout_width="12dp"
+            android:layout_height="0dp" />
+
+        <include
+            android:id="@+id/tileAccentNight"
+            layout="@layout/item_accent_tile" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/layoutSettingsList"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="22dp"
+        android:layout_marginTop="18dp"
         android:background="@drawable/bg_ui_surface_list"
         android:orientation="vertical">
 
         <include
             android:id="@+id/rowCarSettings"
+            layout="@layout/item_settings_row" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginStart="76dp"
+            android:background="@color/ui_surface_list" />
+
+        <include
+            android:id="@+id/rowMapsHome"
             layout="@layout/item_settings_row" />
 
         <View
@@ -55,7 +92,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="18dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -89,6 +126,7 @@
 
                 <TextView
                     android:id="@+id/badgeDev"
+                    android:maxLines="1"
                     style="@style/UiText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -108,10 +146,31 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Ouvre la popup Redémarrer (application / tablette) -->
+        <TextView
+            android:id="@+id/btnRestart"
+            style="@style/UiText.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/ui_button_height"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_ui_surface_round"
+            android:clickable="true"
+            android:drawableStart="@drawable/ic_ui_power"
+            android:drawablePadding="8dp"
+            android:drawableTint="@color/ui_text_primary"
+            android:focusable="true"
+            android:foreground="@drawable/overlay_ui_pressed_round"
+            android:paddingStart="18dp"
+            android:paddingEnd="20dp"
+            android:text="Redémarrer…"
+            android:textColor="@color/ui_text_primary"
+            android:textSize="17dp" />
+
         <TextView
             android:id="@+id/btnDone"
+            android:foreground="@drawable/overlay_ui_pressed_on_accent"
             style="@style/UiText.Button"
-            android:layout_width="220dp"
+            android:layout_width="160dp"
             android:layout_height="@dimen/ui_button_height"
             android:background="@drawable/bg_ui_accent_round"
             android:clickable="true"

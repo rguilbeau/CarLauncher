@@ -134,6 +134,43 @@ public class UiDialog {
     }
 
     /**
+     * Affiche le bouton rond de retour (‹) à gauche du titre : ferme la popup puis exécute l'action
+     * (rouvrir la popup précédente).
+     */
+    public UiDialog showBackButton(@NonNull Runnable onBack) {
+        View back = card.findViewById(R.id.dialogBack);
+        back.setVisibility(View.VISIBLE);
+        back.setOnClickListener(v -> {
+            dismiss();
+            onBack.run();
+        });
+        return this;
+    }
+
+    /**
+     * Masque ou réaffiche l'en-tête (titre, retour, fermeture) : contenu centré seul, comme
+     * l'écran « Redémarrage… ».
+     */
+    public UiDialog setHeaderVisible(boolean visible) {
+        card.findViewById(R.id.dialogHeader).setVisibility(visible ? View.VISIBLE : View.GONE);
+        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) body.getLayoutParams();
+        params.topMargin = visible ? dp(20) : 0;
+        body.setLayoutParams(params);
+        return this;
+    }
+
+    /**
+     * Place un contrôle à droite du titre (ex : onglets Jour / Nuit).
+     */
+    public UiDialog setHeaderAccessory(@Nullable View view) {
+        FrameLayout slot = card.findViewById(R.id.dialogHeaderEnd);
+        slot.removeAllViews();
+        if (view != null) slot.addView(view);
+        slot.setVisibility(view != null ? View.VISIBLE : View.GONE);
+        return this;
+    }
+
+    /**
      * @param widthRes Largeur de la carte (par défaut {@code ui_dialog_width}).
      */
     public UiDialog setWidth(@DimenRes int widthRes) {
@@ -178,6 +215,8 @@ public class UiDialog {
         TextView button = new TextView(context, null, 0, R.style.UiText_Button);
         button.setText(label);
         button.setBackgroundResource(R.drawable.bg_ui_accent_round);
+        button.setForeground(ContextCompat.getDrawable(context, style == ButtonStyle.SECONDARY
+                ? R.drawable.overlay_ui_pressed_round : R.drawable.overlay_ui_pressed_on_accent));
         button.setClickable(true);
         button.setFocusable(true);
 
@@ -186,7 +225,7 @@ public class UiDialog {
         switch (style) {
             case PRIMARY:
                 background = AccentManager.getColor(context);
-                text = ContextCompat.getColor(context, R.color.ui_text_on_accent);
+                text = AccentManager.getOnColor(context);
                 break;
             case DANGER:
                 background = ContextCompat.getColor(context, R.color.ui_danger);

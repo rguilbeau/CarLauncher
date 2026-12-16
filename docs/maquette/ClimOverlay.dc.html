@@ -25,19 +25,19 @@ body{margin:0}
 <path d="M300 720 V470 H760 V260 H1080 V120" stroke="#4C8DFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
 <circle cx="300" cy="560" r="16" fill="#4C8DFF" stroke="#F2F4F7" stroke-width="4"></circle>
 </svg>
-<div style="position: absolute; left: 20px; top: 124px; padding: 18px 24px; border-radius: 20px; background: #0F5132; display: flex; flex-direction: column; gap: 4px">
+<div style="position: absolute; left: 20px; top: 88px; padding: 18px 24px; border-radius: 20px; background: #0F5132; display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 34px; font-weight: 700">300 m</span>
 <span style="font-size: 20px; font-weight: 500; color: #CFE8DA">Tourner à droite</span>
 </div>
 
 <!-- Bande réservée à l'overlay Android (n'existe pas dans l'app) -->
 <sc-if value="{{zoneOverlay}}" hint-placeholder-val="{{ true }}">
-<div style="position: absolute; left: 0; right: 0; top: 0; height: 108px; box-sizing: border-box; border: 2px dashed #3A424D; display: flex; align-items: center; justify-content: center; color: #5B6573; font-size: 15px">Zone overlay Android (108 px)</div>
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 72px; box-sizing: border-box; border: 2px dashed #3A424D; display: flex; align-items: center; justify-content: center; color: #5B6573; font-size: 15px">Zone barre Android (72 px)</div>
 </sc-if>
 
 <!-- Démonstration (n'existe pas dans l'app) : simule un changement de réglage clim -->
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}">
-<button onClick="{{simulate}}" style="position: absolute; right: 20px; top: 124px; height: 48px; padding: 0 18px; box-sizing: border-box; border: 2px dashed #5B6573; border-radius: 14px; background: rgba(7, 9, 11, 0.85); color: #C9CED6; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Démo : changer la soufflerie</button>
+<button onClick="{{simulate}}" style="position: absolute; right: 20px; top: 88px; height: 48px; padding: 0 18px; box-sizing: border-box; border: 2px dashed #5B6573; border-radius: 14px; background: rgba(7, 9, 11, 0.85); color: #C9CED6; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Démo : changer la soufflerie</button>
 </sc-if>
 
 <!-- Barre clim en overlay : même place et même taille que sur l'accueil, ombre pour la détacher de l'appli.

@@ -3,37 +3,31 @@ package com.rguilbeau.carlauncher.component.dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.LayerDrawable;
-import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 
 import com.rguilbeau.carlauncher.CarLauncherApp;
 import com.rguilbeau.carlauncher.R;
 import com.rguilbeau.carlauncher.activity.LogViewerActivity;
 import com.rguilbeau.carlauncher.component.button_strategy.ShortcutStrategy;
+import com.rguilbeau.carlauncher.manager.AccentColors;
 import com.rguilbeau.carlauncher.manager.AccentManager;
+import com.rguilbeau.carlauncher.manager.maps.MapsSettings;
 import com.rguilbeau.carlauncher.utils.DeviceEnvironment;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Popup Paramètres du launcher (docs/maquette/Parametres.dc.html) : couleur d'accent avec aperçu
- * en direct, accès aux paramètres de la voiture, à la mise à jour et aux journaux, version de
- * l'application (badge DEV hors production).
+ * Popup Paramètres du launcher (docs/maquette/Parametres.dc.html) : couleurs d'accent du jour et
+ * de la nuit (ouvrent {@link AccentDialog}), accès aux paramètres de la voiture, à la carte sur
+ * l'accueil, à la mise à jour et aux journaux, version de l'application (badge DEV hors production).
  */
 public class SettingsDialog {
 
@@ -46,8 +40,8 @@ public class SettingsDialog {
     private final Context context;
     private final UiDialog dialog;
     private final List<ImageView> rowIcons = new ArrayList<>();
-    private final List<FrameLayout> swatches = new ArrayList<>();
-    private final List<TextView> swatchLabels = new ArrayList<>();
+    private final View tileDay;
+    private final View tileNight;
     private final TextView btnDone;
 
     /**
@@ -60,14 +54,28 @@ public class SettingsDialog {
 
         View body = LayoutInflater.from(context).inflate(R.layout.dialog_settings_body, null);
         btnDone = body.findViewById(R.id.btnDone);
+        // Les retours d'appui des lignes restent dans les coins arrondis de la liste.
+        body.findViewById(R.id.layoutSettingsList).setClipToOutline(true);
 
-        buildSwatches(body.findViewById(R.id.layoutSwatches));
+        tileDay = body.findViewById(R.id.tileAccentDay);
+        tileNight = body.findViewById(R.id.tileAccentNight);
+        bindAccentTile(tileDay, false);
+        bindAccentTile(tileNight, true);
 
         ShortcutStrategy carSettings = new ShortcutStrategy(CAR_SETTINGS_SHORTCUT);
         View rowCar = bindRow(body.findViewById(R.id.rowCarSettings), R.drawable.ic_ui_car,
                 "Paramètres de la voiture", "Appui long pour choisir l'appli", R.drawable.ic_ui_external);
         rowCar.setOnClickListener(v -> carSettings.onClick(context));
         rowCar.setOnLongClickListener(v -> carSettings.onLongClick(context));
+
+        int dpi = MapsSettings.getDpi(context);
+        String mapsState = MapsSettings.isEnabled(context) ? "Activée · " + dpi + " dpi" : "Désactivée";
+        bindRow(body.findViewById(R.id.rowMapsHome), R.drawable.ic_ui_map,
+                "Carte sur l'accueil", mapsState, R.drawable.ic_ui_chevron_right)
+                .setOnClickListener(v -> {
+                    dismiss();
+                    new MapsSettingsDialog(context).show();
+                });
 
         bindRow(body.findViewById(R.id.rowUpdate), R.drawable.ic_ui_download,
                 "Mise à jour", "Rechercher une nouvelle version", R.drawable.ic_ui_chevron_right)
@@ -92,6 +100,10 @@ public class SettingsDialog {
                 .setBody(body)
                 .setOnDismissListener(() -> AccentManager.removeListener(accentListener));
         btnDone.setOnClickListener(v -> dismiss());
+        body.findViewById(R.id.btnRestart).setOnClickListener(v -> {
+            dismiss();
+            new RestartDialog(context).show();
+        });
     }
 
     public void show() {
@@ -104,41 +116,30 @@ public class SettingsDialog {
     }
 
     /**
-     * Crée les 6 pastilles d'accent (pastille ronde + nom) ; un appui applique l'accent partout.
+     * Prépare la tuile Jour ou Nuit : un appui ouvre la popup Couleur d'accent sur ce mode.
      */
-    private void buildSwatches(LinearLayout container) {
-        for (AccentManager.Accent accent : AccentManager.Accent.values()) {
-            LinearLayout column = new LinearLayout(context);
-            column.setOrientation(LinearLayout.VERTICAL);
-            column.setGravity(Gravity.CENTER_HORIZONTAL);
-            container.addView(column, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+    private void bindAccentTile(View tile, boolean night) {
+        ((ImageView) tile.findViewById(R.id.tileIcon)).setImageResource(night ? R.drawable.ic_ui_moon : R.drawable.ic_ui_sun);
+        ((TextView) tile.findViewById(R.id.tileTitle)).setText(night ? "Nuit" : "Jour");
+        tile.setOnClickListener(v -> {
+            dismiss();
+            new AccentDialog(context, night).show();
+        });
+    }
 
-            FrameLayout swatch = new FrameLayout(context);
-            swatch.setClickable(true);
-            swatch.setFocusable(true);
-            swatch.setContentDescription(accent.label);
-            swatch.setOnClickListener(v -> AccentManager.setAccent(context, accent));
-            column.addView(swatch, new LinearLayout.LayoutParams(dp(70), dp(70)));
-
-            ImageView check = new ImageView(context);
-            check.setImageResource(R.drawable.ic_ui_check);
-            check.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ui_text_on_accent)));
-            check.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            FrameLayout.LayoutParams checkParams = new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER);
-            swatch.addView(check, checkParams);
-
-            TextView label = new TextView(context, null, 0, R.style.UiText);
-            label.setText(accent.label);
-            label.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
-            label.setTypeface(context.getResources().getFont(R.font.inter_medium));
-            LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            labelParams.topMargin = dp(5);
-            column.addView(label, labelParams);
-
-            swatches.add(swatch);
-            swatchLabels.add(label);
-        }
+    /**
+     * Met à jour la pastille et le nom (« Menthe · #5EEAD4 ») d'une tuile d'accent.
+     */
+    private void refreshAccentTile(View tile, boolean night) {
+        @ColorInt int color = AccentManager.getColor(context, night);
+        ImageView icon = tile.findViewById(R.id.tileIcon);
+        icon.setBackgroundTintList(ColorStateList.valueOf(color));
+        icon.setImageTintList(ColorStateList.valueOf(AccentColors.onAccent(color)));
+        String label = AccentManager.presetLabel(color, night);
+        ((TextView) tile.findViewById(R.id.tileSubtitle)).setText(
+                (label != null ? label : "Personnalisée") + " · " + AccentColors.toHex(color));
+        tile.setContentDescription("Couleur " + (night ? "de nuit" : "de jour") + " : "
+                + (label != null ? label : AccentColors.toHex(color)));
     }
 
     /**
@@ -155,7 +156,7 @@ public class SettingsDialog {
     }
 
     /**
-     * Applique l'accent courant aux icônes, au bouton Terminé et à la sélection des pastilles.
+     * Applique l'accent courant aux icônes, au bouton Terminé et aux tuiles Jour / Nuit.
      */
     private void applyAccent(@ColorInt int color) {
         ColorStateList tint = ColorStateList.valueOf(color);
@@ -163,48 +164,8 @@ public class SettingsDialog {
             icon.setImageTintList(tint);
         }
         btnDone.setBackgroundTintList(tint);
-
-        AccentManager.Accent selected = AccentManager.getAccent(context);
-        AccentManager.Accent[] accents = AccentManager.Accent.values();
-        for (int i = 0; i < accents.length; i++) {
-            boolean isSelected = accents[i] == selected;
-            swatches.get(i).setBackground(swatchBackground(ContextCompat.getColor(context, accents[i].colorRes), isSelected));
-            swatches.get(i).getChildAt(0).setVisibility(isSelected ? View.VISIBLE : View.GONE);
-            swatches.get(i).setSelected(isSelected);
-            swatchLabels.get(i).setTextColor(ContextCompat.getColor(context,
-                    isSelected ? R.color.ui_text_primary : R.color.ui_text_secondary));
-        }
-    }
-
-    /**
-     * Pastille de 56dp ; la pastille choisie est entourée d'un anneau clair séparé par un liseré
-     * de la couleur de la carte (comme dans la maquette).
-     */
-    private Drawable swatchBackground(@ColorInt int color, boolean selected) {
-        GradientDrawable dot = oval(color);
-        if (!selected) {
-            LayerDrawable layers = new LayerDrawable(new Drawable[]{dot});
-            layers.setLayerInset(0, dp(7), dp(7), dp(7), dp(7));
-            return layers;
-        }
-        LayerDrawable layers = new LayerDrawable(new Drawable[]{
-                oval(ContextCompat.getColor(context, R.color.ui_text_primary)),
-                oval(ContextCompat.getColor(context, R.color.ui_card)),
-                dot
-        });
-        layers.setLayerInset(1, dp(3), dp(3), dp(3), dp(3));
-        layers.setLayerInset(2, dp(7), dp(7), dp(7), dp(7));
-        return layers;
-    }
-
-    private static GradientDrawable oval(@ColorInt int color) {
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setShape(GradientDrawable.OVAL);
-        drawable.setColor(color);
-        return drawable;
-    }
-
-    private int dp(int value) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, context.getResources().getDisplayMetrics()));
+        btnDone.setTextColor(AccentColors.onAccent(color));
+        refreshAccentTile(tileDay, false);
+        refreshAccentTile(tileNight, true);
     }
 }

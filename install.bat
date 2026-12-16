@@ -3,6 +3,7 @@ setlocal enabledelayedexpansion
 
 echo ===================================================
 echo   Installation de l'application en priv-app (RELEASE)
+echo                   + Service Root (TCP)
 echo ===================================================
 echo.
 
@@ -10,6 +11,7 @@ echo.
 set APK_PATH=app\release\app-release.apk
 set APP_NAME=CarLauncher
 set PRIVAPP_XML=privapp-permissions-carlauncher.xml
+set SCRIPT_RC=service_root\carlauncher_service_root.rc
 
 if not exist "%APK_PATH%" (
     echo [ERREUR] Le fichier APK est introuvable : %APK_PATH%
@@ -23,6 +25,13 @@ if not exist "%APK_PATH%" (
 if not exist "%PRIVAPP_XML%" (
     echo [ERREUR] Le fichier de permissions est introuvable : %PRIVAPP_XML%
     echo Il doit se trouver a la racine du projet, a cote de install.bat.
+    echo.
+    pause
+    exit /b
+)
+
+if not exist "%SCRIPT_RC%" (
+    echo [ERREUR] Le fichier RC du service root est introuvable : %SCRIPT_RC%
     echo.
     pause
     exit /b
@@ -80,12 +89,36 @@ if %ERRORLEVEL% NEQ 0 (
 adb shell chmod 644 /system/etc/permissions/%PRIVAPP_XML%
 
 echo.
+echo Installation de la configuration init du service root ^(.rc^)...
+adb push "%SCRIPT_RC%" /system/etc/init/carlauncher_service_root.rc
+
+if %ERRORLEVEL% NEQ 0 (
+    echo.
+    echo ===================================================
+    echo [ERREUR CRITIQUE] L'envoi du fichier RC a echoue.
+    echo L'appareil NE VA PAS redemarrer.
+    echo ===================================================
+    pause
+    exit /b
+)
+
+adb shell chmod 644 /system/etc/init/carlauncher_service_root.rc
+adb shell chcon u:object_r:system_file:s0 /system/etc/init/carlauncher_service_root.rc
+
+echo.
 echo Desactivation de la popup clim de l'autoradio QF ^(la barre clim de CarLauncher la remplace^)...
 adb shell settings put system KeyAcPopupWindow 1
 
 echo.
 echo Desactivation de la popup portes de l'autoradio QF ^(la popup ouvrants de CarLauncher la remplace^)...
 adb shell settings put system KeyDoorNotShow 1
+
+echo.
+echo Protection de CarLauncher a la mise en veille ^(liste blanche QF : sinon QF le tue a chaque coupure du contact^)...
+:: Liste du firmware dans /system (lignes CRLF, derniere ligne sans fin de ligne). Pas la liste
+:: /great/sleep/sleep_whitelist : l'ecran QF qui la gere n'affiche pas les applis systeme et
+:: la reecrit entierement a sa fermeture, ce qui en retirait CarLauncher.
+adb shell "grep -q com.rguilbeau.carlauncher /system/config/NotKillAppsBeforeSleep.ini || printf '\r\ncom.rguilbeau.carlauncher' >> /system/config/NotKillAppsBeforeSleep.ini"
 
 echo.
 echo ===================================================

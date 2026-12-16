@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Retour visuel d'appui des pastilles de densité (rayon de bg_ui_dpi_chip) -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#29FFFFFF">
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFFFF" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+</ripple>

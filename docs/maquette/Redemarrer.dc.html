@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Paramètres — redémarrer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;border:0;cursor:pointer;text-align:left;padding:0}
+a{color:#9AA3AF}a:hover{color:#F2F4F7}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0"><dc-import name="Main" accent="{{accent}}" hint-size="1280px,720px"></dc-import></div>
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 88px 20px 20px; background: rgba(7,9,11,0.62); display: flex; align-items: center; justify-content: center">
+<section role="dialog" aria-label="Redémarrer" style="width: 600px; box-sizing: border-box; padding: 24px 28px; background: #14171C; border: 1px solid #232830; border-radius: 32px">
+
+<sc-if value="{{choosing}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 16px">
+<a href="Parametres.dc.html" aria-label="Retour aux paramètres" style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 26px; background: #1B1F26; color: #F2F4F7; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg>
+</a>
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Redémarrer</h1>
+</div>
+
+<div style="margin-top: 20px; border-radius: 22px; background: #1B1F26; overflow: hidden">
+<button onClick="{{pickApp}}" style="width: 100%; height: 84px; box-sizing: border-box; padding: 0 22px 0 16px; background: transparent; color: #F2F4F7; display: flex; align-items: center; gap: 16px">
+<span style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 26px; background: #262B33; color: {{accent}}; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 19px; font-weight: 600">Redémarrer l'application</span>
+<span style="display: block; font-size: 15px; color: #9AA3AF; margin-top: 3px">CarLauncher se relance en quelques secondes</span>
+</span>
+</button>
+<div style="height: 1px; margin-left: 84px; background: #262B33"></div>
+<button onClick="{{pickTablet}}" style="width: 100%; height: 84px; box-sizing: border-box; padding: 0 22px 0 16px; background: transparent; color: #F2F4F7; display: flex; align-items: center; gap: 16px">
+<span style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 26px; background: #2A1517; color: #FF6B6B; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"></path><path d="M6.3 7.3a8 8 0 1 0 11.4 0"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 19px; font-weight: 600">Redémarrer la tablette</span>
+<span style="display: block; font-size: 15px; color: #9AA3AF; margin-top: 3px">Redémarrage complet, environ 1 minute</span>
+</span>
+</button>
+</div>
+
+<div style="margin-top: 24px; display: flex; justify-content: flex-end">
+<a href="Parametres.dc.html" style="width: 180px; height: 60px; border-radius: 30px; background: #1B1F26; color: #F2F4F7; font-size: 20px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Annuler</a>
+</div>
+</sc-if>
+
+<sc-if value="{{restarting}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 24px 0 12px; display: flex; flex-direction: column; align-items: center; text-align: center">
+<svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="28" cy="28" r="24" stroke="#262B33" stroke-width="5"></circle><path d="M28 4a24 24 0 0 1 24 24" stroke="{{ringColor}}" stroke-width="5"></path></svg>
+<h1 style="margin: 20px 0 0; font-size: 26px; font-weight: 600">{{restartTitle}}</h1>
+<p style="margin: 8px 0 0; font-size: 17px; line-height: 1.4; color: #9AA3AF">{{restartText}}</p>
+<button onClick="{{back}}" style="margin-top: 24px; height: 44px; padding: 0 20px; border-radius: 22px; background: #1B1F26; color: #9AA3AF; font-size: 15px; font-weight: 500">Revenir au choix (maquette)</button>
+</div>
+</sc-if>
+
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5EEAD4","options":["#5EEAD4","#7CC4FF","#FFB547","#B7F36A"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: null };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#5EEAD4';
+    const step = this.state.step;
+    const tablet = step === 'tablet';
+    return {
+      accent,
+      choosing: step === null,
+      restarting: step !== null,
+      ringColor: tablet ? '#FF6B6B' : accent,
+      restartTitle: tablet ? 'Redémarrage de la tablette…' : 'Redémarrage de l’application…',
+      restartText: tablet ? 'L’écran va s’éteindre puis se rallumer sur l’accueil.' : 'L’accueil revient dans quelques secondes.',
+      pickApp: () => this.setState({ step: 'app' }),
+      pickTablet: () => this.setState({ step: 'tablet' }),
+      back: () => this.setState({ step: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

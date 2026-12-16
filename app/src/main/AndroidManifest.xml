@@ -30,6 +30,8 @@
     <uses-permission android:name="android.permission.STATUS_BAR" tools:ignore="ProtectedPermissions" />
     <!-- Octroi silencieux de la permission USB à l'adaptateur CANable (UsbManager.grantPermission) -->
     <uses-permission android:name="android.permission.MANAGE_USB" tools:ignore="ProtectedPermissions" />
+    <!-- POC Maps embarqué : ActivityView (android.app.ActivityView) -->
+    <uses-permission android:name="android.permission.ACTIVITY_EMBEDDING" tools:ignore="ProtectedPermissions" />
 
     <!-- Adaptateur CANable branché en USB (lecture du bus CAN du véhicule) -->
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />

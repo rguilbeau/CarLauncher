@@ -7,14 +7,16 @@
       "title": "Messages véhicule — popups",
       "w": 1392,
       "x": 4120,
-      "y": 0
+      "y": 0,
+      "page": "maquette"
     },
     "AlerteAccueil.dc.html": {
       "h": 720,
       "title": "Accueil avec message DANGER",
       "w": 1280,
       "x": 4120,
-      "y": 1060
+      "y": 1060,
+      "page": "maquette"
     },
     "AppChooser.dc.html": {
       "h": 720,
@@ -22,7 +24,8 @@
       "title": "Choisir une application (appui long)",
       "w": 1280,
       "x": 0,
-      "y": 4020
+      "y": 4380,
+      "page": "maquette"
     },
     "AppDrawer.dc.html": {
       "h": 720,
@@ -30,7 +33,8 @@
       "title": "Applications (app drawer)",
       "w": 1280,
       "x": 5592,
-      "y": 0
+      "y": 0,
+      "page": "maquette"
     },
     "ClimBar.dc.html": {
       "h": 96,
@@ -38,7 +42,8 @@
       "title": "Composant barre clim",
       "w": 1240,
       "x": 0,
-      "y": 840
+      "y": 840,
+      "page": "maquette"
     },
     "ClimOverlay.dc.html": {
       "h": 720,
@@ -46,7 +51,8 @@
       "title": "Barre clim en overlay (autre appli au premier plan)",
       "w": 1280,
       "x": 5592,
-      "y": 1060
+      "y": 1060,
+      "page": "maquette"
     },
     "ClimStates.dc.html": {
       "h": 2770,
@@ -54,7 +60,8 @@
       "title": "Barre clim — états",
       "w": 1320,
       "x": 1360,
-      "y": 0
+      "y": 0,
+      "page": "maquette"
     },
     "ClockCard.dc.html": {
       "h": 184,
@@ -62,7 +69,8 @@
       "title": "Composant carte horloge",
       "w": 500,
       "x": 0,
-      "y": 4900
+      "y": 5260,
+      "page": "maquette"
     },
     "Logs.dc.html": {
       "h": 720,
@@ -70,14 +78,16 @@
       "title": "Journaux (développeur)",
       "w": 1280,
       "x": 2720,
-      "y": 4020
+      "y": 4380,
+      "page": "maquette"
     },
     "LogsDialogs.dc.html": {
       "h": 760,
       "title": "Journaux — dialogues",
       "w": 1704,
       "x": 4080,
-      "y": 4020
+      "y": 4380,
+      "page": "maquette"
     },
     "Main.dc.html": {
       "h": 720,
@@ -85,7 +95,8 @@
       "title": "Accueil",
       "w": 1253,
       "x": 51,
-      "y": 0
+      "y": 0,
+      "page": "maquette"
     },
     "MusicCard.dc.html": {
       "h": 180,
@@ -93,92 +104,81 @@
       "title": "Composant carte musique",
       "w": 724,
       "x": 580,
-      "y": 4900
+      "y": 5260,
+      "page": "maquette"
     },
     "MusicStates.dc.html": {
-      "h": 900,
+      "h": 1300,
       "title": "Carte musique — états",
-      "w": 1560,
+      "w": 1640,
       "x": 0,
-      "y": 2890
-    },
-    "NavStates.dc.html": {
-      "h": 570,
-      "title": "Tuile Navigation — états",
-      "w": 1206,
-      "x": 0,
-      "y": 1056
+      "y": 2890,
+      "page": "maquette"
     },
     "NavTile.dc.html": {
       "h": 134,
       "title": "Composant tuile navigation",
       "w": 354,
       "x": 0,
-      "y": 1746
+      "y": 1746,
+      "page": "maquette"
     },
     "Parametres.dc.html": {
       "h": 720,
       "is_interactive": true,
-      "title": "Paramètres — couleur d'accent",
+      "title": "Paramètres",
       "w": 1280,
       "x": 2760,
-      "y": 0
-    },
-    "PoliceCompteur.dc.html": {
-      "h": 790,
-      "title": "Police Compteur 407 (Michroma retouchée)",
-      "w": 1600,
-      "x": 1680,
-      "y": 5210
-    },
-    "PolicesChiffres.dc.html": {
-      "h": 1420,
-      "title": "Polices des chiffres — comparaison",
-      "w": 1600,
-      "x": 0,
-      "y": 5210
+      "y": 0,
+      "page": "maquette"
     },
     "TripReset.dc.html": {
       "h": 720,
       "title": "Effacer le trajet du jour",
       "w": 1280,
       "x": 1360,
-      "y": 4020
+      "y": 4380,
+      "page": "maquette"
     },
     "UpdateStates.dc.html": {
       "h": 1010,
       "title": "Mise à jour — états",
       "w": 1704,
-      "x": 2832,
-      "y": 2890
+      "x": 2912,
+      "y": 2890,
+      "page": "maquette"
     },
     "VehicleAlert.dc.html": {
       "h": 160,
       "title": "Composant popup message",
       "w": 640,
       "x": 4120,
-      "y": 1900
+      "y": 1900,
+      "page": "maquette"
     },
     "WeatherIcon.dc.html": {
       "h": 40,
       "title": "Composant icône météo",
       "w": 40,
       "x": 1384,
-      "y": 4900
+      "y": 5260,
+      "page": "maquette"
     },
     "WeatherStates.dc.html": {
       "h": 1010,
       "title": "Météo — états",
       "w": 1112,
-      "x": 1640,
-      "y": 2890
+      "x": 1720,
+      "y": 2890,
+      "page": "maquette"
     },
     "DoorStates.dc.html": {
       "x": 6952,
       "y": 0,
       "w": 1392,
       "h": 1120,
-      "title": "Ouvrants — popups"
+      "title": "Ouvrants — popups",
+      "page": "maquette"
     },
     "DoorOverlay.dc.html": {
       "x": 6952,
@@ -186,7 +186,8 @@
       "w": 1280,
       "h": 720,
       "is_interactive": true,
-      "title": "Popup ouvrants par-dessus l'accueil (démo)"
+      "title": "Popup ouvrants par-dessus l'accueil (démo)",
+      "page": "maquette"
     },
     "DoorPopup.dc.html": {
       "x": 6952,
@@ -194,14 +195,86 @@
       "w": 640,
       "h": 240,
       "is_interactive": true,
-      "title": "Composant popup ouvrants"
+      "title": "Composant popup ouvrants",
+      "page": "maquette"
     },
     "AlerteOuvrants.dc.html": {
       "x": 8312,
       "y": 1200,
       "w": 1280,
       "h": 720,
-      "title": "Accueil avec message véhicule + ouvrants"
+      "title": "Accueil avec message véhicule + ouvrants",
+      "page": "maquette"
+    },
+    "AccueilGuidage.dc.html": {
+      "x": 9800,
+      "y": 0,
+      "w": 1280,
+      "h": 720,
+      "title": "Accueil — guidage en cours (carte)",
+      "page": "maquette",
+      "is_interactive": true
+    },
+    "AccueilTransition.dc.html": {
+      "x": 11160,
+      "y": 0,
+      "w": 1280,
+      "h": 720,
+      "title": "Accueil — transition au guidage (animée, boucle 14 s)",
+      "page": "maquette"
+    },
+    "QuitterGuidage.dc.html": {
+      "x": 9800,
+      "y": 800,
+      "w": 1280,
+      "h": 720,
+      "title": "Arrêter le guidage (confirmation)",
+      "page": "maquette",
+      "is_interactive": true
+    },
+    "CarteEtats.dc.html": {
+      "x": 11160,
+      "y": 800,
+      "w": 1568,
+      "h": 1012,
+      "title": "Zone carte — états",
+      "page": "maquette"
+    },
+    "CarteParametres.dc.html": {
+      "x": 2760,
+      "y": 800,
+      "w": 1280,
+      "h": 720,
+      "title": "Paramètres — carte sur l'accueil",
+      "page": "maquette",
+      "is_interactive": true
+    },
+    "CouleurAccent.dc.html": {
+      "x": 2760,
+      "y": 1640,
+      "w": 1280,
+      "h": 720,
+      "title": "Paramètres — couleur d'accent jour / nuit",
+      "page": "maquette",
+      "is_interactive": true
+    },
+    "Redemarrer.dc.html": {
+      "x": 4120,
+      "y": 2160,
+      "w": 1280,
+      "h": 720,
+      "title": "Paramètres — redémarrer (application / tablette)",
+      "page": "maquette",
+      "is_interactive": true
+    },
+    "MusicCompact.dc.html": {
+      "x": 580,
+      "y": 5480,
+      "w": 496,
+      "h": 112,
+      "title": "Composant musique compacte",
+      "page": "maquette",
+      "is_interactive": true
     }
   },
   "createdOnFiles": {
@@ -212,13 +285,21 @@
   "launch": {
     "view": "canvas"
   },
-  "notes": {},
+  "notes": {
+    "carteFonctionnement": {
+      "x": 9800,
+      "y": 1600,
+      "w": 1280,
+      "page": "maquette",
+      "size": "m",
+      "text": "Carte sur l'accueil — fonctionnement\n\n• Hors guidage : accueil normal. Maps reste lancé en arrière-plan dans l'écran virtuel, rendu coupé (~1 % CPU).\n• La notification de guidage Maps apparaît : la colonne de droite s'efface, la carte entre par la droite, la musique compacte (précédent, pause, suivant) et le panneau Tél. / Applis / Réglages montent depuis le bas.\n• Carte : déplacement et zoom au doigt. ⛶ = Maps en plein écran (même instance).\n• ✕ = confirmation « Arrêter le guidage ? ». Action à brancher plus tard (bouton « Quitter » de la notification, à vérifier en voiture).\n• Arrivée (notification disparue) : bandeau « Arrivé », retour à l'accueil normal après 5 s.\n• Guidage lancé en plein écran (tuile Navigation ou autre appli) : Maps reste en plein écran jusqu'à la touche Accueil ; l'accueil affiche alors la carte.\n• Touche Retour sur l'accueil : n'agit jamais sur Maps.\n• Paramètres : interrupteur « Afficher la carte pendant un guidage » (désactivé = accueil normal, sans guidage sur l'accueil) et densité 90–160 dpi (plus bas = plus de carte).\n• Carte indisponible (Maps ne répond pas, service root absent) : message + Relancer dans la zone ; bandeau et boutons restent."
+    }
+  },
   "order": [
     "Main.dc.html",
     "ClimStates.dc.html",
     "ClimBar.dc.html",
     "ClimOverlay.dc.html",
-    "NavStates.dc.html",
     "NavTile.dc.html",
     "Parametres.dc.html",
     "AlertStates.dc.html",
@@ -235,13 +316,24 @@
     "ClockCard.dc.html",
     "MusicCard.dc.html",
     "WeatherIcon.dc.html",
-    "PolicesChiffres.dc.html",
-    "PoliceCompteur.dc.html",
     "DoorStates.dc.html",
     "DoorOverlay.dc.html",
     "DoorPopup.dc.html",
-    "AlerteOuvrants.dc.html"
+    "AlerteOuvrants.dc.html",
+    "AccueilGuidage.dc.html",
+    "AccueilTransition.dc.html",
+    "QuitterGuidage.dc.html",
+    "CarteEtats.dc.html",
+    "CarteParametres.dc.html",
+    "MusicCompact.dc.html",
+    "CouleurAccent.dc.html",
+    "Redemarrer.dc.html"
   ],
-  "pages": [],
+  "pages": [
+    {
+      "id": "maquette",
+      "name": "Maquette"
+    }
+  ],
   "title": "CarLauncher — nouvelle maquette"
 }

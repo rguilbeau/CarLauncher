@@ -22,14 +22,14 @@ a{color:#9AA3AF}a:hover{color:#F2F4F7}
 
 <!-- Bande réservée à l'overlay Android (n'existe pas dans l'app) -->
 <sc-if value="{{zoneOverlay}}" hint-placeholder-val="{{ true }}">
-<div style="position: absolute; left: 0; right: 0; top: 0; height: 108px; box-sizing: border-box; border: 2px dashed #3A424D; display: flex; align-items: center; justify-content: center; color: #5B6573; font-size: 15px">Zone overlay Android (108 px)</div>
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 72px; box-sizing: border-box; border: 2px dashed #3A424D; display: flex; align-items: center; justify-content: center; color: #5B6573; font-size: 15px">Zone barre Android (72 px)</div>
 </sc-if>
 
-<!-- Les deux popups empilées, centrées : le message véhicule en premier (y = 124),
-     la popup ouvrants 16 px dessous (y = 300). Si le message disparaît, la popup ouvrants remonte à y = 124. -->
-<div style="position: absolute; left: 0; right: 0; top: 124px; display: flex; flex-direction: column; align-items: center; gap: 16px">
+<!-- Les deux popups empilées, centrées : le message véhicule en premier (y = 88),
+     la popup ouvrants 16 px dessous (y = 264). Si le message disparaît, la popup ouvrants remonte à y = 88. -->
+<div style="position: absolute; left: 0; right: 0; top: 88px; display: flex; flex-direction: column; align-items: center; gap: 16px">
 <dc-import name="VehicleAlert" level="WARNING" message="Niveau de carburant faible" hint-size="640px,160px"></dc-import>
-<dc-import name="DoorPopup" conducteur="false" passager="true" arriere-gauche="false" arriere-droite="false" coffre="true" capot="false" hint-size="640px,240px"></dc-import>
+<dc-import name="DoorPopup" conducteur="false" passager="true" arriere-gauche="false" arriere-droite="false" coffre="true" hint-size="640px,240px"></dc-import>
 </div>
 
 </div>

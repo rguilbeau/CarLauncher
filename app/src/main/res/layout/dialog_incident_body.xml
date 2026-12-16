@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Repère d'incident : ce que l'utilisateur a vu, écrit dans les journaux (pas d'export) -->
+<EditText xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/edit_incident"
+    style="@style/UiText"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="56dp"
+    android:background="@drawable/bg_ui_search"
+    android:gravity="center_vertical"
+    android:hint="Ex. : écran noir à la mise du contact"
+    android:importantForAutofill="no"
+    android:inputType="textCapSentences|textMultiLine"
+    android:maxLines="4"
+    android:paddingStart="20dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="14dp"
+    android:textColorHint="@color/ui_text_secondary"
+    android:textSize="@dimen/ui_text_body" />

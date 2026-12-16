@@ -25,7 +25,27 @@ public interface CanReader {
     /**
      * Arrête la lecture et libère les ressources ouvertes par {@link #start}. Doit pouvoir être
      * appelée même si {@link #start} n'a jamais été appelée, ou plusieurs fois de suite, sans
-     * lever d'exception.
+     * lever d'exception, et sans bloquer l'appelant (un lecteur figé est arrêté ainsi par le
+     * garde-fou de {@code CanBus}).
      */
     void stop();
+
+    /**
+     * Garde-fou de {@code CanBus} : indique si le lecteur est figé (sa boucle de supervision ne
+     * tourne plus), auquel cas il est remplacé par un neuf.
+     *
+     * @param uptimeNow {@link android.os.SystemClock#uptimeMillis()} : horloge arrêtée pendant
+     *                  la veille profonde, pour qu'une veille ne passe pas pour un blocage.
+     * @return {@code false} par défaut (lecteur sans supervision à surveiller).
+     */
+    default boolean isStalled(long uptimeNow) {
+        return false;
+    }
+
+    /**
+     * État du lecteur en une ligne, pour les journaux de diagnostic (instantanés au réveil).
+     */
+    default String describeState() {
+        return getClass().getSimpleName();
+    }
 }

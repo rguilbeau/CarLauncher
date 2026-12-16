@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contenu de la popup Paramètres › Carte sur l'accueil (docs/maquette/CarteParametres.dc.html) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- Interrupteur -->
+    <LinearLayout
+        android:id="@+id/rowMapsSwitch"
+        android:foreground="@drawable/overlay_ui_pressed_list"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_ui_surface_list"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/UiText.ListTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Afficher la carte pendant un guidage" />
+
+            <TextView
+                style="@style/UiText.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingMultiplier="1.15"
+                android:text="Google Maps prend la place de la musique et des raccourcis tant que la navigation est en cours."
+                android:textSize="@dimen/ui_text_label" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/mapsSwitchTrack"
+            android:layout_width="60dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="16dp"
+            android:background="@drawable/bg_ui_switch_track"
+            android:importantForAccessibility="no"
+            android:padding="3dp">
+
+            <View
+                android:id="@+id/mapsSwitchKnob"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_ui_switch_knob" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Densité de l'écran virtuel de la carte -->
+    <LinearLayout
+        android:id="@+id/layoutMapsDpi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/UiText.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Densité de la carte" />
+
+        <!-- Choix de densité, ajoutés par MapsSettingsDialog -->
+        <LinearLayout
+            android:id="@+id/layoutMapsDpiChips"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/UiText.Secondary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="← Plus de carte"
+                android:textSize="14dp" />
+
+            <TextView
+                style="@style/UiText.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Textes plus gros →"
+                android:textSize="14dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/btnMapsDone"
+        android:foreground="@drawable/overlay_ui_pressed_on_accent"
+        style="@style/UiText.Button"
+        android:layout_width="220dp"
+        android:layout_height="@dimen/ui_button_height"
+        android:layout_gravity="end"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/bg_ui_accent_round"
+        android:clickable="true"
+        android:focusable="true"
+        android:text="Terminé"
+        android:textColor="@color/ui_text_on_accent" />
+</LinearLayout>

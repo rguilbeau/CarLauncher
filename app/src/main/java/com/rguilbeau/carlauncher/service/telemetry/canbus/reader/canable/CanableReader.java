@@ -85,6 +85,25 @@ public class CanableReader implements CanReader {
     /** Valeur de {@link #attemptStartedAt}/{@link #lastFrameAt} signifiant « jamais ». */
     private static final long NEVER = -1;
 
+    /**
+     * Durée sans tour de supervision terminé au-delà de laquelle le lecteur est déclaré figé
+     * ({@link #isStalled}) : une ouverture normale prend au plus quelques secondes (délais
+     * d'écriture et de contrôle USB compris).
+     */
+    private static final long STALL_TIMEOUT_MS = 20000;
+
+    /** Nombre de tentatives sans trame journalisées une à une, avant de n'en journaliser qu'une sur {@link #LOG_EVERY_ATTEMPTS}. */
+    private static final int LOGGED_ATTEMPTS = 6;
+
+    /** Au-delà de {@link #LOGGED_ATTEMPTS}, une tentative sans trame journalisée sur ce nombre. */
+    private static final int LOG_EVERY_ATTEMPTS = 20;
+
+    /** Numéro d'instance, pour distinguer dans les journaux un lecteur recréé par le garde-fou. */
+    private static final java.util.concurrent.atomic.AtomicInteger INSTANCES = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** Numéro de cette instance (voir {@link #INSTANCES}). */
+    private final int instance = INSTANCES.incrementAndGet();
+
     private final Context context;
 
     /**
@@ -136,6 +155,24 @@ public class CanableReader implements CanReader {
      * ou {@link #NEVER}. Écrit depuis le thread de lecture, lu par {@link #supervise}.
      */
     private volatile long lastFrameAt = NEVER;
+
+    @Override
+    public String describeState() {
+        long last = lastFrameAt;
+        UsbDevice device = connectedDevice;
+        return "lecteur n°" + instance + (running ? "" : " arrêté")
+                + ", CANable " + (device != null ? "ouvert (" + device.getDeviceName() + ")" : "non ouvert")
+                + ", dernière trame " + (last == NEVER ? "jamais" : "il y a " + (SystemClock.elapsedRealtime() - last) + " ms");
+    }
+
+    /**
+     * {@link SystemClock#uptimeMillis} du dernier tour de supervision terminé (signal de vie lu
+     * par {@link #isStalled} depuis le garde-fou de {@code CanBus}).
+     */
+    private volatile long lastSuperviseAt = SystemClock.uptimeMillis();
+
+    /** {@code true} dès qu'une trame a été reçue dans la tentative en cours (journalisation). */
+    private volatile boolean framesSeenThisAttempt;
 
     /**
      * Horodatage du début de la tentative de connexion en cours, ou {@link #NEVER} avant la
@@ -202,7 +239,8 @@ public class CanableReader implements CanReader {
                 }
 
                 case UsbManager.ACTION_USB_DEVICE_ATTACHED:
-                    CarLog.d(TAG, "Périphérique USB branché, tentative de connexion au CANable");
+                    CarLog.d(TAG, "Périphérique USB branché (" + describe(intent.getParcelableExtra(UsbManager.EXTRA_DEVICE))
+                            + "), tentative de connexion au CANable");
                     runOnExecutor(() -> {
                         permissionRequested = false;
                         if (!isConnected()) {
@@ -218,6 +256,8 @@ public class CanableReader implements CanReader {
                     synchronized (portLock) {
                         isOurDevice = connectedDevice != null && connectedDevice.equals(detached);
                     }
+                    CarLog.d(TAG, "Périphérique USB débranché (" + describe(detached) + ")"
+                            + (isOurDevice ? " : c'est l'adaptateur connecté" : ""));
                     if (isOurDevice) {
                         CarLog.d(TAG, "Adaptateur CANable débranché");
                         // La supervision retentera selon le rythme courant ; un rebranchement
@@ -318,7 +358,29 @@ public class CanableReader implements CanReader {
             startAttempt();
         } catch (Exception e) {
             CarLog.e(TAG, "Erreur dans la supervision de l'adaptateur CANable", e);
+        } finally {
+            lastSuperviseAt = SystemClock.uptimeMillis();
         }
+    }
+
+    /**
+     * Figé si aucun tour de supervision ne s'est terminé depuis {@link #STALL_TIMEOUT_MS} : le
+     * fil de {@link #executor} est alors bloqué (typiquement dans un appel USB resté sans
+     * réponse), et ce lecteur ne se reconnectera plus jamais seul.
+     */
+    @Override
+    public boolean isStalled(long uptimeNow) {
+        if (!running) return false;
+        long since = uptimeNow - lastSuperviseAt;
+        if (since < STALL_TIMEOUT_MS) return false;
+        CarLog.e(TAG, "Lecteur n°" + instance + " figé : aucun tour de supervision depuis " + since + " ms");
+        return true;
+    }
+
+    /** Description courte d'un périphérique USB pour les journaux (ids fabricant / produit). */
+    private static String describe(UsbDevice device) {
+        if (device == null) return "inconnu";
+        return String.format(Locale.ROOT, "%04X:%04X %s", device.getVendorId(), device.getProductId(), device.getDeviceName());
     }
 
     /**
@@ -335,6 +397,11 @@ public class CanableReader implements CanReader {
     /** Démarre une nouvelle tentative : horodate son début puis tente la connexion. */
     private void startAttempt() {
         attemptStartedAt = SystemClock.elapsedRealtime();
+        framesSeenThisAttempt = false;
+        if (failedAttempts < LOGGED_ATTEMPTS || failedAttempts % LOG_EVERY_ATTEMPTS == 0) {
+            CarLog.d(TAG, "Lecteur n°" + instance + " : tentative de connexion (" + failedAttempts
+                    + " sans trame avant elle, écoute " + listenWindowMs(failedAttempts) + " ms)");
+        }
         connect();
     }
 
@@ -372,13 +439,22 @@ public class CanableReader implements CanReader {
 
             UsbDevice device = drivers.get(0).getDevice();
 
-            if (manager.hasPermission(device) || grantPermissionSilently(manager, device)) {
+            boolean hadPermission = manager.hasPermission(device);
+            if (hadPermission || grantPermissionSilently(manager, device)) {
+                if (!hadPermission) {
+                    CarLog.d(TAG, "Permission USB accordée silencieusement (" + describe(device) + ")");
+                }
                 openAndInit(device);
                 return;
             }
 
-            if (permissionRequested) return;
+            if (permissionRequested) {
+                CarLog.e(TAG, "Pas de permission USB pour " + describe(device)
+                        + " et la demande (fenêtre système) est restée sans réponse");
+                return;
+            }
             permissionRequested = true;
+            CarLog.e(TAG, "Demande de permission USB par fenêtre système pour " + describe(device));
 
             int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0;
             PendingIntent permissionIntent = PendingIntent.getBroadcast(
@@ -467,6 +543,15 @@ public class CanableReader implements CanReader {
                 Thread.sleep(50);
                 port.write("O\r".getBytes(StandardCharsets.US_ASCII), WRITE_TIMEOUT_MS);
 
+                // Lecteur arrêté pendant l'initialisation (ex : remplacé par le garde-fou de
+                // CanBus alors qu'un appel USB ci-dessus était bloqué) : ne pas démarrer une
+                // seconde lecture en parallèle du nouveau lecteur.
+                if (!running) {
+                    CarLog.e(TAG, "Lecteur n°" + instance + " arrêté pendant l'initialisation, port refermé");
+                    closePortLocked();
+                    return;
+                }
+
                 final UsbSerialPort openedPort = port;
                 ioManager = new SerialInputOutputManager(port, new SerialInputOutputManager.Listener() {
                     @Override
@@ -491,7 +576,7 @@ public class CanableReader implements CanReader {
                 ioManager.start();
                 connectedDevice = device;
                 attemptStartedAt = SystemClock.elapsedRealtime();
-                CarLog.d(TAG, "CANable initialisé sur le bus Confort (125kbps) en mode silencieux");
+                CarLog.d(TAG, "Lecteur n°" + instance + " : CANable initialisé sur le bus Confort (125kbps) en mode silencieux");
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 CarLog.e(TAG, "Initialisation de l'adaptateur CANable interrompue", e);
@@ -538,7 +623,7 @@ public class CanableReader implements CanReader {
      * ("\r"-terminées) à faire décoder par {@link #parseCanFrame}.
      */
     private void handleNewData(byte[] newData) {
-        if (newData == null || newData.length == 0) return;
+        if (!running || newData == null || newData.length == 0) return;
 
         // Le firmware signale une commande rejetée par un BEL (0x07) sans "\r" : on le retire pour
         // qu'il ne préfixe pas (et ne fasse pas ignorer) la trame suivante.
@@ -595,6 +680,10 @@ public class CanableReader implements CanReader {
         if (frameHex.length() < dataEnd) return;
 
         lastFrameAt = SystemClock.elapsedRealtime();
+        if (!framesSeenThisAttempt) {
+            framesSeenThisAttempt = true;
+            CarLog.d(TAG, "Lecteur n°" + instance + " : trames CAN reçues");
+        }
         dispatchFrame(id, frameHex.substring(dataStart, dataEnd));
     }
 
@@ -636,10 +725,17 @@ public class CanableReader implements CanReader {
             receiverRegistered = false;
         }
 
-        disconnect();
-
-        // Annule la supervision périodique et toute tâche en attente.
+        // Annule la supervision périodique et toute tâche en attente (et interrompt une attente
+        // interruptible en cours).
         executor.shutdownNow();
+
+        // La fermeture du port prend portLock, que le fil de l'exécuteur peut tenir indéfiniment
+        // s'il est bloqué dans un appel USB : elle se fait sur un fil jetable pour ne jamais
+        // bloquer l'appelant (thread principal, ou garde-fou de CanBus qui remplace ce lecteur).
+        Thread closer = new Thread(this::disconnect, "CanableReader-" + instance + "-close");
+        closer.setDaemon(true);
+        closer.start();
+        CarLog.d(TAG, "Lecteur n°" + instance + " arrêté");
     }
 
     /**

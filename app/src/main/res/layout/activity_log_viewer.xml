@@ -19,6 +19,7 @@
 
         <ImageView
             android:id="@+id/btnBack"
+            android:foreground="@drawable/overlay_ui_pressed_round"
             android:layout_width="64dp"
             android:layout_height="64dp"
             android:background="@drawable/bg_ui_surface_round"
@@ -38,7 +39,28 @@
             android:text="Journaux" />
 
         <TextView
+            android:id="@+id/btn_incident"
+            android:foreground="@drawable/overlay_ui_pressed_round"
+            style="@style/UiText.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_ui_surface_round"
+            android:backgroundTint="@color/ui_card"
+            android:clickable="true"
+            android:drawableStart="@drawable/ic_ui_flag"
+            android:drawablePadding="10dp"
+            android:drawableTint="@color/ui_text_primary"
+            android:focusable="true"
+            android:paddingStart="20dp"
+            android:paddingEnd="24dp"
+            android:text="Incident"
+            android:textColor="@color/ui_text_primary"
+            android:textSize="@dimen/ui_text_body" />
+
+        <TextView
             android:id="@+id/btn_export_logs"
+            android:foreground="@drawable/overlay_ui_pressed_on_accent"
             style="@style/UiText.Button"
             android:layout_width="wrap_content"
             android:layout_height="56dp"
@@ -56,6 +78,7 @@
 
         <TextView
             android:id="@+id/btn_clear_logs"
+            android:foreground="@drawable/overlay_ui_pressed_round"
             style="@style/UiText.Button"
             android:layout_width="wrap_content"
             android:layout_height="56dp"
@@ -120,6 +143,7 @@
 
         <TextView
             android:id="@+id/btn_load_more_logs"
+            android:foreground="@drawable/overlay_ui_pressed_round"
             style="@style/UiText.Button"
             android:layout_width="wrap_content"
             android:layout_height="44dp"

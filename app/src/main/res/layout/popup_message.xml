@@ -37,6 +37,7 @@
 
     <ImageView
         android:id="@+id/popup_close"
+        android:foreground="@drawable/overlay_ui_pressed_round"
         android:layout_width="@dimen/ui_button_round"
         android:layout_height="@dimen/ui_button_round"
         android:background="@drawable/bg_ui_surface_round"

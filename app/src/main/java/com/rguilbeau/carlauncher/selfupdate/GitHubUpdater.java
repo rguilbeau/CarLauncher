@@ -260,8 +260,33 @@ public class GitHubUpdater {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE
         );
 
+        // L'installation tue le processus, donc l'écran virtuel de la carte de l'accueil : on rend
+        // d'abord Maps à l'écran principal (sinon il peut rester sans fenêtre jusqu'à un force-stop)
+        releaseEmbeddedMaps();
+
         session.commit(pendingIntent.getIntentSender());
         session.close();
+    }
+
+    /**
+     * Ramène Google Maps de la carte de l'accueil sur l'écran principal et laisse au démon root le
+     * temps de le déplacer (appelé hors du thread principal).
+     */
+    private void releaseEmbeddedMaps() {
+        java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        new Handler(Looper.getMainLooper()).post(() -> {
+            com.rguilbeau.carlauncher.manager.maps.MapsEmbed maps =
+                    com.rguilbeau.carlauncher.manager.maps.MapsEmbed.get(context);
+            boolean active = maps.isActive();
+            maps.release();
+            if (!active) done.countDown();
+            else new Handler(Looper.getMainLooper()).postDelayed(done::countDown, 1500);
+        });
+        try {
+            done.await(3, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     /**

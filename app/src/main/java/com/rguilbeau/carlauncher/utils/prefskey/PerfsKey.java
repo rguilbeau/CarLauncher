@@ -143,8 +143,26 @@ public class PerfsKey {
 
         private static final String PREFIX = "accent_manager_";
 
+        /**
+         * Ancien accent unique (nom de l'énumération, versions ≤ 3.2) : lu une fois pour migrer
+         * vers la couleur de jour.
+         */
         public static String getAccent() {
             return PREFIX + "accent";
+        }
+
+        /**
+         * Couleur d'accent du mode Jour (entier ARGB).
+         */
+        public static String getDayColor() {
+            return PREFIX + "day_color";
+        }
+
+        /**
+         * Couleur d'accent du mode Nuit (entier ARGB).
+         */
+        public static String getNightColor() {
+            return PREFIX + "night_color";
         }
     }
 
@@ -166,6 +184,42 @@ public class PerfsKey {
          */
         public static String getLastLon() {
             return PREFIX + "last_lon";
+        }
+    }
+
+    /**
+     * Clés des réglages de la carte Google Maps sur l'accueil (Paramètres › Carte sur l'accueil).
+     */
+    public static class MapsEmbed {
+
+        private static final String PREFIX = "maps_embed_";
+
+        /** Carte affichée sur l'accueil pendant un guidage (booléen, vrai par défaut). */
+        public static String getEnabled() {
+            return PREFIX + "enabled";
+        }
+
+        /** Densité de l'écran virtuel de la carte, en dpi (entier, 120 par défaut). */
+        public static String getDpi() {
+            return PREFIX + "dpi";
+        }
+    }
+
+    /**
+     * Clés du diagnostic veille / réveil (PowerDiagnostics, « bug de l'écran noir »).
+     */
+    public static class PowerDiagnostics {
+
+        private static final String PREFIX = "power_diagnostics_";
+
+        /** Heure murale (ms) du dernier contact coupé reçu (long). */
+        public static String getLastAccOffAt() {
+            return PREFIX + "last_acc_off_at";
+        }
+
+        /** Heure murale (ms) du dernier contact mis reçu (long). */
+        public static String getLastAccOnAt() {
+            return PREFIX + "last_acc_on_at";
         }
     }
 }

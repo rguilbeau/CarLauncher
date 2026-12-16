@@ -13,7 +13,7 @@
 body{margin:0}
 </style>
 </helmet>
-<div style="width: 1560px; height: 900px; box-sizing: border-box; padding: 40px; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7; display: flex; flex-direction: column; gap: 32px">
+<div style="width: 1640px; height: 1300px; box-sizing: border-box; padding: 40px; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7; display: flex; flex-direction: column; gap: 32px">
 
 <header>
 <h1 style="margin: 0; font-size: 30px; font-weight: 600">Carte musique — états</h1>
@@ -48,9 +48,44 @@ body{margin:0}
 </div>
 
 </div>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div>
+<h2 style="margin: 0; font-size: 24px; font-weight: 600">Mode compact <span style="font-weight: 400; color: #9AA3AF">· accueil en guidage (496 × 112)</span></h2>
+<p style="margin: 6px 0 0; font-size: 15px; color: #9AA3AF">Mêmes états et mêmes gestes. Pochette 84, boutons précédent / lecture / suivant gardés ; barre de progression sans les temps.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, 496px); gap: 28px 32px">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Lecture en cours</span>
+<dc-import name="MusicCompact" etat="Lecture" progression="43" hint-size="496px,112px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">En pause</span>
+<dc-import name="MusicCompact" etat="Pause" progression="43" hint-size="496px,112px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Lancement automatique au contact</span>
+<dc-import name="MusicCompact" etat="Lancement auto" progression="43" hint-size="496px,112px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Aucune lecture</span>
+<dc-import name="MusicCompact" etat="Aucune musique" progression="43" hint-size="496px,112px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 600">Aucune appli choisie</span>
+<dc-import name="MusicCompact" etat="Aucune appli choisie" progression="43" hint-size="496px,112px"></dc-import>
+</div>
+
+</div>
+</section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1640,"height":1300}}'>
 class Component extends DCLogic {
   renderVals() {
     return {};

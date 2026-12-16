@@ -28,6 +28,7 @@ import androidx.annotation.Nullable;
 import com.rguilbeau.carlauncher.R;
 import com.rguilbeau.carlauncher.component.button_strategy.ButtonStrategy;
 import com.rguilbeau.carlauncher.component.button_strategy.ShortcutStrategy;
+import com.rguilbeau.carlauncher.manager.AccentColors;
 import com.rguilbeau.carlauncher.manager.AccentManager;
 import com.rguilbeau.carlauncher.manager.AutoPlayManager;
 import com.rguilbeau.carlauncher.service.notification.NotificationService;
@@ -221,7 +222,14 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
     public CardMusic(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
 
-        LayoutInflater.from(context).inflate(R.layout.card_music, this, true);
+        // Compact : bandeau de l'accueil en guidage (docs/maquette/MusicCompact.dc.html), mêmes identifiants
+        boolean compact = false;
+        if (attrs != null) {
+            android.content.res.TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.CardMusic);
+            compact = a.getBoolean(R.styleable.CardMusic_musicCompact, false);
+            a.recycle();
+        }
+        LayoutInflater.from(context).inflate(compact ? R.layout.card_music_compact : R.layout.card_music, this, true);
 
         txtSongTitle = findViewById(R.id.txtSongTitle);
         txtArtist = findViewById(R.id.txtArtist);
@@ -250,6 +258,7 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
         accentListener = color -> {
             ColorStateList tint = ColorStateList.valueOf(color);
             btnPlay.setBackgroundTintList(tint);
+            imgPlayIcon.setImageTintList(ColorStateList.valueOf(AccentColors.onAccent(color)));
             progressMusic.setProgressTintList(tint);
             for (int id : new int[]{R.id.dot1, R.id.dot2, R.id.dot3}) {
                 findViewById(id).setBackgroundTintList(tint);

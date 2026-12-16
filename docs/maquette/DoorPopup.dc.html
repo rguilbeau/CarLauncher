@@ -20,10 +20,9 @@ body{margin:0}
 <svg width="114" height="204" viewBox="0 0 140 250" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <!-- caisse -->
 <rect x="30" y="30" width="80" height="200" rx="28" fill="#262B33" stroke="#3A424D" stroke-width="3"></rect>
-<!-- capot et coffre (surbrillance quand ouverts) -->
-<rect x="35" y="35" width="70" height="42" rx="22" fill="#FFB547" fill-opacity="0.24" opacity="{{bonnetOn}}"></rect>
+<!-- coffre (surbrillance quand ouvert) ; la jointure du capot reste en décor -->
 <rect x="35" y="191" width="70" height="34" rx="18" fill="#FFB547" fill-opacity="0.24" opacity="{{trunkOn}}"></rect>
-<path d="M38 80 Q70 73 102 80" stroke="{{bonnetC}}" stroke-width="{{bonnetW}}"></path>
+<path d="M38 80 Q70 73 102 80" stroke="#3A424D" stroke-width="2.5"></path>
 <path d="M38 188 Q70 195 102 188" stroke="{{trunkC}}" stroke-width="{{trunkW}}"></path>
 <!-- vitres -->
 <path d="M40 98 Q70 86 100 98 L96 117 Q70 109 44 117 Z" fill="#14171C"></path>
@@ -60,7 +59,7 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"conducteur":{"editor":"boolean","default":true},"passager":{"editor":"boolean","default":false},"arriereGauche":{"editor":"boolean","default":false},"arriereDroite":{"editor":"boolean","default":false},"coffre":{"editor":"boolean","default":false},"capot":{"editor":"boolean","default":false},"onClose":{"editor":null},"$preview":{"width":640,"height":240}}'>
+<script type="text/x-dc" data-dc-script data-props='{"conducteur":{"editor":"boolean","default":true},"passager":{"editor":"boolean","default":false},"arriereGauche":{"editor":"boolean","default":false},"arriereDroite":{"editor":"boolean","default":false},"coffre":{"editor":"boolean","default":false},"onClose":{"editor":null},"$preview":{"width":640,"height":240}}'>
 class Component extends DCLogic {
   renderVals() {
     const B = (v, d) => v === undefined ? d : (v === true || v === 'true');
@@ -71,8 +70,7 @@ class Component extends DCLogic {
       { key: 'fr', on: B(p.passager, false), name: 'Porte passager', short: 'passager', fem: true },
       { key: 'rl', on: B(p.arriereGauche, false), name: 'Porte arrière gauche', short: 'arrière gauche', fem: true },
       { key: 'rr', on: B(p.arriereDroite, false), name: 'Porte arrière droite', short: 'arrière droite', fem: true },
-      { key: 'trunk', on: B(p.coffre, false), name: 'Coffre', short: 'coffre', fem: false },
-      { key: 'bonnet', on: B(p.capot, false), name: 'Capot', short: 'capot', fem: false }
+      { key: 'trunk', on: B(p.coffre, false), name: 'Coffre', short: 'coffre', fem: false }
     ];
     const open = items.filter((i) => i.on);
     const n = open.length;
@@ -97,7 +95,7 @@ class Component extends DCLogic {
     items.forEach((i) => {
       v[i.key + 'On'] = i.on ? 1 : 0;
       v[i.key + 'C'] = i.on ? OPEN : CLOSED;
-      v[i.key + 'W'] = i.on ? 5 : (i.key === 'trunk' || i.key === 'bonnet' ? 2.5 : 3);
+      v[i.key + 'W'] = i.on ? 5 : (i.key === 'trunk' ? 2.5 : 3);
     });
     return v;
   }

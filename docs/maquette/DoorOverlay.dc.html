@@ -22,20 +22,20 @@ a{color:#9AA3AF}a:hover{color:#F2F4F7}
 
 <!-- Bande réservée à l'overlay Android (n'existe pas dans l'app) -->
 <sc-if value="{{zoneOverlay}}" hint-placeholder-val="{{ true }}">
-<div style="position: absolute; left: 0; right: 0; top: 0; height: 108px; box-sizing: border-box; border: 2px dashed #3A424D; display: flex; align-items: center; justify-content: center; color: #5B6573; font-size: 15px">Zone overlay Android (108 px)</div>
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 72px; box-sizing: border-box; border: 2px dashed #3A424D; display: flex; align-items: center; justify-content: center; color: #5B6573; font-size: 15px">Zone barre Android (72 px)</div>
 </sc-if>
 
-<!-- Popup ouvrants : sous la bande overlay (y = 124), centrée, sans voile.
+<!-- Popup ouvrants : sous la bande overlay (y = 88), centrée, sans voile.
      Apparition / disparition comme les messages véhicule : fondu + glissement de 48 px (_20sdp) depuis le haut, 250 ms. -->
-<div aria-hidden="{{hiddenAria}}" style="position: absolute; left: 320px; top: 124px; width: 640px; height: 240px; opacity: {{opacity}}; transform: translateY({{shift}}); transition: opacity 250ms, transform 250ms; pointer-events: {{pointer}}">
-<dc-import name="DoorPopup" conducteur="{{fl}}" passager="{{fr}}" arriere-gauche="{{rl}}" arriere-droite="{{rr}}" coffre="{{trunk}}" capot="{{bonnet}}" on-close="{{close}}" hint-size="640px,240px"></dc-import>
+<div aria-hidden="{{hiddenAria}}" style="position: absolute; left: 320px; top: 88px; width: 640px; height: 240px; opacity: {{opacity}}; transform: translateY({{shift}}); transition: opacity 250ms, transform 250ms; pointer-events: {{pointer}}">
+<dc-import name="DoorPopup" conducteur="{{fl}}" passager="{{fr}}" arriere-gauche="{{rl}}" arriere-droite="{{rr}}" coffre="{{trunk}}" on-close="{{close}}" hint-size="640px,240px"></dc-import>
 </div>
 
 <!-- Démonstration (n'existe pas dans l'app) : ouvrir / fermer les ouvrants -->
 <sc-if value="{{demo}}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; right: 20px; top: 380px; width: 296px; box-sizing: border-box; padding: 14px; border: 2px dashed #5B6573; border-radius: 18px; background: rgba(7, 9, 11, 0.9); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
 <span style="grid-column: 1 / -1; font-size: 14px; font-weight: 600; color: #9AA3AF">Démo : ouvrir / fermer</span>
-<sc-for list="{{toggles}}" as="t" hint-placeholder-count="6">
+<sc-for list="{{toggles}}" as="t" hint-placeholder-count="5">
 <button onClick="{{t.toggle}}" aria-pressed="{{t.pressed}}" style="height: 44px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: 12px; background: {{t.bg}}; color: {{t.fg}}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{t.label}}</button>
 </sc-for>
 </div>
@@ -48,7 +48,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = {
-      doors: { fl: false, fr: true, rl: false, rr: false, trunk: false, bonnet: false },
+      doors: { fl: false, fr: true, rl: false, rr: false, trunk: false },
       shown: true
     };
     this.hideTimer = null;
@@ -58,7 +58,7 @@ class Component extends DCLogic {
     const B = (v, d) => v === undefined ? d : (v === true || v === 'true');
     const d = this.state.doors;
     const shown = this.state.shown;
-    const labels = { fl: 'Conducteur', fr: 'Passager', rl: 'Arrière G', rr: 'Arrière D', trunk: 'Coffre', bonnet: 'Capot' };
+    const labels = { fl: 'Conducteur', fr: 'Passager', rl: 'Arrière G', rr: 'Arrière D', trunk: 'Coffre' };
     const toggle = (key) => {
       const doors = Object.assign({}, this.state.doors, { [key]: !this.state.doors[key] });
       const anyOpen = Object.keys(doors).some((k) => doors[k]);
@@ -75,7 +75,7 @@ class Component extends DCLogic {
       }
     };
     return {
-      fl: d.fl, fr: d.fr, rl: d.rl, rr: d.rr, trunk: d.trunk, bonnet: d.bonnet,
+      fl: d.fl, fr: d.fr, rl: d.rl, rr: d.rr, trunk: d.trunk,
       opacity: shown ? 1 : 0,
       shift: shown ? '0px' : '-48px',
       pointer: shown ? 'auto' : 'none',

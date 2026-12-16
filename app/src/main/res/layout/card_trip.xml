@@ -33,6 +33,7 @@
 
         <ImageView
             android:id="@+id/btnTripReset"
+            android:foreground="@drawable/overlay_ui_pressed_round"
             android:layout_width="@dimen/ui_button_small"
             android:layout_height="@dimen/ui_button_small"
             android:background="@drawable/bg_ui_surface_round"

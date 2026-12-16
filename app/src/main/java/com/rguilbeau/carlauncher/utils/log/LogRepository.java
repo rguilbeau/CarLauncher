@@ -77,7 +77,9 @@ public class LogRepository {
             return dates;
         }
 
-        File[] files = logsFolder.listFiles((dir, name) -> name.endsWith(".log"));
+        // Le journal système du démon (system-*.log) n'est pas au format de l'application : il est
+        // seulement joint à l'export
+        File[] files = logsFolder.listFiles((dir, name) -> name.endsWith(".log") && !name.startsWith("system-"));
         if (files != null) {
             Arrays.sort(files, (f1, f2) -> f2.getName().compareTo(f1.getName()));
 

@@ -50,6 +50,7 @@ public class CarLauncherApp extends Application {
 
         CarLog.i(TAG, "----------------------------------------");
         CarLog.i(TAG, "Current version: " + getCurrentVersion(this));
+        com.rguilbeau.carlauncher.utils.PowerDiagnostics.logStartup(this);
 
         StatusBar.disableOriginalStatusBar(getApplicationContext());
     }

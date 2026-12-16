@@ -67,6 +67,7 @@
 
     <ImageView
         android:id="@+id/doors_close"
+        android:foreground="@drawable/overlay_ui_pressed_round"
         android:layout_width="@dimen/ui_button_round"
         android:layout_height="@dimen/ui_button_round"
         android:layout_gravity="top"

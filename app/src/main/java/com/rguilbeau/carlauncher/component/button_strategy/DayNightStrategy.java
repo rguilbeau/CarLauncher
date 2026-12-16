@@ -32,9 +32,10 @@ public class DayNightStrategy implements ButtonStrategy {
     private static final String TAG = "BrightnessStrategy";
 
     /**
-     * Valeur de luminosité minimale appliquée (échelle 0 à 255).
+     * Valeur de luminosité appliquée en mode Nuit (échelle 0 à 255). Pas 0 : sur l'autoradio, 0
+     * peut couper complètement le rétroéclairage, piste du « bug de l'écran noir » au réveil.
      */
-    private static final int BRIGHTNESS_MIN = 0;
+    private static final int BRIGHTNESS_MIN = 15;
 
     /**
      * Valeur de luminosité maximale appliquée (échelle 0 à 255).

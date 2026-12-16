@@ -9,6 +9,7 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.database.ContentObserver;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.location.Address;
 import android.location.Geocoder;
 import android.location.Location;
@@ -23,7 +24,9 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
+import android.view.TouchDelegate;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -127,14 +130,37 @@ public class CardWeather extends FrameLayout implements Runnable {
     private final TextView txtWeatherStatus;
 
     /**
-     * Bouton « Jour » du sélecteur de luminosité.
+     * Icône « Jour » de l'interrupteur de luminosité.
      */
     private final ImageView btnDay;
 
     /**
-     * Bouton « Nuit » du sélecteur de luminosité.
+     * Icône « Nuit » de l'interrupteur de luminosité.
      */
     private final ImageView btnNight;
+
+    /**
+     * Interrupteur de luminosité : un appui n'importe où dessus bascule Jour ↔ Nuit.
+     */
+    private final View toggleDayNight;
+
+    /**
+     * Pastille de l'interrupteur, qui glisse sous l'icône du mode courant.
+     */
+    private final View toggleDayNightThumb;
+
+    /**
+     * Marge ajoutée autour de l'interrupteur pour la zone d'appui (cible facile en roulant), en dp.
+     */
+    private static final int TOGGLE_TOUCH_SLOP_DP = 24;
+
+    /**
+     * Mode affiché par l'interrupteur (null avant le premier affichage), pour n'animer la
+     * pastille qu'au changement.
+     */
+    private Boolean shownDay;
+
+    private final Rect toggleTouchRect = new Rect();
 
     /**
      * Observe la luminosité système, qui peut changer sans nous (la tablette la règle selon les
@@ -321,12 +347,10 @@ public class CardWeather extends FrameLayout implements Runnable {
                 txtClock.getPaddingRight(),
                 Math.round(CLOCK_BELOW_BASELINE_DP * density) - metrics.descent);
 
-        btnDay.setOnClickListener(v -> {
-            DayNightStrategy.apply(getContext(), true);
-            refreshDayNightToggle();
-        });
-        btnNight.setOnClickListener(v -> {
-            DayNightStrategy.apply(getContext(), false);
+        toggleDayNight = findViewById(R.id.toggleDayNight);
+        toggleDayNightThumb = findViewById(R.id.toggleDayNightThumb);
+        toggleDayNight.setOnClickListener(v -> {
+            DayNightStrategy.apply(getContext(), !DayNightStrategy.isDay(getContext()));
             refreshDayNightToggle();
         });
 
@@ -717,17 +741,46 @@ public class CardWeather extends FrameLayout implements Runnable {
     }
 
     /**
-     * Met en évidence le bouton Jour ou Nuit selon la luminosité système courante.
+     * Place la pastille de l'interrupteur sous le soleil ou la lune selon la luminosité système
+     * courante (glissement animé quand le mode change).
      */
     private void refreshDayNightToggle() {
         boolean day = DayNightStrategy.isDay(getContext());
         int selectedColor = ContextCompat.getColor(getContext(), R.color.ui_sun);
         int idleColor = ContextCompat.getColor(getContext(), R.color.ui_text_secondary);
 
-        btnDay.setBackgroundResource(day ? R.drawable.bg_ui_toggle_selected : 0);
         btnDay.setImageTintList(ColorStateList.valueOf(day ? selectedColor : idleColor));
-        btnNight.setBackgroundResource(day ? 0 : R.drawable.bg_ui_toggle_selected);
         btnNight.setImageTintList(ColorStateList.valueOf(day ? idleColor : selectedColor));
+        toggleDayNight.setContentDescription(day
+                ? "Luminosité Jour. Appuyer pour passer en Nuit"
+                : "Luminosité Nuit. Appuyer pour passer en Jour");
+
+        // Décalage de la lune : sa largeur plus la marge entre les deux icônes.
+        float target = day ? 0f : btnNight.getLeft();
+        if (shownDay == null || btnNight.getLeft() == 0) {
+            toggleDayNightThumb.animate().cancel();
+            toggleDayNightThumb.setTranslationX(target);
+        } else if (shownDay != day) {
+            toggleDayNightThumb.animate().translationX(target).setDuration(220)
+                    .setInterpolator(new DecelerateInterpolator()).start();
+        }
+        shownDay = btnNight.getLeft() == 0 ? null : day;
+    }
+
+    /**
+     * Agrandit la zone d'appui de l'interrupteur de luminosité tout autour (dans la carte).
+     */
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        if (toggleDayNight == null || toggleDayNight.getWidth() == 0) return;
+        toggleDayNight.getDrawingRect(toggleTouchRect);
+        offsetDescendantRectToMyCoords(toggleDayNight, toggleTouchRect);
+        int slop = Math.round(TOGGLE_TOUCH_SLOP_DP * getResources().getDisplayMetrics().density);
+        toggleTouchRect.inset(-slop, -slop);
+        toggleTouchRect.intersect(0, 0, getWidth(), getHeight());
+        setTouchDelegate(new TouchDelegate(toggleTouchRect, toggleDayNight));
+        if (shownDay == null) refreshDayNightToggle();
     }
 
     /**

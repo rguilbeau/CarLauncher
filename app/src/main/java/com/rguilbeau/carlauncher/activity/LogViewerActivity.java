@@ -21,6 +21,8 @@ import com.rguilbeau.carlauncher.R;
 import com.rguilbeau.carlauncher.component.dialog.UiDialog;
 import com.rguilbeau.carlauncher.manager.AccentManager;
 import com.rguilbeau.carlauncher.utils.log.LogExporter;
+import com.rguilbeau.carlauncher.utils.root.RootTcpClient;
+import com.rguilbeau.carlauncher.utils.log.CarLog;
 import com.rguilbeau.carlauncher.utils.log.LogRepository;
 import com.rguilbeau.carlauncher.view.LogViewAdapter;
 
@@ -35,6 +37,8 @@ import java.util.List;
  * exportation de l'historique et suppression totale des données.
  */
 public class LogViewerActivity extends AppCompatActivity {
+
+    private static final String TAG = "LogViewerActivity";
 
     /**
      * Champ de saisie permettant de filtrer les lignes de journal affichées.
@@ -109,7 +113,10 @@ public class LogViewerActivity extends AppCompatActivity {
         textEmptyLogs = findViewById(R.id.text_empty_logs);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        findViewById(R.id.btn_incident).setOnClickListener(v -> reportIncident());
         btnExportLogs.setBackgroundTintList(ColorStateList.valueOf(AccentManager.getColor(this)));
+        btnExportLogs.setTextColor(AccentManager.getOnColor(this));
+        btnExportLogs.setCompoundDrawableTintList(ColorStateList.valueOf(AccentManager.getOnColor(this)));
 
         logRepository = new LogRepository(this);
 
@@ -178,6 +185,31 @@ public class LogViewerActivity extends AppCompatActivity {
                 // Aucun traitement requis
             }
         });
+    }
+
+    /**
+     * Repère d'incident : l'utilisateur décrit ce qu'il a vu, le texte est écrit dans le journal de
+     * l'application et dans le journal système (instantané du démon). Pas d'export : l'utilisateur
+     * exporte plus tard, quand plusieurs incidents sont repérés.
+     */
+    private void reportIncident() {
+        View body = LayoutInflater.from(this).inflate(R.layout.dialog_incident_body, null);
+        EditText input = body.findViewById(R.id.edit_incident);
+        new UiDialog(this)
+                .setWidth(R.dimen.ui_confirm_width)
+                .setTitle("Signaler un incident")
+                .setMessage("Décris ce que tu as vu. Le repère est ajouté aux journaux, sans export.")
+                .setBody(body)
+                .addButton("Annuler", UiDialog.ButtonStyle.SECONDARY, null)
+                .addButton("Repérer", UiDialog.ButtonStyle.PRIMARY, () -> {
+                    String text = input.getText().toString().replaceAll("\\s+", " ").trim();
+                    if (text.isEmpty()) text = "(sans description)";
+                    CarLog.w(TAG, "=== INCIDENT SIGNALÉ PAR L'UTILISATEUR : " + text + " ===");
+                    RootTcpClient.getInstance().send("MARK|incident signalé : " + text);
+                    Toast.makeText(this, "Incident repéré dans les journaux", Toast.LENGTH_SHORT).show();
+                })
+                .show();
+        input.requestFocus();
     }
 
     /**

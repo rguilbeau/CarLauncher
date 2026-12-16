@@ -390,6 +390,8 @@ Le launcher n'émet **rien** sur le bus. L'interrupteur A/C passe par le service
 
 Pour la rétro-ingénierie de nouvelles trames, un sniffer CAN est pilotable par `adb` (`CanSnifferReceiver`), et le script `can-session.bat` guide une séance de relevé en voiture.
 
+Pour la veille profonde de l'autoradio (« bug de l'écran noir » : écran noir et CAN muet au réveil), `sleep-session.bat` guide une séance de diagnostic en voiture (voir `docs/sleep-session.md`) : enregistrement autonome sur la tablette pendant la veille, instantanés au réveil, récupération du `framework.jar` QF. CarLauncher journalise aussi contact coupé / mis, écran, phares et état QF (`PowerDiagnostics`), et un garde-fou (`CanBus`) recrée le lecteur CAN s'il se fige.
+
 ### Simulation et tests ADB
 
 Tant qu'aucune routine n'est déclenchée, le simulateur reste inerte (contact coupé, régime et vitesse à zéro — l'odomètre, lui, garde sa dernière valeur persistée). Il est entièrement piloté par broadcast, pour tester sans recompiler l'app :

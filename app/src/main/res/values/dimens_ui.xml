@@ -2,7 +2,8 @@
 <!-- Mesures de la maquette (docs/maquette). Écran 1280×720 à 160 dpi : 1 dp = 1 px de la maquette. -->
 <resources>
     <!-- Mise en page -->
-    <dimen name="ui_overlay_top">@dimen/_45sdp</dimen>
+    <!-- Barre Android de 72 px + 16 px d'espacement : le contenu commence à 88 px -->
+    <dimen name="ui_overlay_top">88dp</dimen>
     <dimen name="ui_margin">20dp</dimen>
     <dimen name="ui_gap">16dp</dimen>
     <dimen name="ui_card_radius">28dp</dimen>
@@ -12,6 +13,8 @@
     <dimen name="ui_music_card_height">180dp</dimen>
     <dimen name="ui_clim_bar_height">96dp</dimen>
     <dimen name="ui_dialog_width">600dp</dimen>
+    <!-- Popup Couleur d'accent (sélecteur sur deux colonnes) -->
+    <dimen name="ui_dialog_width_wide">880dp</dimen>
     <dimen name="ui_confirm_width">520dp</dimen>
 
     <!-- Éléments -->
@@ -31,7 +34,7 @@
     <dimen name="ui_app_tile_height">156dp</dimen>
     <dimen name="ui_clim_chip">48dp</dimen>
     <dimen name="ui_vehicle_alert_width">640dp</dimen>
-    <dimen name="ui_vehicle_alert_top">124dp</dimen>
+    <dimen name="ui_vehicle_alert_top">88dp</dimen>
     <dimen name="ui_door_popup_height">240dp</dimen>
     <dimen name="ui_door_car_panel_width">150dp</dimen>
     <dimen name="ui_door_car_panel_height">204dp</dimen>
@@ -41,7 +44,6 @@
     <dimen name="ui_text_clock">76dp</dimen>
     <dimen name="ui_text_speed">48dp</dimen>
     <dimen name="ui_text_trip_km">52dp</dimen>
-    <dimen name="ui_text_nav_distance">34dp</dimen>
     <dimen name="ui_text_clim_temp">34dp</dimen>
     <dimen name="ui_text_trip_time">32dp</dimen>
     <dimen name="ui_text_alert">30dp</dimen>
@@ -56,4 +58,7 @@
     <dimen name="ui_text_subtitle">16dp</dimen>
     <dimen name="ui_text_label">15dp</dimen>
     <dimen name="ui_text_small">14dp</dimen>
+    <!-- Accueil en guidage (docs/maquette/AccueilGuidage.dc.html) : rangée musique compacte + panneau sous la carte -->
+    <dimen name="ui_guidance_row_height">112dp</dimen>
+    <dimen name="ui_guidance_panel_width">214dp</dimen>
 </resources>

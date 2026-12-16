@@ -23,9 +23,6 @@
     <style name="UiText.Number.TripTime">
         <item name="android:textSize">@dimen/ui_text_trip_time</item>
     </style>
-    <style name="UiText.Number.NavDistance">
-        <item name="android:textSize">@dimen/ui_text_nav_distance</item>
-    </style>
     <style name="UiText.Number.ClimTemp">
         <item name="android:textSize">@dimen/ui_text_clim_temp</item>
     </style>
@@ -85,6 +82,12 @@
         <item name="android:fontFamily">@font/inter_semibold</item>
         <item name="android:textSize">@dimen/ui_text_alert</item>
         <item name="android:lineSpacingMultiplier">1.1</item>
+    </style>
+
+    <!-- Temps restant de la pastille d'arrivée de la carte (span, couleur accent ajoutée à l'exécution) -->
+    <style name="UiText.EtaTime">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">18dp</item>
     </style>
 
     <!-- Badge « AUTO » de la barre clim (fond accent à 14 %, teinté à l'exécution) -->

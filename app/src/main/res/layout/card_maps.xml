@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tuile Navigation (docs/maquette/NavTile.dc.html) : lancement du GPS ou guidage en cours -->
+<!-- Tuile Navigation (docs/maquette/NavTile.dc.html) : ouvre Google Maps (le guidage s'affiche dans la carte de l'accueil) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/card_maps_root"
     android:layout_width="match_parent"
@@ -9,7 +9,6 @@
     android:focusable="true"
     android:foreground="@drawable/overlay_ui_pressed">
 
-    <!-- GPS inactif -->
     <LinearLayout
         android:id="@+id/layoutIdle"
         android:layout_width="match_parent"
@@ -46,71 +45,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Lancer le GPS" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- Guidage en cours -->
-    <LinearLayout
-        android:id="@+id/layoutDirection"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="22dp"
-        android:paddingEnd="22dp"
-        android:visibility="gone">
-
-        <FrameLayout
-            android:layout_width="@dimen/ui_maneuver_box"
-            android:layout_height="@dimen/ui_maneuver_box"
-            android:background="@drawable/bg_ui_maneuver">
-
-            <!-- Icône de manœuvre fournie par la notification Google Maps, teintée accent -->
-            <ImageView
-                android:id="@+id/imageViewDirection"
-                android:layout_width="@dimen/ui_maneuver_icon"
-                android:layout_height="@dimen/ui_maneuver_icon"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_ui_navigation" />
-        </FrameLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="18dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/txtDirection"
-                style="@style/UiText.Number.NavDistance"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:maxLines="1" />
-
-            <TextView
-                android:id="@+id/txtStreet"
-                style="@style/UiText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:ellipsize="end"
-                android:fontFamily="@font/inter_medium"
-                android:maxLines="1"
-                android:textColor="@color/ui_text_tertiary"
-                android:textSize="17dp" />
-
-            <TextView
-                android:id="@+id/txtDescription"
-                style="@style/UiText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@color/ui_text_secondary"
-                android:textSize="@dimen/ui_text_label" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

@@ -247,7 +247,7 @@ public class CardClim extends FrameLayout {
             layoutFanBars.addView(bar);
         }
 
-        accentColor = ContextCompat.getColor(context, AccentManager.DEFAULT_ACCENT.colorRes);
+        accentColor = AccentManager.DEFAULT_DAY;
         render();
     }
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Bandeaux posés sur la carte (docs/maquette/AccueilGuidage.dc.html) : rgba(11,14,18,0.86) -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/ui_surface" />
+    <solid android:color="@color/ui_glass" />
     <corners android:radius="22dp" />
 </shape>

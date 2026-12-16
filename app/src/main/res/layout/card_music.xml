@@ -96,6 +96,7 @@
 
                 <ImageView
                     android:id="@+id/btnPrev"
+                    android:foreground="@drawable/overlay_ui_pressed_round"
                     android:layout_width="@dimen/ui_button_round"
                     android:layout_height="@dimen/ui_button_round"
                     android:background="@drawable/bg_ui_surface_round"
@@ -107,6 +108,7 @@
 
                 <FrameLayout
                     android:id="@+id/btnPlay"
+                    android:foreground="@drawable/overlay_ui_pressed_on_accent"
                     android:layout_width="@dimen/ui_button_play"
                     android:layout_height="@dimen/ui_button_play"
                     android:layout_marginStart="16dp"
@@ -127,6 +129,7 @@
 
                 <ImageView
                     android:id="@+id/btnNext"
+                    android:foreground="@drawable/overlay_ui_pressed_round"
                     android:layout_width="@dimen/ui_button_round"
                     android:layout_height="@dimen/ui_button_round"
                     android:background="@drawable/bg_ui_surface_round"

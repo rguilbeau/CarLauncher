@@ -56,69 +56,145 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- COLONNE DROITE : musique, puis grille 2×2 -->
-            <LinearLayout
+            <!-- COLONNE DROITE : musique et grille 2×2, ou, en guidage, carte Google Maps + musique compacte
+                 + panneau de raccourcis (docs/maquette/AccueilGuidage.dc.html). Pas de fond : la carte est une surface. -->
+            <com.rguilbeau.carlauncher.component.HomeRightColumn
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginStart="@dimen/ui_gap"
                 android:layout_weight="1"
-                android:orientation="vertical">
-
-                <com.rguilbeau.carlauncher.component.CardMusic
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/ui_music_card_height" />
+                android:clipChildren="true">
 
                 <LinearLayout
+                    android:id="@+id/homeRight"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_marginTop="@dimen/ui_gap"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
 
-                    <com.rguilbeau.carlauncher.component.CardMaps
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                    <com.rguilbeau.carlauncher.component.CardMusic
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/ui_music_card_height" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_marginTop="@dimen/ui_gap"
+                        android:layout_weight="1"
+                        android:orientation="horizontal">
+
+                        <com.rguilbeau.carlauncher.component.CardMaps
+                            android:id="@+id/card_maps"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+
+                        <com.rguilbeau.carlauncher.component.CardButton
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="@dimen/ui_gap"
+                            android:layout_weight="1"
+                            app:cardDescription="Réglages du launcher"
+                            app:cardIcon="@drawable/ic_ui_settings"
+                            app:cardTitle="Paramètres"
+                            app:type="launcher_settings" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_marginTop="@dimen/ui_gap"
+                        android:layout_weight="1"
+                        android:orientation="horizontal">
+
+                        <com.rguilbeau.carlauncher.component.CardButton
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            app:cardDescription="Appels et contacts"
+                            app:cardIcon="@drawable/ic_ui_phone"
+                            app:cardTitle="Téléphone"
+                            app:type="phone" />
+
+                        <com.rguilbeau.carlauncher.component.CardButton
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="@dimen/ui_gap"
+                            android:layout_weight="1"
+                            app:cardActivityName="com.rguilbeau.carlauncher.activity.AppDrawerActivity"
+                            app:cardDescription="Toutes les applis"
+                            app:cardIcon="@drawable/ic_ui_apps"
+                            app:cardTitle="Applications"
+                            app:type="run_activity" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/guidanceRight"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
+
+                    <com.rguilbeau.carlauncher.component.CardMapsZone
+                        android:id="@+id/mapsZone"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
                         android:layout_weight="1" />
 
-                    <com.rguilbeau.carlauncher.component.CardButton
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="@dimen/ui_gap"
-                        android:layout_weight="1"
-                        app:cardDescription="Réglages du launcher"
-                        app:cardIcon="@drawable/ic_ui_settings"
-                        app:cardTitle="Paramètres"
-                        app:type="launcher_settings" />
+                    <LinearLayout
+                        android:id="@+id/guidanceRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/ui_guidance_row_height"
+                        android:layout_marginTop="@dimen/ui_gap"
+                        android:orientation="horizontal">
+
+                        <com.rguilbeau.carlauncher.component.CardMusic
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            app:musicCompact="true" />
+
+                        <!-- Panneau Tél. / Applis / Réglages -->
+                        <LinearLayout
+                            android:layout_width="@dimen/ui_guidance_panel_width"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="@dimen/ui_gap"
+                            android:background="@drawable/bg_ui_card"
+                            android:orientation="horizontal"
+                            android:padding="8dp">
+
+                            <com.rguilbeau.carlauncher.component.CardButton
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                app:cardCompact="true"
+                                app:cardIcon="@drawable/ic_ui_phone"
+                                app:cardTitle="Tél."
+                                app:type="phone" />
+
+                            <com.rguilbeau.carlauncher.component.CardButton
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                app:cardActivityName="com.rguilbeau.carlauncher.activity.AppDrawerActivity"
+                                app:cardCompact="true"
+                                app:cardIcon="@drawable/ic_ui_apps"
+                                app:cardTitle="Applis"
+                                app:type="run_activity" />
+
+                            <com.rguilbeau.carlauncher.component.CardButton
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                app:cardCompact="true"
+                                app:cardIcon="@drawable/ic_ui_settings"
+                                app:cardTitle="Réglages"
+                                app:type="launcher_settings" />
+                        </LinearLayout>
+                    </LinearLayout>
                 </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_marginTop="@dimen/ui_gap"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
-
-                    <com.rguilbeau.carlauncher.component.CardButton
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        app:cardDescription="Appels et contacts"
-                        app:cardIcon="@drawable/ic_ui_phone"
-                        app:cardTitle="Téléphone"
-                        app:type="phone" />
-
-                    <com.rguilbeau.carlauncher.component.CardButton
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="@dimen/ui_gap"
-                        android:layout_weight="1"
-                        app:cardActivityName="com.rguilbeau.carlauncher.activity.AppDrawerActivity"
-                        app:cardDescription="Toutes les applis"
-                        app:cardIcon="@drawable/ic_ui_apps"
-                        app:cardTitle="Applications"
-                        app:type="run_activity" />
-                </LinearLayout>
-            </LinearLayout>
+            </com.rguilbeau.carlauncher.component.HomeRightColumn>
         </LinearLayout>
 
         <com.rguilbeau.carlauncher.component.CardClim

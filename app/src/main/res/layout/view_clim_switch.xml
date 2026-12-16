@@ -5,6 +5,7 @@
     android:layout_width="wrap_content"
     android:layout_height="64dp"
     android:background="@drawable/bg_ui_surface_round"
+    android:foreground="@drawable/overlay_ui_pressed_round"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center_vertical"

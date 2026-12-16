@@ -77,6 +77,7 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
+                CarLog.i(TAG, "Écran rallumé : retour à l'accueil");
                 Intent homeIntent = new Intent(Intent.ACTION_MAIN);
                 homeIntent.addCategory(Intent.CATEGORY_HOME);
                 homeIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -203,6 +204,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
+     * Écran d'accueil : la touche Retour ne doit pas fermer (et recréer) l'activité.
+     * La carte sur l'accueil n'en dépend plus (écran virtuel global, voir MapsEmbed), mais une
+     * recréation coûterait un rechargement de la carte.
+     */
+    @Override
+    @SuppressWarnings("MissingSuperCall")
+    public void onBackPressed() {
+        // Ne rien faire, comme tout launcher
+    }
+
+    /**
      * Appelée lorsque l'activité revient au premier plan.
      * Réapplique le mode immersif et vérifie les permissions de notifications et d'overlay.
      */
@@ -210,6 +222,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         hideSystemUI();
+        // Carte sur l'accueil : Maps revient dans sa zone s'il était en plein écran
+        com.rguilbeau.carlauncher.manager.maps.MapsEmbed.get(this).onHomeResumed();
 
         if (!PermissionManager.hasNotificationPermission(this)) {
             Toast.makeText(this, "Veuillez autoriser l'accès aux notifications pour la musique", Toast.LENGTH_LONG).show();
