@@ -275,6 +275,14 @@
    "title": "Accueil — guidage en cours, carte masquée",
    "page": "maquette",
    "is_interactive": true
+  },
+  "AutonomieEtats.dc.html": {
+   "x": 0,
+   "y": 1960,
+   "w": 1280,
+   "h": 760,
+   "title": "Autonomie — états (arc de régime)",
+   "page": "maquette"
   }
  },
  "createdOnFiles": {
@@ -327,7 +335,8 @@
   "CarteParametres.dc.html",
   "MusicCompact.dc.html",
   "CouleurAccent.dc.html",
-  "Redemarrer.dc.html"
+  "Redemarrer.dc.html",
+  "AutonomieEtats.dc.html"
  ],
  "pages": [
   {

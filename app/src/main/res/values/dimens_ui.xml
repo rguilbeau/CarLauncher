@@ -73,4 +73,13 @@
     <dimen name="ui_text_trip_time_compact">30dp</dimen>
     <dimen name="ui_music_compact_height">124dp</dimen>
     <dimen name="ui_map_strip_width">56dp</dimen>
+    <!-- Autonomie sous l'arc de régime (docs/maquette/README.md, section Autonomie) -->
+    <dimen name="ui_fuel_icon">20dp</dimen>
+    <dimen name="ui_text_fuel_range">22dp</dimen>
+    <dimen name="ui_text_fuel_range_unit">16dp</dimen>
+    <dimen name="ui_fuel_range_margin_bottom">0dp</dimen>
+    <dimen name="ui_fuel_icon_compact">17dp</dimen>
+    <dimen name="ui_text_fuel_range_compact">19dp</dimen>
+    <dimen name="ui_text_fuel_range_unit_compact">15dp</dimen>
+    <dimen name="ui_fuel_range_margin_bottom_compact">0dp</dimen>
 </resources>

@@ -33,6 +33,21 @@ public class VehicleData {
     /** Kilométrage total du véhicule, en kilomètres (résolution 0,1 km). */
     public final Property<Double> odometer = new Property<>();
 
+    /**
+     * Niveau de carburant, en % du réservoir (trame 161). Vide tant qu'aucune trame 161 n'a été
+     * reçue.
+     */
+    public final Property<Integer> fuelLevel = new Property<>();
+
+    /** Valeur de {@link #fuelRange} quand l'ordinateur de bord ne la fournit pas ({@code FFFF}). */
+    public static final int FUEL_RANGE_UNKNOWN = -1;
+
+    /**
+     * Autonomie restante calculée par l'ordinateur de bord, en km (trame 221), ou
+     * {@link #FUEL_RANGE_UNKNOWN}. Vide tant qu'aucune trame 221 n'a été reçue.
+     */
+    public final Property<Integer> fuelRange = new Property<>();
+
     /** Température extérieure */
     public final Property<Integer> outsideTemperature = new Property<>();
 

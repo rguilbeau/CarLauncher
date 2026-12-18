@@ -7,7 +7,7 @@ public interface IClient {
      *
      * @param query La requête SQL paramétrée à exécuter.
      * @param args  Les valeurs à substituer aux paramètres de la requête, dans l'ordre.
-     * @return true si la requête s'est exécutée avec succès, false sinon.
+     * @return {@link ExecResult#SUCCESS}, ou le type d'échec (passager ou définitif).
      */
-    boolean exec(String query, Object... args);
+    ExecResult exec(String query, Object... args);
 }

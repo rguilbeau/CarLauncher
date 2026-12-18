@@ -13,10 +13,12 @@ import com.rguilbeau.carlauncher.service.telemetry.canbus.data.dto.DoorState;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.Frame;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame0B6;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame0F6;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame161;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1A1;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1D0;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1E3;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame220;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame221;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame227;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.sniffer.CanSniffer;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.reader.CanReader;
@@ -86,6 +88,13 @@ import java.util.function.Consumer;
  * # Forcer la température extérieure (°C) ; conservée même si une routine est active
  * adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SET_OUTSIDE_TEMPERATURE --ei value 5
  *
+ * # Autonomie en km (vraie trame 221 décodée par Frame221 ; -1 = non disponible, « -- km »)
+ * adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SET_FUEL_RANGE --ei value 42
+ *
+ * # Niveau de carburant en % (vraie trame 161 décodée par Frame161 ; chaque changement part en
+ * # base, table car_fuel de la branche Neon de dev)
+ * adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SET_FUEL_LEVEL --ei value 75
+ *
  * # Afficher un message d'information (code hexadécimal de Frame1A1, préfixe 0x optionnel) puis le masquer
  * adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SHOW_POPUP_MESSAGE --es value 61
  * adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.HIDE_POPUP_MESSAGE
@@ -130,6 +139,8 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
     private static final String ACTION_HIDE_POPUP_MESSAGE = "com.rguilbeau.carlauncher.debug.simulator.HIDE_POPUP_MESSAGE";
     private static final String ACTION_SET_CLIM = "com.rguilbeau.carlauncher.debug.simulator.SET_CLIM";
     private static final String ACTION_SET_DOORS = "com.rguilbeau.carlauncher.debug.simulator.SET_DOORS";
+    private static final String ACTION_SET_FUEL_RANGE = "com.rguilbeau.carlauncher.debug.simulator.SET_FUEL_RANGE";
+    private static final String ACTION_SET_FUEL_LEVEL = "com.rguilbeau.carlauncher.debug.simulator.SET_FUEL_LEVEL";
 
     /** Extra {@code float}, optionnel sur {@link #ACTION_START_ROUTINE_1} : vitesse de croisière visée (km/h). */
     private static final String EXTRA_CRUISE_SPEED_KMH = "cruise_speed_kmh";
@@ -146,6 +157,9 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
     /** Température extérieure (°C) appliquée au démarrage du simulateur (voir la doc de classe). */
     private static final int DEFAULT_OUTSIDE_TEMPERATURE_C = 20;
 
+    /** Autonomie (km) appliquée au démarrage du simulateur, celle de la capture du 2026-12-04. */
+    private static final int DEFAULT_FUEL_RANGE_KM = 580;
+
     /** Id de trame CAN utilisé par {@link Frame0B6} (régime moteur + vitesse). */
     private static final String FRAME_ID_RPM_SPEED = "0B6";
 
@@ -160,6 +174,12 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
 
     /** Id de trame CAN utilisé par {@link Frame227} (lunette arrière chauffante). */
     private static final String FRAME_ID_REAR_DEMIST = "227";
+
+    /** Id de trame CAN utilisé par {@link Frame161} (niveau de carburant). */
+    private static final String FRAME_ID_FUEL_LEVEL = "161";
+
+    /** Id de trame CAN utilisé par {@link Frame221} (autonomie). */
+    private static final String FRAME_ID_FUEL_RANGE = "221";
 
     /** Id de trame CAN utilisé par {@link Frame220} (ouvrants). */
     private static final String FRAME_ID_DOORS = "220";
@@ -260,6 +280,7 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
         data.odometer.bind(odometerPersistObserver);
 
         data.outsideTemperature.set(DEFAULT_OUTSIDE_TEMPERATURE_C);
+        data.fuelRange.set(DEFAULT_FUEL_RANGE_KM);
 
         registerDebugControlReceiver();
         CarLog.d(TAG, "Simulateur CANable Peugeot 407 prêt (odomètre restauré à " + odometerKm + " km)");
@@ -319,6 +340,8 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
         filter.addAction(ACTION_HIDE_POPUP_MESSAGE);
         filter.addAction(ACTION_SET_CLIM);
         filter.addAction(ACTION_SET_DOORS);
+        filter.addAction(ACTION_SET_FUEL_RANGE);
+        filter.addAction(ACTION_SET_FUEL_LEVEL);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.registerReceiver(debugControlReceiver, filter, Context.RECEIVER_EXPORTED);
@@ -425,6 +448,19 @@ public class ReaderSimulatorPeugeot407 implements CanReader {
                         dispatch(FRAME_ID_CLIM, dataHex);
                         if (rearHex != null) dispatch(FRAME_ID_REAR_DEMIST, rearHex);
                     });
+                    break;
+                }
+
+                case ACTION_SET_FUEL_RANGE: {
+                    int rangeKm = intent.getIntExtra(EXTRA_VALUE, DEFAULT_FUEL_RANGE_KM);
+                    executor.execute(() -> dispatch(FRAME_ID_FUEL_RANGE, Frame221.encode(rangeKm)));
+                    break;
+                }
+
+                case ACTION_SET_FUEL_LEVEL: {
+                    if (!intent.hasExtra(EXTRA_VALUE)) break;
+                    int levelPercent = intent.getIntExtra(EXTRA_VALUE, 0);
+                    executor.execute(() -> dispatch(FRAME_ID_FUEL_LEVEL, Frame161.encode(levelPercent)));
                     break;
                 }
 

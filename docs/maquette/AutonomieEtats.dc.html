@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Autonomie — états</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@font-face{font-family:'Compteur 407';src:url('/_blob/cb0602b2ae58cc1326369cf7c111ab61') format('truetype');font-weight:400;font-style:normal}
+</style>
+</helmet>
+<div style="width: 1280px; height: 760px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 28px; background: #07090B; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Autonomie — états</h1>
+<p style="margin: 0; font-size: 16px; color: #9AA3AF">Dans l'ouverture de l'arc de régime, sous la vitesse. Trame CAN 221 (octets 3–4, en km).</p>
+</div>
+
+<sc-for list="{{sizes}}" as="size" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 15px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #9AA3AF">{{size.title}}</span>
+<div style="display: flex; gap: 16px">
+<sc-for list="{{states}}" as="st" hint-placeholder-count="2">
+<div style="width: 382px; box-sizing: border-box; padding: 20px 28px; border-radius: 28px; background: #14171C; display: flex; align-items: center; gap: 24px">
+<div style="position: relative; width: {{size.box}}px; height: {{size.box}}px; flex-shrink: 0">
+<svg width="{{size.box}}" height="{{size.box}}" viewBox="0 0 160 160" aria-hidden="true">
+<circle cx="80" cy="80" r="66" fill="none" stroke="#232830" stroke-width="10" stroke-linecap="round" stroke-dasharray="311 415" transform="rotate(135 80 80)"></circle><defs><pattern id="zoneLimite" width="4.5" height="4.5" patternUnits="userSpaceOnUse"><rect width="1.3" height="4.5" fill="#454D59"></rect><rect width="4.5" height="1.3" fill="#454D59"></rect></pattern></defs><circle cx="80" cy="80" r="66" fill="none" stroke="url(#zoneLimite)" stroke-width="10" stroke-linecap="round" stroke-dasharray="39.4 415" stroke-dashoffset="-271.6" transform="rotate(135 80 80)"></circle>
+<circle cx="80" cy="80" r="66" fill="none" stroke="{{accent}}" stroke-width="10" stroke-linecap="round" stroke-dasharray="98 415" transform="rotate(135 80 80)"></circle>
+</svg>
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center">
+<span style="font-family: 'Compteur 407', Inter, sans-serif; font-size: {{size.speed}}px; line-height: 1">87</span>
+<span style="font-size: {{size.unit}}px; color: #9AA3AF; margin-top: 4px">km/h</span>
+</div>
+<div role="img" aria-label="Autonomie : {{st.label}}" style="position: absolute; left: 0; right: 0; bottom: {{size.bottom}}px; display: flex; align-items: center; justify-content: center; gap: 6px; color: {{st.color}}">
+<svg width="{{size.icon}}" height="{{size.icon}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10M14 12h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9l-3-3"></path></svg>
+<span style="display: flex; align-items: baseline; gap: 4px"><span style="font-family: 'Compteur 407', Inter, sans-serif; font-size: {{size.num}}px; line-height: 1; color: {{st.numColor}}">{{st.text}}</span><span style="font-size: {{size.km}}px">km</span></span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<span style="font-size: 18px; font-weight: 600; color: {{st.titleColor}}">{{st.name}}</span>
+<span style="font-size: 15px; line-height: 1.4; color: #9AA3AF">{{st.rule}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5EEAD4","options":["#5EEAD4","#7CC4FF","#FFB547","#B7F36A","#FF8A7A","#B9A6FF"]},"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      accent: this.props.accent ?? '#5EEAD4',
+      sizes: [
+        { title: 'Accueil — arc 204 px', box: 204, speed: 48, unit: 18, bottom: 0, icon: 20, num: 22, km: 16 },
+        { title: 'Accueil en guidage — arc 164 px', box: 164, speed: 44, unit: 17, bottom: 0, icon: 17, num: 19, km: 15 }
+      ],
+      states: [
+        { name: 'Normal', text: '580', label: '580 km', color: '#9AA3AF', numColor: '#C9CED6', titleColor: '#F2F4F7', rule: 'Toujours en gris, discret, comme « km/h ». Pas de couleur de réserve.' },
+        { name: 'Inconnue', text: '--', label: 'inconnue', color: '#9AA3AF', numColor: '#C9CED6', titleColor: '#F2F4F7', rule: 'FFFF dans la trame ou CAN muet.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

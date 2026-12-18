@@ -130,15 +130,31 @@ Ces fichiers servent de base de référence pour le *reverse-engineering* du sys
 
 ## Base de données
 
-L'application persiste certaines données (statistiques de trajet, dernière position connue) sur une base **PostgreSQL** hébergée chez **[Neon](https://neon.tech)** (serverless, autoscale à zéro).
+L'application persiste certaines données (statistiques de trajet, dernière position connue, niveau de carburant) sur une base **PostgreSQL** hébergée chez **[Neon](https://neon.tech)** (serverless, autoscale à zéro).
 
 ### Connexion
 
-La connexion se fait en **JDBC direct** (`org.postgresql:postgresql`) plutôt que via l'API REST/HTTP de Neon (Data API) : le projet ne compte que deux tables, la surcharge d'une couche REST ne se justifiait pas (étant donné la complexité de l'authentification).
+La connexion se fait en **JDBC direct** (`org.postgresql:postgresql`) plutôt que via l'API REST/HTTP de Neon (Data API) : le projet ne compte que trois petites tables, la surcharge d'une couche REST ne se justifiait pas (étant donné la complexité de l'authentification).
 
 * `NeonClient` (`repository/client/NeonClient.java`) ouvre et réutilise une connexion JDBC globale (`DriverManager.getConnection(...)`), rouverte automatiquement si elle est fermée, invalide, ou après un échec.
-* Les repositories (`CarLocationRepository`, `TripDailyRepository`, ...) n'exécutent jamais de requête directement : ils empilent leur SQL via `WorkerManager.addQueue(...)`.
+* Les repositories (`CarLocationRepository`, `CarFuelRepository`, `TripDailyRepository`, ...) n'exécutent jamais de requête directement : ils empilent leur SQL via `WorkerManager.addQueue(...)`.
 * `WorkerManager` (au-dessus de **WorkManager**) transforme chaque requête en file persistante FIFO (stockée en base Room par WorkManager), contrainte à une connexion réseau disponible (`NetworkType.CONNECTED`), avec retry automatique (backoff linéaire) en cas d'échec. Elle survit donc au kill du process ou à un redémarrage de l'appareil tant qu'une requête n'a pas été exécutée avec succès.
+
+> **Attention :** une requête en erreur SQL (table absente, colonne renommée…) est réessayée sans fin et bloque toutes les requêtes suivantes de la file. Créer une nouvelle table sur les **deux** branches Neon avant d'installer la version qui l'utilise.
+
+### Tables
+
+* `trip_history` : statistiques de trajet par journée (`TripDailyRepository`).
+* `car_location` : dernière position connue, ligne unique `id = 1` (`CarLocationRepository`).
+* `car_fuel` : niveau de carburant en % (trame CAN 161), ligne unique `id = 1` écrasée à chaque changement de niveau, sans filtre ni historique (`CarFuelRepository`, alimenté par `TelemetryService`).
+
+```sql
+CREATE TABLE car_fuel (
+    id INTEGER PRIMARY KEY,
+    level INTEGER NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL
+);
+```
 
 ### Fournisseur (Neon) : branches
 
@@ -360,7 +376,7 @@ Pour s'assurer que l'installation en `priv-app` a fonctionné :
 
 ## Télémétrie (Bus CAN)
 
-La télémétrie (vitesse, régime moteur, contact, kilométrage, température extérieure, état de la clim, messages du véhicule) est lue directement sur le bus CAN **Confort** (125 kbps) du véhicule, exposée par `TelemetryService` (`service/telemetry/`) sous forme de `Property<T>` observables regroupées dans `VehicleData` :
+La télémétrie (vitesse, régime moteur, contact, kilométrage, niveau de carburant, autonomie, température extérieure, état de la clim, messages du véhicule) est lue directement sur le bus CAN **Confort** (125 kbps) du véhicule, exposée par `TelemetryService` (`service/telemetry/`) sous forme de `Property<T>` observables regroupées dans `VehicleData` :
 
 ```java
 VehicleData data = telemetryService.getData();
@@ -371,10 +387,10 @@ data.speed.bind(this::onSpeedChanged);
 ### Architecture
 
 * `CanBus` résout, au démarrage, les décodeurs de trames (`Frame`) disponibles pour le véhicule ciblé (`FrameResolver`, registre statique indexé par `Vehicle`), puis démarre un `CanReader`.
-* Chaque `Frame` (pour la Peugeot 407 : `Frame0B6` régime et vitesse, `Frame0F6` contact, kilométrage et température extérieure, `Frame1A1` messages du véhicule, `Frame1D0`, `Frame1E3` et `Frame227` clim) décode les octets d'une trame CAN précise et met à jour `VehicleData` — un seul point de vérité, partagé par toute l'app.
+* Chaque `Frame` (pour la Peugeot 407 : `Frame0B6` régime et vitesse, `Frame0F6` contact, kilométrage et température extérieure, `Frame161` niveau de carburant, `Frame1A1` messages du véhicule, `Frame221` autonomie, `Frame1D0`, `Frame1E3` et `Frame227` clim) décode les octets d'une trame CAN précise et met à jour `VehicleData` — un seul point de vérité, partagé par toute l'app.
 * `CanReader` a deux implémentations, choisies par `TelemetryService` selon `DeviceEnvironment.isProd()` :
   * **`CanableReader`** (production) : lit un adaptateur [CANable](https://canable.io) branché en USB via `usb-serial-for-android` (protocole SLCAN, écoute seule/Listen-Only à 125 kbps). Gère la demande de permission USB ainsi que la reconnexion automatique (branchement/débranchement détectés en temps réel, nouvel essai après une erreur de lecture).
-  * **`ReaderSimulatorPeugeot407`** (dev/test — actif par défaut sur tout device non marqué prod) : génère de fausses trames CAN (0B6, 0F6, 1A1, 1D0, 1E3, 227), avec le même encodage que les trames réelles, et les fait décoder par les vrais `Frame` : toute la chaîne est exercée sans adaptateur ni véhicule branché. Le kilométrage simulé, lui, est persisté (SharedPreferences) comme un vrai odomètre — il ne repart jamais de zéro entre deux lancements de l'app. La température extérieure est initialisée à 20 °C au démarrage du simulateur.
+  * **`ReaderSimulatorPeugeot407`** (dev/test — actif par défaut sur tout device non marqué prod) : génère de fausses trames CAN (0B6, 0F6, 161, 1A1, 1D0, 1E3, 221, 227), avec le même encodage que les trames réelles, et les fait décoder par les vrais `Frame` : toute la chaîne est exercée sans adaptateur ni véhicule branché. Le kilométrage simulé, lui, est persisté (SharedPreferences) comme un vrai odomètre — il ne repart jamais de zéro entre deux lancements de l'app. La température extérieure est initialisée à 20 °C au démarrage du simulateur.
 
 ### Climatisation
 
@@ -418,6 +434,12 @@ adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SET_CONTACT_
 adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SET_ENGINE_ON --ez value true
 adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SET_ODOMETER --el value 87450
 adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SET_OUTSIDE_TEMPERATURE --ei value 5
+
+# Autonomie en km (trame 221 ; -1 = non disponible, affiche « -- km »)
+adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SET_FUEL_RANGE --ei value 42
+
+# Niveau de carburant en % (trame 161 ; chaque changement part dans la table car_fuel de la branche de dev)
+adb shell am broadcast -a com.rguilbeau.carlauncher.debug.simulator.SET_FUEL_LEVEL --ei value 75
 ```
 
 * **Afficher / masquer un message d'information** (trame 1A1, décodée par `Frame1A1` et affichée en overlay par `PopupService`) :

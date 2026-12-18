@@ -46,5 +46,53 @@
                 android:textColor="@color/ui_text_secondary"
                 android:textSize="@dimen/ui_text_body" />
         </LinearLayout>
+
+        <!-- Autonomie (trame 221) dans l'ouverture en bas de l'arc, toujours en gris ;
+             tirets tant qu'elle est inconnue. Tailles du mode compact : CardSpeed.setCompact -->
+        <LinearLayout
+            android:id="@+id/layoutFuelRange"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="@dimen/ui_fuel_range_margin_bottom"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/imgFuel"
+                android:layout_width="@dimen/ui_fuel_icon"
+                android:layout_height="@dimen/ui_fuel_icon"
+                android:layout_marginEnd="6dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_ui_fuel"
+                android:tint="@color/ui_text_secondary" />
+
+            <!-- Chiffre et « km » alignés sur leur ligne de base, comme « km/h » -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:baselineAligned="true"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/txtFuelRange"
+                    style="@style/UiText.Number"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="--"
+                    android:textColor="@color/ui_text_tertiary"
+                    android:textSize="@dimen/ui_text_fuel_range" />
+
+                <TextView
+                    android:id="@+id/txtFuelRangeUnit"
+                    style="@style/UiText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="km"
+                    android:textColor="@color/ui_text_secondary"
+                    android:textSize="@dimen/ui_text_fuel_range_unit" />
+            </LinearLayout>
+        </LinearLayout>
     </FrameLayout>
 </LinearLayout>

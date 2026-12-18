@@ -42,6 +42,7 @@ Les fichiers `.dc.html` sont du HTML avec styles en ligne. Ils ne s'ouvrent pas 
 | `LogsDialogs.dc.html` | Dialogues des journaux (export, erreur, vider) |
 | `AlertStates.dc.html` | Popups INFO / WARNING / DANGER |
 | `DoorStates.dc.html` | États de la popup ouvrants |
+| `AutonomieEtats.dc.html` | Autonomie dans l'arc de régime : normale et inconnue (accueil et guidage) |
 
 ### Composants
 | Fichier | Taille | Contenu |
@@ -74,7 +75,13 @@ Un overlay Android occupe le haut de l'écran. La barre Android mesure 72 px : *
 - Thème sombre uniquement. Jour/Nuit ne change que la luminosité de l'écran.
 
 ### Arc de régime
-L'arc fait 270° (`stroke-dasharray` 311 sur 415) et le remplissage en accent est proportionnel au régime, plein à 6500 tr/min. La vitesse est au centre (48 px, taille fixe). Le régime n'est pas écrit en chiffres : l'arc suffit.
+L'arc fait 270° (`stroke-dasharray` 311 sur 415) et le remplissage en accent est proportionnel au régime, plein à 7000 tr/min, comme le compte-tours de la 407. De 6000 à 7000 tr/min, la piste est grillagée en gris `#454D59` (mailles de 4,5, traits de 1,3 sur la boîte de 160, en diagonale) pour signaler la fin de plage (le moteur coupe vers 6500) sans couleur d'alerte ; le remplissage en accent passe par-dessus. La vitesse est au centre (48 px, taille fixe). Le régime n'est pas écrit en chiffres : l'arc suffit.
+
+### Autonomie
+Dans l'ouverture en bas de l'arc, centrée, collée au bas du bloc de 204 px : pompe 20 px, chiffre en Compteur 407 22 px `#C9CED6`, « km » 16 px ; pompe et « km » en `#9AA3AF`. En guidage (arc de 164 px) : collée au bas, pompe 17 px, chiffre 19 px, « km » 15 px. Source : trame CAN `221`, octets 3–4 (km).
+- Pas de couleur de réserve : l'affichage reste toujours gris (l'alerte carburant passe déjà par les messages véhicule).
+- Inconnue (`FFFF` dans la trame ou CAN muet) : `-- km`, comme `--°C`.
+- Le niveau en % (trame `161`, octet 3) n'est pas affiché.
 
 ## Couleurs
 

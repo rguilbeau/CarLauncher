@@ -7,6 +7,8 @@
     <color name="ui_surface">#1B1F26</color>
     <color name="ui_surface_list">#262B33</color>
     <color name="ui_track">#232830</color>
+    <!-- Grillage de la zone 6000–7000 tr/min de l'arc de régime -->
+    <color name="ui_rpm_limit_grid">#454D59</color>
     <color name="ui_inactive">#2A313B</color>
     <color name="ui_toggle_background">#0D1013</color>
     <color name="ui_scrim">#9E07090B</color>

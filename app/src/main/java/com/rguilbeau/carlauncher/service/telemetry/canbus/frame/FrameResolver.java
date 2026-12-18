@@ -2,10 +2,12 @@ package com.rguilbeau.carlauncher.service.telemetry.canbus.frame;
 
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame0B6;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame0F6;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame161;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1A1;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1D0;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame1E3;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame220;
+import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame221;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.frame.peugeot407.Frame227;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
 
@@ -38,10 +40,12 @@ public class FrameResolver {
         REGISTRY.put(Vehicle.PEUGEOT_407, Arrays.asList(
                 Frame0B6::new,
                 Frame0F6::new,
+                Frame161::new,
                 Frame1A1::new,
                 Frame1D0::new,
                 Frame1E3::new,
                 Frame220::new,
+                Frame221::new,
                 Frame227::new
         ));
     }

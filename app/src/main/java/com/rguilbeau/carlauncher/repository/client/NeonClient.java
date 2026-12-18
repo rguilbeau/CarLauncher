@@ -41,10 +41,11 @@ public class NeonClient implements IClient {
      *
      * @param query La requête SQL paramétrée à exécuter.
      * @param args  Les valeurs à substituer aux paramètres, dans l'ordre.
-     * @return true si la requête s'est exécutée avec succès, false sinon.
+     * @return {@link ExecResult#SUCCESS}, ou le type d'échec d'après le code SQLSTATE
+     *         ({@link ExecResult#fromSqlState}).
      */
     @Override
-    public boolean exec(String query, Object... args) {
+    public ExecResult exec(String query, Object... args) {
         try (PreparedStatement stmt = getConnection().prepareStatement(query)) {
             for (int i = 0; i < args.length; i++) {
                 stmt.setObject(i + 1, args[i]);
@@ -52,10 +53,11 @@ public class NeonClient implements IClient {
 
             stmt.execute();
             CarLog.i(TAG, "Query success: " + query);
-            return true;
+            return ExecResult.SUCCESS;
 
         } catch (SQLException e) {
-            CarLog.e(TAG, "Query failed: " + query, e);
+            ExecResult result = ExecResult.fromSqlState(e.getSQLState());
+            CarLog.e(TAG, "Query failed (SQLSTATE " + e.getSQLState() + ", " + result + "): " + query, e);
 
             synchronized (NeonClient.class) {
                 try {
@@ -68,7 +70,7 @@ public class NeonClient implements IClient {
                     connection = null;
                 }
             }
-            return false;
+            return result;
         }
     }
 }

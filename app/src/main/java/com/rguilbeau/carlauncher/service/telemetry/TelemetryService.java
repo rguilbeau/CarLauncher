@@ -13,6 +13,7 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 
+import com.rguilbeau.carlauncher.repository.CarFuelRepository;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.CanBus;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.data.Property;
 import com.rguilbeau.carlauncher.service.telemetry.canbus.data.VehicleData;
@@ -27,6 +28,8 @@ import com.rguilbeau.carlauncher.utils.DeviceEnvironment;
 import com.rguilbeau.carlauncher.utils.PowerDiagnostics;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
 import com.rguilbeau.carlauncher.utils.root.RootTcpClient;
+
+import java.util.function.Consumer;
 
 /**
  * Service d'arrière-plan exposant les données du bus CAN du véhicule (vitesse, RPM, contact,
@@ -98,6 +101,12 @@ public class TelemetryService extends Service {
                 QfClimCommand.setAcOn(this, true);
             });
 
+    /**
+     * Envoie le niveau de carburant en base à chaque changement, sans filtre (voir
+     * {@link CarFuelRepository}). Property ne notifie que les vrais changements.
+     */
+    private final Consumer<Integer> fuelLevelRecorder = level -> CarFuelRepository.get().setLevel(level);
+
     /** Fournit l'instance du service aux composants clients lors du binding. */
     public class LocalBinder extends Binder {
 
@@ -138,6 +147,7 @@ public class TelemetryService extends Service {
                     ? new CanableReader(this)
                     : new ReaderSimulatorPeugeot407(this), Vehicle.PEUGEOT_407);
             canBus.getData().clim.bind(demistAcKeeper);
+            canBus.getData().fuelLevel.bind(fuelLevelRecorder);
             canBus.start();
             CarLog.d(TAG, "CanBus started (" + (prod ? "CanableReader" : "ReaderSimulatorPeugeot407") + ")");
         } catch (Exception e) {
@@ -262,6 +272,7 @@ public class TelemetryService extends Service {
         CanSniffer.stop();
         if (canBus != null) {
             canBus.getData().clim.unbind(demistAcKeeper);
+            canBus.getData().fuelLevel.unbind(fuelLevelRecorder);
             canBus.stop();
             CarLog.d(TAG, "CanBus stopped");
         }
