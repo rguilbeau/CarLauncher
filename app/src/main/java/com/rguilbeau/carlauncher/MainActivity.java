@@ -127,7 +127,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        autoPlayManager = new AutoPlayManager(this);
+        autoPlayManager = AutoPlayManager.getInstance(this);
 
         // Connexion au service CANbus pour écouter l'allumage du contact
         Intent intent = new Intent(this, TelemetryService.class);
@@ -174,12 +174,11 @@ public class MainActivity extends AppCompatActivity {
      * @param contactOn true si le contact est mis, false sinon.
      */
     private void onContactOnChanged(Boolean contactOn) {
-        if (!contactOn) return;
+        if (contactOn == null) return;
 
         runOnUiThread(() -> {
-            CarLog.i(TAG, "Contact mis — Launching Autoplay");
             if (autoPlayManager != null) {
-                autoPlayManager.startAutoplayDelayed();
+                autoPlayManager.onContactChanged(contactOn);
             }
         });
     }
@@ -367,9 +366,7 @@ public class MainActivity extends AppCompatActivity {
             unbindService(serviceConnection);
             telemetryServiceBound = false;
         }
-        if (autoPlayManager != null) {
-            autoPlayManager.stop();
-        }
+        // Pas d'arrêt de l'Autoplay ici : il est partagé et survit à une activité recréée
 
         unregisterReceiver(screenWakeUpReceiver);
     }

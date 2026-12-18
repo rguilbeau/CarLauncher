@@ -3,7 +3,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/ui_list_row_height"
+    android:layout_height="@dimen/ui_settings_row_height"
     android:background="?android:attr/selectableItemBackground"
     android:clickable="true"
     android:focusable="true"
@@ -49,4 +49,22 @@
         android:importantForAccessibility="no"
         android:src="@drawable/ic_ui_chevron_right"
         app:tint="@color/ui_text_secondary" />
+
+    <!-- Interrupteur, à la place du chevron pour les lignes réglage (Lecture auto rapide) -->
+    <FrameLayout
+        android:id="@+id/rowSwitchTrack"
+        android:layout_width="60dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="16dp"
+        android:background="@drawable/bg_ui_switch_track"
+        android:importantForAccessibility="no"
+        android:padding="3dp"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/rowSwitchKnob"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="@drawable/bg_ui_switch_knob" />
+    </FrameLayout>
 </LinearLayout>

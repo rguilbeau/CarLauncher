@@ -77,14 +77,6 @@ public class PerfsKey {
         private static final String PREFIX = "trip_service_";
 
         /**
-         * Clé de l'horodatage (timestamp en millisecondes) de la dernière coupure de contact,
-         * utilisée pour déterminer si un smart reset des statistiques doit être déclenché.
-         */
-        public static String getLastAccOff() {
-            return PREFIX + "lastAccOffTime";
-        }
-
-        /**
          * Clé (préfixe) de l'instantané de statistiques de trajet visible par l'utilisateur,
          * remis à zéro par le smart reset ou par un reset manuel.
          */
@@ -202,6 +194,22 @@ public class PerfsKey {
         /** Densité de l'écran virtuel de la carte, en dpi (entier, 120 par défaut). */
         public static String getDpi() {
             return PREFIX + "dpi";
+        }
+    }
+
+    /**
+     * Clés de la lecture automatique (Paramètres › Lecture auto rapide).
+     */
+    public static class AutoPlay {
+
+        private static final String PREFIX = "autoplay_";
+
+        /**
+         * Lecture auto rapide : touche Lecture envoyée à l'appli musicale sans l'ouvrir
+         * (booléen, vrai par défaut). Faux : l'appli est ouverte puis l'accueil revient.
+         */
+        public static String getFast() {
+            return PREFIX + "fast";
         }
     }
 

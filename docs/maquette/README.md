@@ -13,20 +13,20 @@ Les fichiers `.dc.html` sont du HTML avec styles en ligne. Ils ne s'ouvrent pas 
 | `Main.dc.html` | Écran d'accueil |
 | `AppDrawer.dc.html` | Toutes les applications |
 | `Logs.dc.html` | Journaux (Paramètres › Développeur) |
-| `AccueilGuidage.dc.html` | Accueil pendant un guidage : carte Google Maps à droite |
-| `AccueilTransition.dc.html` | Transition accueil ↔ guidage (animée, en boucle) |
+| `AccueilGuidage.dc.html` | Accueil pendant un guidage : colonne gauche empilée, carte Google Maps pleine hauteur à droite |
+| `AccueilCarteMasquee.dc.html` | Accueil pendant un guidage, carte masquée : accueil classique, tuile Navigation enrichie |
+| `AccueilTransition.dc.html` | Transition accueil ↔ guidage, masquage et retour de la carte (animée, boucle 20 s) |
 
 ### Popups par-dessus l'accueil (1280×720)
 | Fichier | Contenu |
 |---|---|
-| `Parametres.dc.html` | Popup Paramètres (accent jour / nuit, liens, version) |
+| `Parametres.dc.html` | Popup Paramètres (accent jour / nuit, liens, Lecture auto rapide, version) |
 | `AppChooser.dc.html` | « Choisir une application » (appui long) |
 | `TripReset.dc.html` | Confirmation d'effacement du trajet du jour |
 | `AlerteAccueil.dc.html` | Accueil avec une popup véhicule DANGER (sans voile) |
 | `ClimOverlay.dc.html` | Barre clim en overlay par-dessus une autre appli (navigation) |
 | `DoorOverlay.dc.html` | Popup ouvrants par-dessus l'accueil (démo interactive) |
 | `AlerteOuvrants.dc.html` | Message véhicule et popup ouvrants empilés |
-| `QuitterGuidage.dc.html` | Confirmation « Arrêter le guidage ? » |
 | `CarteParametres.dc.html` | Paramètres › Carte sur l'accueil (interrupteur, densité) |
 | `CouleurAccent.dc.html` | Paramètres › Couleur d'accent (onglets Jour / Nuit, couleurs de base, sélecteur, aperçu) |
 | `Redemarrer.dc.html` | Paramètres › Redémarrer (application ou tablette, puis « Redémarrage… ») |
@@ -46,10 +46,10 @@ Les fichiers `.dc.html` sont du HTML avec styles en ligne. Ils ne s'ouvrent pas 
 ### Composants
 | Fichier | Taille | Contenu |
 |---|---|---|
-| `ClockCard.dc.html` | 500×184 | Horloge, date, météo, sélecteur Jour/Nuit |
+| `ClockCard.dc.html` | 500×184 (compact 500×148) | Horloge, date, météo, sélecteur Jour/Nuit ; mode compact pour l'accueil en guidage |
 | `WeatherIcon.dc.html` | 28×28 (variable) | Icône météo (6 types × jour/nuit) |
 | `MusicCard.dc.html` | 724×180 | Lecteur audio (5 états) |
-| `MusicCompact.dc.html` | 496×112 | Lecteur audio compact (accueil en guidage) |
+| `MusicCompact.dc.html` | 500×124 | Lecteur audio compact (accueil en guidage, colonne de gauche) |
 | `NavTile.dc.html` | 354×134 | Tuile Navigation (l'accueil n'utilise que l'état « Lancer le GPS ») |
 | `ClimBar.dc.html` | 1240×96 | Barre clim |
 | `VehicleAlert.dc.html` | 640×160 | Popup message véhicule |
@@ -106,7 +106,7 @@ Popups véhicule : INFO `#7CC4FF`, WARNING `#FFB547`, DANGER `#FF6B6B` (fond de 
 
 - Texte : Inter. Chiffres (heure, vitesse, températures, distances, versions) : **« Compteur 407 »**, la police Michroma (OFL) retouchée pour ressembler au compteur de la 407 (« 1 » sans pied et resserré, « ° » remonté) ; les décimales s'écrivent avec un point. Elle est générée par `tools/fonts/build_compteur407.py`. Journaux : police monospace.
 - Heure 76 px (la police est large : l'heure tient à côté du sélecteur Jour/Nuit), vitesse 48 px (taille fixe), km du jour 52 px, durée de conduite 32 px, distance de guidage 34 px, températures clim 34 px, température extérieure 26 px.
-- Titres de popup 30 px, titres de tuiles 24 px, sous-titres 16 px, petits titres en majuscules 15 px (14 px dans la barre clim).
+- Titres de popup 30 px, titres des tuiles de l'accueil 28 px (sous-titres 18 px, pastille d'icône 60 px, icône 28 px), sous-titres 16 px ailleurs, petits titres en majuscules 15 px (14 px dans la barre clim).
 
 ## Carte horloge et météo
 
@@ -165,12 +165,13 @@ Quand l'accueil n'est pas visible (Maps, Spotify… au premier plan), la barre c
 
 Vraie application Google Maps, rendue dans un écran virtuel et pilotée par le démon root (voir docs/poc-embedded-maps.md).
 - Hors guidage : accueil normal. Maps reste lancé dans l'écran virtuel, rendu coupé.
-- La notification de guidage Maps apparaît : la musique et les tuiles s'effacent (400 ms), la carte (724×372) entre par la droite (600 ms, courbe 0.2/0/0/1), puis la musique compacte (496×112, précédent / lecture / suivant) et le panneau Tél. / Applis / Réglages (214×112) montent depuis le bas.
-- Sur la carte : notre bandeau (flèche, distance, rue), l'arrivée (« 13 min · 6,8 km · Arrivée 10:47 »), ⛶ (Maps en plein écran, même instance) et ✕ (confirmation « Arrêter le guidage ? », action pas encore branchée). La carte se déplace et se zoome au doigt.
-- Arrivée (notification disparue) : bandeau « Arrivé », retour à l'accueil normal après 5 s (transition inverse).
-- Un guidage lancé en plein écran reste en plein écran jusqu'à la touche Accueil.
+- La notification de guidage Maps apparaît : la carte s'affiche d'office. Colonne gauche (500 px) : horloge (500×148, même disposition que la carte horloge : date et météo en haut, heure 72 px centrée verticalement sur Jour/Nuit en bas), conduite (500×196, arc 164 px), musique (composant MusicCompact 500×124 : pochette 100 px, titre, barre de progression, précédent / lecture / suivant). À droite, zone carte 724×500 sur toute la hauteur. Plus de tuiles ni de raccourcis Tél. / Applis / Réglages dans ce mode. La barre clim ne change pas.
+- Zone carte : barre verticale « Masquer » (56 px, à gauche) puis la carte (668×500). Google Maps en entier, avec son bandeau de guidage, son panneau de trajet et son ✕ (arrêt du guidage) : plus de bandeau ni de ✕ maison. Par-dessus, en haut à droite : ⛶ (Maps en plein écran, même instance). La carte se déplace et se zoome au doigt.
+- « Masquer » : retour à l'accueil classique pour ce guidage seulement (masquage temporaire). La tuile Navigation affiche la manœuvre (flèche, distance, rue, arrivée), comme quand la carte sur l'accueil est désactivée dans les paramètres ; un appui dessus rouvre la carte, sans rechargement. Le guidage suivant réaffiche la carte.
+- Arrivée (notification disparue) : bandeau « Arrivé », retour à l'accueil normal après 5 s.
+- Un guidage lancé en plein écran reste en plein écran jusqu'à la touche Accueil ; l'accueil affiche alors la carte.
 - La touche Retour sur l'accueil n'agit jamais sur Maps.
-- États : chargement (≈ 2,5 s après le démarrage), indisponible (Maps ne répond pas ou démon absent, bouton Relancer). Bandeau et boutons restent affichés.
+- États : chargement (≈ 2,5 s après le démarrage), indisponible (Maps ne répond pas ou démon absent, bouton Relancer). La barre « Masquer » et ⛶ restent affichés. Notre seul bandeau est « Arrivé ».
 - Paramètres › Carte sur l'accueil : interrupteur, densité 90 / 105 / 120 / 140 / 160 dpi (120 par défaut ; plus bas = plus de carte).
 
 ## Popup Paramètres

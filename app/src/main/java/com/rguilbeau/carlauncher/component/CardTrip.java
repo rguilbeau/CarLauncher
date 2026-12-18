@@ -8,8 +8,10 @@ import android.content.res.ColorStateList;
 import android.os.IBinder;
 import android.util.AttributeSet;
 
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -129,6 +131,33 @@ public class CardTrip extends FrameLayout implements TripListener {
         } else {
             CarLog.e(TAG, "ID btnTripReset not found (CardTrip)");
         }
+    }
+
+    /**
+     * Mode compact de l'accueil en guidage (docs/maquette/AccueilGuidage.dc.html) : chiffres en 48 et
+     * 30 au lieu de 52 et 32, « de conduite » à côté de la durée, espacements resserrés pour tenir
+     * dans la carte Conduite de 196.
+     */
+    public void setCompact(boolean compact) {
+        txtTripDistance.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(
+                compact ? R.dimen.ui_text_trip_km_compact : R.dimen.ui_text_trip_km));
+        txtTripTime.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(
+                compact ? R.dimen.ui_text_trip_time_compact : R.dimen.ui_text_trip_time));
+        int gap = Math.round((compact ? 8 : 12) * getResources().getDisplayMetrics().density);
+        for (int id : new int[]{R.id.tripDivider, R.id.layoutTripTime}) setMarginTop(findViewById(id), gap);
+        findViewById(R.id.txtTripTimeLabel).setVisibility(compact ? GONE : VISIBLE);
+        findViewById(R.id.txtTripTimeLabelInline).setVisibility(compact ? VISIBLE : GONE);
+        // Compact : le bloc km / durée remonte vers la poubelle, pour ne pas descendre au bas de la carte
+        float lift = compact ? -10 * getResources().getDisplayMetrics().density : 0;
+        for (int id : new int[]{R.id.layoutTripDistance, R.id.tripDivider, R.id.layoutTripTime}) {
+            findViewById(id).setTranslationY(lift);
+        }
+    }
+
+    private static void setMarginTop(View view, int margin) {
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+        lp.topMargin = margin;
+        view.setLayoutParams(lp);
     }
 
     /**

@@ -46,6 +46,7 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/layoutTripDistance"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:baselineAligned="true"
@@ -67,12 +68,14 @@
     </LinearLayout>
 
     <View
+        android:id="@+id/tripDivider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="12dp"
         android:background="@color/ui_track" />
 
     <LinearLayout
+        android:id="@+id/layoutTripTime"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
@@ -94,9 +97,20 @@
             android:layout_marginStart="6dp"
             android:text="min"
             android:textSize="@dimen/ui_text_button" />
+
+        <!-- Mode compact (accueil en guidage) : « de conduite » sur la même ligne -->
+        <TextView
+            android:id="@+id/txtTripTimeLabelInline"
+            style="@style/UiText.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="de conduite"
+            android:visibility="gone" />
     </LinearLayout>
 
     <TextView
+        android:id="@+id/txtTripTimeLabel"
         style="@style/UiText.Secondary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

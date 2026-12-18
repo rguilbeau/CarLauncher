@@ -6,10 +6,6 @@ import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.TextAppearanceSpan;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -25,22 +21,21 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.rguilbeau.carlauncher.R;
-import com.rguilbeau.carlauncher.component.dialog.UiDialog;
 import com.rguilbeau.carlauncher.manager.AccentManager;
 import com.rguilbeau.carlauncher.manager.maps.MapsEmbed;
 import com.rguilbeau.carlauncher.manager.maps.MapsSettings;
-import com.rguilbeau.carlauncher.service.notification.MapsGuidance;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
 
 /**
  * Zone carte de l'accueil en guidage (docs/maquette/AccueilGuidage.dc.html, CarteEtats.dc.html) :
- * l'image de Google Maps (écran virtuel de {@link MapsEmbed}), nos bandeaux de guidage et les
- * boutons ⛶ (plein écran) et ✕ (quitter la navigation).
+ * la barre « Masquer » à gauche, puis l'image de Google Maps (écran virtuel de {@link MapsEmbed}),
+ * notre bandeau « Arrivé » et le bouton ⛶ (plein écran). Maps s'affiche en entier, avec son propre
+ * bandeau de guidage, son panneau de trajet et son ✕ pour arrêter le guidage.
  * <p>
- * La surface déborde de la zone du rognage du mode épuré ({@link MapsEmbed#cropFor(int)}) : les
- * bandeaux et boutons de Maps restent hors de la zone. Les coins arrondis sont dessinés par un
- * masque de la couleur du fond (une surface ne se découpe pas en arrondi sous Android 10).
- * Le contenu du guidage est fourni par {@link HomeRightColumn}.
+ * La surface peut déborder de la zone (rognage, {@link MapsEmbed#cropFor(int)}, nul aujourd'hui) :
+ * elle est découpée par son conteneur. Les coins arrondis sont dessinés par un masque de la
+ * couleur du fond (une surface ne se découpe pas en arrondi sous Android 10).
+ * Le guidage et le masquage sont pilotés par {@link HomeRightColumn}.
  * </p>
  */
 @SuppressLint("SetTextI18n")
@@ -54,11 +49,11 @@ public class CardMapsZone extends FrameLayout implements MapsEmbed.Listener, Map
     private final ImageView imgManeuver;
     private final TextView txtDistance;
     private final TextView txtStreet;
-    private final TextView txtEta;
     /** Bandeau du haut : seulement pour « Arrivé » (le guidage, c'est celui de Maps). */
     private final View layoutBanner;
     private final ImageView imgLoading;
     private final ImageView imgRelaunch;
+    private final ImageView[] imgHide;
     private final View[] dots;
 
     private final MapsEmbed mapsEmbed;
@@ -67,12 +62,9 @@ public class CardMapsZone extends FrameLayout implements MapsEmbed.Listener, Map
     private SurfaceView surfaceView;
     private int surfaceDpi;
 
+    /** Action de la barre « Masquer » (fournie par la colonne de droite). */
     @Nullable
-    private MapsGuidance.Snapshot lastGuidance;
-
-    /** Action de ✕ une fois confirmée (fournie par la colonne de droite). */
-    @Nullable
-    private Runnable onQuit;
+    private Runnable onHide;
 
     private final AccentManager.AccentListener accentListener = this::applyAccent;
 
@@ -104,18 +96,21 @@ public class CardMapsZone extends FrameLayout implements MapsEmbed.Listener, Map
         imgManeuver = findViewById(R.id.imgMapManeuver);
         txtDistance = findViewById(R.id.txtMapDistance);
         txtStreet = findViewById(R.id.txtMapStreet);
-        txtEta = findViewById(R.id.txtMapEta);
         imgLoading = findViewById(R.id.imgMapLoading);
         imgRelaunch = findViewById(R.id.imgMapRelaunch);
+        imgHide = new ImageView[]{findViewById(R.id.imgMapHideTop), findViewById(R.id.imgMapHideBottom)};
         dots = new View[]{findViewById(R.id.mapDot1), findViewById(R.id.mapDot2), findViewById(R.id.mapDot3)};
 
-        // Masque des coins juste au-dessus de la surface, sous les bandeaux
-        addView(new CornerMask(context), 1, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        // Masque des coins par-dessus tout (barre, surface, états) : bandeau et ⛶ sont loin des coins
+        addView(new CornerMask(context), new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
         mapsEmbed = MapsEmbed.get(context);
 
         findViewById(R.id.btnMapFullscreen).setOnClickListener(v -> mapsEmbed.fullscreen());
-        findViewById(R.id.btnMapQuit).setOnClickListener(v -> confirmQuit());
+        findViewById(R.id.btnMapHide).setOnClickListener(v -> {
+            CarLog.i(TAG, "Map hidden for this guidance");
+            if (onHide != null) onHide.run();
+        });
         findViewById(R.id.btnMapRelaunch).setOnClickListener(v -> mapsEmbed.relaunch());
     }
 
@@ -172,14 +167,15 @@ public class CardMapsZone extends FrameLayout implements MapsEmbed.Listener, Map
     }
 
     /**
-     * Taille la surface sur la zone plus le rognage de la densité courante.
+     * Taille la surface sur la partie carte de la zone (sans la barre « Masquer ») plus le rognage
+     * de la densité courante.
      */
     private void layoutSurface() {
         if (surfaceView == null || getWidth() == 0) return;
         surfaceDpi = MapsSettings.getDpi(getContext());
         int[] crop = MapsEmbed.cropFor(surfaceDpi);
         LayoutParams lp = (LayoutParams) surfaceView.getLayoutParams();
-        lp.width = getWidth() + crop[0] + crop[2];
+        lp.width = mapWidth() + crop[0] + crop[2];
         lp.height = getHeight() + crop[1] + crop[3];
         lp.leftMargin = -crop[0];
         lp.topMargin = -crop[1];
@@ -199,6 +195,11 @@ public class CardMapsZone extends FrameLayout implements MapsEmbed.Listener, Map
         }
     }
 
+    /** Largeur de la carte : la zone moins la barre « Masquer ». */
+    private int mapWidth() {
+        return getWidth() - getResources().getDimensionPixelSize(R.dimen.ui_map_strip_width);
+    }
+
     // ---------------------------------------------------------------------------------------------
     // États et guidage
     // ---------------------------------------------------------------------------------------------
@@ -210,30 +211,10 @@ public class CardMapsZone extends FrameLayout implements MapsEmbed.Listener, Map
     }
 
     /**
-     * Affiche le guidage en cours : flèche, distance, rue, arrivée.
+     * Guidage en cours : pas de bandeau maison, celui de Maps est visible (carte non rognée).
      */
-    public void showGuidance(@NonNull MapsGuidance.Snapshot guidance) {
-        lastGuidance = guidance;
-        // Pas de bandeau maison pendant le guidage : celui de Maps est visible (carte non rognée)
+    public void showGuidance() {
         layoutBanner.setVisibility(GONE);
-        imgManeuver.setPadding(0, 0, 0, 0);
-        if (guidance.turnIcon != null) {
-            imgManeuver.setImageIcon(guidance.turnIcon);
-            imgManeuver.setPadding(dp(11), dp(11), dp(11), dp(11));
-        } else {
-            imgManeuver.setImageResource(R.drawable.ic_ui_navigation);
-            imgManeuver.setPadding(dp(16), dp(16), dp(16), dp(16));
-        }
-        boolean hasDistance = guidance.distance != null && !guidance.distance.isEmpty();
-        txtDistance.setVisibility(hasDistance ? VISIBLE : GONE);
-        txtDistance.setText(hasDistance ? guidance.distance : "");
-        boolean hasStreet = guidance.instruction != null && !guidance.instruction.isEmpty();
-        txtStreet.setVisibility(hasStreet ? VISIBLE : GONE);
-        txtStreet.setText(hasStreet ? guidance.instruction : "");
-        CharSequence eta = formatEta(guidance);
-        // Pastille masquée : le panneau de temps de trajet de Maps reste visible en bas
-        txtEta.setVisibility(GONE);
-        txtEta.setText(eta);
     }
 
     /**
@@ -247,30 +228,10 @@ public class CardMapsZone extends FrameLayout implements MapsEmbed.Listener, Map
         txtDistance.setText("Arrivé");
         txtStreet.setVisibility(VISIBLE);
         txtStreet.setText("Retour à l'accueil dans " + secondsLeft + " s");
-        txtEta.setVisibility(GONE);
     }
 
-    public void setOnQuit(@Nullable Runnable onQuit) {
-        this.onQuit = onQuit;
-    }
-
-    /**
-     * « 13 min · 6,8 km · Arrivée 10:47 », le temps restant en accent.
-     */
-    private CharSequence formatEta(MapsGuidance.Snapshot g) {
-        SpannableStringBuilder sb = new SpannableStringBuilder();
-        if (g.timeRemaining != null && !g.timeRemaining.isEmpty()) {
-            sb.append(g.timeRemaining);
-            sb.setSpan(new ForegroundColorSpan(AccentManager.getColor(getContext())), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            sb.setSpan(new TextAppearanceSpan(getContext(), R.style.UiText_EtaTime), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        if (g.distanceRemaining != null && !g.distanceRemaining.isEmpty()) {
-            sb.append(sb.length() > 0 ? " · " : "").append(g.distanceRemaining);
-        }
-        if (g.eta != null && !g.eta.isEmpty()) {
-            sb.append(sb.length() > 0 ? " · " : "").append("Arrivée ").append(g.eta);
-        }
-        return sb;
+    public void setOnHide(@Nullable Runnable onHide) {
+        this.onHide = onHide;
     }
 
     private void applyAccent(int color) {
@@ -278,28 +239,8 @@ public class CardMapsZone extends FrameLayout implements MapsEmbed.Listener, Map
         imgManeuver.setImageTintList(tint);
         imgLoading.setImageTintList(tint);
         imgRelaunch.setImageTintList(tint);
+        for (ImageView img : imgHide) img.setImageTintList(tint);
         for (View dot : dots) dot.setBackgroundTintList(tint);
-        if (lastGuidance != null && txtDistance.getText().length() > 0 && !"Arrivé".contentEquals(txtDistance.getText())) {
-            txtEta.setText(formatEta(lastGuidance));
-        }
-    }
-
-    /**
-     * ✕ : confirmation « Arrêter le guidage ? » (docs/maquette/QuitterGuidage.dc.html), puis arrêt
-     * du guidage Maps et retrait de la carte de l'accueil.
-     */
-    private void confirmQuit() {
-        new UiDialog(getContext())
-                .setTitle("Arrêter le guidage ?")
-                .setMessage("La navigation Google Maps s'arrête et la carte quitte l'accueil.")
-                .setWidth(R.dimen.ui_confirm_width)
-                .addButton("Annuler", UiDialog.ButtonStyle.SECONDARY, null)
-                .addButton("Arrêter", UiDialog.ButtonStyle.DANGER,
-                        () -> {
-                            CarLog.i(TAG, "Stop navigation confirmed");
-                            if (onQuit != null) onQuit.run();
-                        })
-                .show();
     }
 
     private int dp(int value) {

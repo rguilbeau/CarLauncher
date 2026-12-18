@@ -3,9 +3,10 @@ package com.rguilbeau.carlauncher.service.trip;
 import android.app.Service;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.BroadcastReceiver;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.ServiceConnection;
-import android.content.SharedPreferences;
 import android.os.Binder;
 import android.os.Handler;
 import android.os.IBinder;
@@ -16,11 +17,8 @@ import com.rguilbeau.carlauncher.service.telemetry.TelemetryService;
 import com.rguilbeau.carlauncher.utils.prefskey.PerfsKey;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
@@ -37,6 +35,14 @@ import java.util.function.Consumer;
  * Le trajet ne démarre qu'au démarrage du moteur, et non dès la mise du contact : un arrêt
  * contact mis moteur coupé (ex: écouter de la musique en attendant quelqu'un) ne compte ni temps
  * de conduite ni distance.
+ * </p>
+ * <p>
+ * Remise à zéro automatique : le compteur appartient à une journée de trajet qui va de 3 h à 3 h
+ * ({@link TripStats#tripDay(long)}) et repart à zéro dès qu'on change de journée de trajet, quoi
+ * qu'il arrive (même en roulant). Contrôlé au démarrage du service, au contact mis, au démarrage
+ * du moteur, chaque minute moteur tournant, et à chaque changement d'heure d'Android : la tablette
+ * QF fait parfois des sauts d'heure, et une heure fausse au contact ne doit pas empêcher la remise
+ * à zéro une fois l'heure recalée.
  * </p>
  */
 public class TripService extends Service {
@@ -56,9 +62,27 @@ public class TripService extends Service {
     private TripStats fullDailyTrip;
 
     /**
-     * Les shared preferences pour sauvegarder les informations permettant le smart reset
+     * Écart entre l'heure murale et le chronomètre monotone au dernier relevé : sert à journaliser
+     * de combien l'heure a sauté quand Android la change.
      */
-    private SharedPreferences prefs;
+    private long wallMinusMonotonic;
+
+    /** Dernière journée « en retard » journalisée, pour ne pas répéter l'avertissement chaque minute. */
+    private String lastBehindDay;
+
+    /**
+     * Changements d'heure, de fuseau ou de date d'Android : on refait le contrôle de remise à zéro.
+     */
+    private final BroadcastReceiver timeChangedReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            long offset = System.currentTimeMillis() - SystemClock.elapsedRealtime();
+            long jumpSeconds = (offset - wallMinusMonotonic) / 1000;
+            wallMinusMonotonic = offset;
+            CarLog.i(TAG, "Clock changed (" + intent.getAction() + "), jump " + jumpSeconds + " s");
+            checkSmartReset();
+        }
+    };
 
     /**
      * Point de repère temporel monotone (basé sur le quartz système) servant de chronomètre pour le
@@ -107,6 +131,7 @@ public class TripService extends Service {
      */
     private final Consumer<Boolean> engineOnObserver = this::onEngineOnChanged;
     private final Consumer<Double> odometerObserver = this::onOdometerChanged;
+    private final Consumer<Boolean> contactOnObserver = this::onContactOnChanged;
 
     /**
      * Période du tick de comptabilisation du temps de conduite.
@@ -125,6 +150,8 @@ public class TripService extends Service {
             if (!isEngineOn) {
                 return;
             }
+            // Passage de 3 h en roulant : le compteur repart à zéro quoi qu'il arrive
+            checkSmartReset();
             if (accumulateElapsedTime(SystemClock.elapsedRealtime())) {
                 notifyTripUpdated();
             }
@@ -169,6 +196,7 @@ public class TripService extends Service {
             telemetryService = binder.getService();
             telemetryService.getData().engineOn.bind(engineOnObserver);
             telemetryService.getData().odometer.bind(odometerObserver);
+            telemetryService.getData().contactOn.bind(contactOnObserver);
             CarLog.d(TAG, "TripService connected to CANbus.");
         }
 
@@ -188,7 +216,6 @@ public class TripService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        prefs = getSharedPreferences(PerfsKey.getPrefsName(), MODE_PRIVATE);
 
         Intent intent = new Intent(this, TelemetryService.class);
         isBound = bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE);
@@ -196,7 +223,24 @@ public class TripService extends Service {
         dailyTrip = TripStats.load(getApplicationContext(), PerfsKey.TripService.getDailyStats());
         fullDailyTrip = TripStats.load(getApplicationContext(), PerfsKey.TripService.getDailyStatsFull());
 
+        wallMinusMonotonic = System.currentTimeMillis() - SystemClock.elapsedRealtime();
+        IntentFilter timeFilter = new IntentFilter();
+        timeFilter.addAction(Intent.ACTION_TIME_CHANGED);
+        timeFilter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+        timeFilter.addAction(Intent.ACTION_DATE_CHANGED);
+        registerReceiver(timeChangedReceiver, timeFilter);
+
         checkSmartReset();
+    }
+
+    /**
+     * Contact mis : contrôle de la remise à zéro (rejoué sur le thread principal).
+     *
+     * @param contactOn true si le contact est mis.
+     */
+    private void onContactOnChanged(Boolean contactOn) {
+        if (contactOn == null || !contactOn) return;
+        mainHandler.post(this::checkSmartReset);
     }
 
     /**
@@ -268,7 +312,6 @@ public class TripService extends Service {
             }
             this.isEngineOn = engineOn;
 
-            long wallTimeNow = System.currentTimeMillis();
             long monotonicNow = SystemClock.elapsedRealtime();
 
             if (engineOn) {
@@ -283,8 +326,6 @@ public class TripService extends Service {
                 accumulateElapsedTime(monotonicNow);
                 lastTickTime = 0;
 
-                prefs.edit().putLong(PerfsKey.TripService.getLastAccOff(), wallTimeNow).commit();
-
                 CarLog.i(TAG, "Engine off, trip end");
             }
 
@@ -293,29 +334,32 @@ public class TripService extends Service {
     }
 
     /**
-     * Vérifie s'il est nécessaire de remettre les statistiques du trajet à zéro (changement de jour + 3h de pause).
+     * Remet les statistiques à zéro quand la journée de trajet courante (de 3 h à 3 h, voir
+     * {@link TripStats#tripDay(long)}) est plus récente que celle du compteur.
+     * <p>
+     * Jamais vers une journée plus ancienne (heure qui recule) : le compteur serait rattaché à une
+     * journée déjà enregistrée, et la sauvegarde en base (upsert par jour) l'écraserait avec 0.
+     * </p>
      */
     private void checkSmartReset() {
         try {
-            long wallTimeNow = System.currentTimeMillis();
-            long lastOffTime = prefs.getLong(PerfsKey.TripService.getLastAccOff(), wallTimeNow);
-            long gapMillis = wallTimeNow - lastOffTime;
-            if (gapMillis < 0) {
-                gapMillis = 0; // Sécurité si l'horloge système a reculé pendant la veille
+            String tripDay = TripStats.tripDay(System.currentTimeMillis());
+            String fullDay = fullDailyTrip.getDayStr();
+            String shownDay = dailyTrip.getDayStr();
+            // Format "yyyy-MM-dd" : l'ordre alphabétique est l'ordre chronologique
+            if (tripDay.compareTo(fullDay) <= 0 && tripDay.compareTo(shownDay) <= 0) {
+                if (tripDay.compareTo(fullDay) < 0 && !tripDay.equals(lastBehindDay)) {
+                    lastBehindDay = tripDay;
+                    CarLog.w(TAG, "Clock behind the trip day (" + tripDay + " < " + fullDay + "): no reset");
+                }
+                return;
             }
-
-            String todayStr = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date(wallTimeNow));
-
-            long offDurationHours = gapMillis / (1000 * 60 * 60);
-
-            if (!todayStr.equals(dailyTrip.getDayStr()) && offDurationHours >= 3) {
-                dailyTrip.reset();
-                fullDailyTrip.reset();
-
-                notifyTripUpdated();
-
-                CarLog.i(TAG, "Smart Reset executed: daily data reset.");
-            }
+            CarLog.i(TAG, "Smart Reset: trip day " + fullDay + " (shown " + shownDay + ") -> " + tripDay
+                    + " (" + Math.round(fullDailyTrip.getDistanceMeters() / 1000f) + " km, "
+                    + fullDailyTrip.getDriveTimeMinutes() + " min)");
+            dailyTrip.reset();
+            fullDailyTrip.reset();
+            notifyTripUpdated();
         } catch (Exception e) {
             CarLog.e(TAG, "Smart Reset error", e);
         }
@@ -410,10 +454,16 @@ public class TripService extends Service {
         super.onDestroy();
         mainHandler.removeCallbacks(timeTick);
         try {
+            unregisterReceiver(timeChangedReceiver);
+        } catch (Exception e) {
+            CarLog.e(TAG, "Erreur désinscription changement d'heure", e);
+        }
+        try {
             if (isBound) {
                 if (telemetryService != null) {
                     telemetryService.getData().engineOn.unbind(engineOnObserver);
                     telemetryService.getData().odometer.unbind(odometerObserver);
+                    telemetryService.getData().contactOn.unbind(contactOnObserver);
                 }
                 unbindService(serviceConnection);
                 isBound = false;

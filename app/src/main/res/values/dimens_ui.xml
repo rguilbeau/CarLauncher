@@ -19,12 +19,16 @@
 
     <!-- Éléments -->
     <dimen name="ui_icon_circle">52dp</dimen>
+    <!-- Rond d'icône des tuiles de l'accueil (Navigation, Paramètres, Téléphone, Applications) -->
+    <dimen name="ui_tile_icon_circle">60dp</dimen>
     <dimen name="ui_icon">22dp</dimen>
     <dimen name="ui_button_round">56dp</dimen>
     <dimen name="ui_button_play">68dp</dimen>
     <dimen name="ui_button_small">44dp</dimen>
     <dimen name="ui_button_height">60dp</dimen>
     <dimen name="ui_list_row_height">64dp</dimen>
+    <!-- Lignes de la popup Paramètres : 56 pour que ses 5 lignes tiennent dans l'écran -->
+    <dimen name="ui_settings_row_height">56dp</dimen>
     <dimen name="ui_album_size">144dp</dimen>
     <dimen name="ui_rpm_arc_size">204dp</dimen>
     <dimen name="ui_rpm_arc_stroke">12.75dp</dimen>
@@ -50,7 +54,8 @@
     <dimen name="ui_text_dialog_title">30dp</dimen>
     <dimen name="ui_text_weather_temp">26dp</dimen>
     <dimen name="ui_text_music_title">28dp</dimen>
-    <dimen name="ui_text_tile_title">24dp</dimen>
+    <dimen name="ui_text_tile_title">28dp</dimen>
+    <dimen name="ui_text_tile_subtitle">18dp</dimen>
     <dimen name="ui_text_date">22dp</dimen>
     <dimen name="ui_text_button">20dp</dimen>
     <dimen name="ui_text_list_title">19dp</dimen>
@@ -58,7 +63,14 @@
     <dimen name="ui_text_subtitle">16dp</dimen>
     <dimen name="ui_text_label">15dp</dimen>
     <dimen name="ui_text_small">14dp</dimen>
-    <!-- Accueil en guidage (docs/maquette/AccueilGuidage.dc.html) : rangée musique compacte + panneau sous la carte -->
-    <dimen name="ui_guidance_row_height">112dp</dimen>
-    <dimen name="ui_guidance_panel_width">214dp</dimen>
+    <!-- Accueil en guidage (docs/maquette/AccueilGuidage.dc.html) : colonne de gauche resserrée
+         (horloge compacte, conduite, musique compacte), carte pleine hauteur avec sa barre « Masquer » -->
+    <dimen name="ui_clock_card_height_compact">148dp</dimen>
+    <dimen name="ui_text_clock_compact">72dp</dimen>
+    <dimen name="ui_rpm_arc_size_compact">164dp</dimen>
+    <dimen name="ui_text_speed_compact">44dp</dimen>
+    <dimen name="ui_text_trip_km_compact">48dp</dimen>
+    <dimen name="ui_text_trip_time_compact">30dp</dimen>
+    <dimen name="ui_music_compact_height">124dp</dimen>
+    <dimen name="ui_map_strip_width">56dp</dimen>
 </resources>

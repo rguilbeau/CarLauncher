@@ -14,11 +14,11 @@ body{margin:0}
 button{font:inherit;border:0;cursor:pointer;text-align:left}
 </style>
 </helmet>
-<section aria-label="Lecteur audio" style="width: 496px; height: 112px; box-sizing: border-box; padding: 14px 18px 14px 14px; background: #14171C; border-radius: 28px; display: flex; align-items: center; gap: 16px; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+<section aria-label="Lecteur audio" style="width: 500px; height: 124px; box-sizing: border-box; padding: 12px 18px 12px 12px; background: #14171C; border-radius: 28px; display: flex; align-items: center; gap: 16px; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
 
-<div style="width: 84px; height: 84px; flex-shrink: 0; border-radius: 16px; overflow: hidden">
+<div style="width: 100px; height: 100px; flex-shrink: 0; border-radius: 16px; overflow: hidden">
 <sc-if value="{{hasCover}}" hint-placeholder-val="{{ true }}">
-<svg width="84" height="84" viewBox="0 0 100 100" role="img" aria-label="Pochette de l'album">
+<svg width="100" height="100" viewBox="0 0 100 100" role="img" aria-label="Pochette de l'album">
 <rect width="100" height="100" fill="#221D45"></rect>
 <circle cx="50" cy="44" r="24" fill="#FF8A5B"></circle>
 <rect x="0" y="48" width="100" height="1.6" fill="#221D45"></rect>
@@ -32,7 +32,7 @@ button{font:inherit;border:0;cursor:pointer;text-align:left}
 </svg>
 </sc-if>
 <sc-if value="{{noCover}}" hint-placeholder-val="{{ false }}">
-<div role="img" aria-label="Pochette par défaut" style="width: 84px; height: 84px; background: #1B1F26; color: #5B6573; display: flex; align-items: center; justify-content: center">
+<div role="img" aria-label="Pochette par défaut" style="width: 100px; height: 100px; background: #1B1F26; color: #5B6573; display: flex; align-items: center; justify-content: center">
 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V5l10-2v12"></path><circle cx="6" cy="17" r="3"></circle><circle cx="16" cy="15" r="3"></circle></svg>
 </div>
 </sc-if>
@@ -69,7 +69,7 @@ button{font:inherit;border:0;cursor:pointer;text-align:left}
 </sc-if>
 </section>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5EEAD4","options":["#5EEAD4","#7CC4FF","#FFB547","#B7F36A","#FF8A7A","#B9A6FF"]},"etat":{"editor":"enum","options":["Lecture","Pause","Lancement auto","Aucune musique","Aucune appli choisie"],"default":"Lecture"},"titre":{"editor":"text","default":"Route de nuit"},"artiste":{"editor":"text","default":"Les Néons du Sud"},"progression":{"editor":"number","default":43,"min":0,"max":100},"$preview":{"width":496,"height":112}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5EEAD4","options":["#5EEAD4","#7CC4FF","#FFB547","#B7F36A","#FF8A7A","#B9A6FF"]},"etat":{"editor":"enum","options":["Lecture","Pause","Lancement auto","Aucune musique","Aucune appli choisie"],"default":"Lecture"},"titre":{"editor":"text","default":"Route de nuit"},"artiste":{"editor":"text","default":"Les Néons du Sud"},"progression":{"editor":"number","default":43,"min":0,"max":100},"$preview":{"width":500,"height":124}}'>
 class Component extends DCLogic {
   renderVals() {
     const p = this.props;

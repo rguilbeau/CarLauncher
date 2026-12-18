@@ -3,14 +3,17 @@ package com.rguilbeau.carlauncher.component.dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 
 import com.rguilbeau.carlauncher.CarLauncherApp;
 import com.rguilbeau.carlauncher.R;
@@ -18,6 +21,7 @@ import com.rguilbeau.carlauncher.activity.LogViewerActivity;
 import com.rguilbeau.carlauncher.component.button_strategy.ShortcutStrategy;
 import com.rguilbeau.carlauncher.manager.AccentColors;
 import com.rguilbeau.carlauncher.manager.AccentManager;
+import com.rguilbeau.carlauncher.manager.AutoPlayManager;
 import com.rguilbeau.carlauncher.manager.maps.MapsSettings;
 import com.rguilbeau.carlauncher.utils.DeviceEnvironment;
 
@@ -43,6 +47,7 @@ public class SettingsDialog {
     private final View tileDay;
     private final View tileNight;
     private final TextView btnDone;
+    private final View rowAutoplayFast;
 
     /**
      * Instance stable de l'observateur d'accent (aperçu en direct dans la popup elle-même).
@@ -76,6 +81,16 @@ public class SettingsDialog {
                     dismiss();
                     new MapsSettingsDialog(context).show();
                 });
+
+        // Lecture auto rapide : réglage direct par l'interrupteur de la ligne
+        rowAutoplayFast = body.findViewById(R.id.rowAutoplayFast);
+        bindRow(rowAutoplayFast, R.drawable.ic_ui_bolt, "Lecture auto rapide", "", R.drawable.ic_ui_chevron_right);
+        rowAutoplayFast.findViewById(R.id.rowTrailing).setVisibility(View.GONE);
+        rowAutoplayFast.findViewById(R.id.rowSwitchTrack).setVisibility(View.VISIBLE);
+        rowAutoplayFast.setOnClickListener(v -> {
+            AutoPlayManager.setFast(context, !AutoPlayManager.isFast(context));
+            refreshAutoplayFast();
+        });
 
         bindRow(body.findViewById(R.id.rowUpdate), R.drawable.ic_ui_download,
                 "Mise à jour", "Rechercher une nouvelle version", R.drawable.ic_ui_chevron_right)
@@ -167,5 +182,25 @@ public class SettingsDialog {
         btnDone.setTextColor(AccentColors.onAccent(color));
         refreshAccentTile(tileDay, false);
         refreshAccentTile(tileNight, true);
+        refreshAutoplayFast();
+    }
+
+    /**
+     * Applique l'état de la Lecture auto rapide à sa ligne : sous-titre et interrupteur.
+     */
+    private void refreshAutoplayFast() {
+        boolean fast = AutoPlayManager.isFast(context);
+        ((TextView) rowAutoplayFast.findViewById(R.id.rowSubtitle)).setText(fast
+                ? "Musique lancée sans ouvrir l'appli" : "Ouvre l'appli musicale (plus lent)");
+        @ColorInt int accent = AccentManager.getColor(context);
+        View track = rowAutoplayFast.findViewById(R.id.rowSwitchTrack);
+        View knob = rowAutoplayFast.findViewById(R.id.rowSwitchKnob);
+        track.setBackgroundTintList(fast ? ColorStateList.valueOf(accent) : null);
+        knob.setBackgroundTintList(ColorStateList.valueOf(fast
+                ? AccentColors.onAccent(accent) : ContextCompat.getColor(context, R.color.ui_text_secondary)));
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) knob.getLayoutParams();
+        lp.gravity = fast ? Gravity.END : Gravity.START;
+        knob.setLayoutParams(lp);
+        rowAutoplayFast.setContentDescription("Lecture auto rapide : " + (fast ? "activée" : "désactivée"));
     }
 }

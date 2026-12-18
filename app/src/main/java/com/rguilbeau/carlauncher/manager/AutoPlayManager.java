@@ -10,6 +10,8 @@ import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.view.KeyEvent;
 
 
 import com.rguilbeau.carlauncher.service.notification.NotificationService;
@@ -24,6 +26,20 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Gestionnaire d'Autoplay intelligent.
  * Gère le lancement automatique d'une application musicale, l'attente de son initialisation,
  * et l'envoi de la commande de lecture dès qu'elle est prête, avec retour au Launcher.
+ * <p>
+ * Instance unique ({@link #getInstance(Context)}) : l'accueil et les cartes musique partagent la
+ * même séquence, ses tâches en attente et son délai d'expiration.
+ * <p>
+ * Deux façons de démarrer l'appli musicale quand elle n'est pas prête :
+ * <ul>
+ *   <li><b>rapide</b> (réglage {@link #isFast(Context)}, par défaut) : la touche média Lecture lui
+ *   est envoyée en broadcast, comme un casque Bluetooth. L'appli démarre en arrière-plan et reprend
+ *   son dernier morceau, sans afficher d'écran (Spotify : ~2,5 s, même arrêtée de force — essais
+ *   du 2026-12-16). Si rien ne joue après {@link #FAST_FALLBACK_MS}, on passe à la méthode
+ *   classique ;</li>
+ *   <li><b>classique</b> : l'appli est ouverte, puis l'accueil revient au premier plan (son écran
+ *   de démarrage reste visible un instant).</li>
+ * </ul>
  *
  * @author rguilbeau
  * @version 2.5
@@ -62,6 +78,12 @@ public class AutoPlayManager {
      * le processus est abandonné pour nettoyer la mémoire et arrêter les écoutes en arrière-plan.
      */
     private static final long TIMEOUT_MS = 20000L;
+
+    /**
+     * Mode rapide : délai après la touche Lecture au-delà duquel, si rien ne joue, l'appli est
+     * ouverte comme en mode classique.
+     */
+    private static final long FAST_FALLBACK_MS = 6000L;
 
     /**
      * Indicateur thread-safe permettant de savoir si une séquence d'Autoplay est en cours,
@@ -126,15 +148,60 @@ public class AutoPlayManager {
      */
     private Runnable pendingPlayRunnable;
 
+    /** Instance unique, créée au premier appel de {@link #getInstance(Context)}. */
+    private static AutoPlayManager instance;
+
+    /**
+     * Dernier état du contact reçu ({@code null} avant le premier). Sert à ne lancer l'Autoplay
+     * que sur un vrai passage à « mis » : le rejeu de la valeur courante quand l'accueil se
+     * réabonne (activité recréée) ne doit pas relancer une musique mise en pause.
+     */
+    private Boolean lastContactOn;
+
+    /**
+     * Renvoie le gestionnaire unique de l'application.
+     *
+     * @param context Un contexte Android (le contexte d'application est conservé).
+     * @return L'instance partagée.
+     */
+    public static synchronized AutoPlayManager getInstance(Context context) {
+        if (instance == null) {
+            instance = new AutoPlayManager(context);
+        }
+        return instance;
+    }
+
     /**
      * Initialise le gestionnaire d'Autoplay et récupère les services système nécessaires.
      *
      * @param context Le contexte Android.
      */
-    public AutoPlayManager(Context context) {
+    private AutoPlayManager(Context context) {
         this.context = context.getApplicationContext();
         this.sessionManager = (MediaSessionManager) this.context.getSystemService(Context.MEDIA_SESSION_SERVICE);
         this.notificationComponent = new ComponentName(this.context, NotificationService.class);
+    }
+
+    /**
+     * Lecture auto rapide activée (Paramètres) : démarrage sans ouvrir l'appli musicale.
+     *
+     * @param context Un contexte Android.
+     * @return true par défaut.
+     */
+    public static boolean isFast(Context context) {
+        return context.getSharedPreferences(PerfsKey.getPrefsName(), Context.MODE_PRIVATE)
+                .getBoolean(PerfsKey.AutoPlay.getFast(), true);
+    }
+
+    /**
+     * Active ou désactive la lecture auto rapide.
+     *
+     * @param context Un contexte Android.
+     * @param fast    true pour démarrer sans ouvrir l'appli musicale.
+     */
+    public static void setFast(Context context, boolean fast) {
+        context.getSharedPreferences(PerfsKey.getPrefsName(), Context.MODE_PRIVATE)
+                .edit().putBoolean(PerfsKey.AutoPlay.getFast(), fast).apply();
     }
 
     /**
@@ -144,6 +211,22 @@ public class AutoPlayManager {
      */
     public static boolean isRunning() {
         return isRunning.get();
+    }
+
+    /**
+     * À appeler à chaque état du contact reçu (thread principal). Lance l'Autoplay différé
+     * seulement quand le contact passe à « mis » (ou au premier état reçu après le démarrage de
+     * l'application, contact déjà mis), pas quand la même valeur est rejouée.
+     *
+     * @param contactOn true si le contact est mis.
+     */
+    public void onContactChanged(boolean contactOn) {
+        boolean wasOn = Boolean.TRUE.equals(lastContactOn);
+        lastContactOn = contactOn;
+        if (contactOn && !wasOn) {
+            CarLog.i(TAG, "Contact mis — Launching Autoplay");
+            startAutoplayDelayed();
+        }
     }
 
     /**
@@ -196,12 +279,25 @@ public class AutoPlayManager {
 
             boundController = existingController;
             registerControllerCallback(boundController, savedPackage);
+            // Sans délai d'expiration ici, un PLAY ignoré laissait l'Autoplay « en cours » pour toujours
+            armTimeout();
 
             schedulePlay(existingController);
             return;
         }
 
         long initialDelay = delayed ? PRE_LAUNCH_DELAY_MS : 0L;
+
+        if (isFast(context)) {
+            handler.postDelayed(() -> {
+                if (!isRunning.get()) return;
+                CarLog.i(TAG, "Fast mode: sending PLAY key to " + savedPackage);
+                sendPlayKey(savedPackage);
+                attachEventListeners(savedPackage);
+                handler.postDelayed(() -> fallBackToLaunch(savedPackage), FAST_FALLBACK_MS);
+            }, initialDelay);
+            return;
+        }
 
         handler.postDelayed(new Runnable() {
             /**
@@ -225,6 +321,52 @@ public class AutoPlayManager {
                 }, DISPLAY_DELAY_MS);
             }
         }, initialDelay);
+    }
+
+    /**
+     * Mode rapide sans résultat : rien ne joue après {@link #FAST_FALLBACK_MS}. L'appli est ouverte
+     * comme en mode classique, et l'attente de sa session (puis le PLAY) reprend de zéro.
+     *
+     * @param packageName L'appli musicale.
+     */
+    private void fallBackToLaunch(final String packageName) {
+        if (!isRunning.get() || isMediaPlaying()) return;
+        CarLog.w(TAG, "Fast mode: nothing playing after " + FAST_FALLBACK_MS + "ms, opening the app.");
+        if (pendingPlayRunnable != null) {
+            handler.removeCallbacks(pendingPlayRunnable);
+            pendingPlayRunnable = null;
+        }
+        isPlayScheduled = false;
+        removeSessionListener();
+        launchTargetApp(packageName);
+        handler.postDelayed(() -> {
+            if (!isRunning.get()) return;
+            returnToLauncher();
+            attachEventListeners(packageName);
+        }, DISPLAY_DELAY_MS);
+    }
+
+    /**
+     * Envoie la touche média Lecture (appui puis relâché) à l'appli, sans l'ouvrir. Le broadcast
+     * vise le paquet et non un récepteur nommé : valable pour toute appli musicale. Le drapeau
+     * INCLUDE_STOPPED_PACKAGES la réveille même si elle a été arrêtée de force (veille QF).
+     *
+     * @param packageName L'appli musicale.
+     */
+    private void sendPlayKey(String packageName) {
+        long now = SystemClock.uptimeMillis();
+        try {
+            for (int action : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
+                Intent intent = new Intent(Intent.ACTION_MEDIA_BUTTON)
+                        .setPackage(packageName)
+                        .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
+                        .putExtra(Intent.EXTRA_KEY_EVENT,
+                                new KeyEvent(now, now, action, KeyEvent.KEYCODE_MEDIA_PLAY, 0));
+                context.sendBroadcast(intent);
+            }
+        } catch (Exception e) {
+            CarLog.e(TAG, "Error sending PLAY key to " + packageName, e);
+        }
     }
 
     /**
@@ -303,17 +445,7 @@ public class AutoPlayManager {
      * @param packageName Le nom du package de l'application musicale à surveiller.
      */
     private void attachEventListeners(final String packageName) {
-        timeoutRunnable = new Runnable() {
-            /**
-             * Force l'arrêt de la séquence d'Autoplay lorsque le délai limite est écoulé.
-             */
-            @Override
-            public void run() {
-                CarLog.w(TAG, "Timeout reached! Forcing shutdown.");
-                stop();
-            }
-        };
-        handler.postDelayed(timeoutRunnable, TIMEOUT_MS);
+        armTimeout();
 
         if (checkAndSchedulePlayIfReady(packageName)) {
             return;
@@ -337,6 +469,20 @@ public class AutoPlayManager {
         } catch (Exception e) {
             CarLog.e(TAG, "Error registering OnActiveSessionsChangedListener", e);
         }
+    }
+
+    /**
+     * (Ré)arme le délai d'expiration global : passé {@link #TIMEOUT_MS}, la séquence est abandonnée.
+     */
+    private void armTimeout() {
+        if (timeoutRunnable != null) {
+            handler.removeCallbacks(timeoutRunnable);
+        }
+        timeoutRunnable = () -> {
+            CarLog.w(TAG, "Timeout reached! Forcing shutdown.");
+            stop();
+        };
+        handler.postDelayed(timeoutRunnable, TIMEOUT_MS);
     }
 
     /**
@@ -418,14 +564,7 @@ public class AutoPlayManager {
         isPlayScheduled = true;
         CarLog.i(TAG, "Metadata validated. Scheduling PLAY in " + POST_METADATA_DELAY_MS + "ms.");
 
-        if (sessionManager != null && sessionListener != null) {
-            try {
-                sessionManager.removeOnActiveSessionsChangedListener(sessionListener);
-            } catch (Exception e) {
-                CarLog.e(TAG, "Error removing sessionListener", e);
-            }
-            sessionListener = null;
-        }
+        removeSessionListener();
 
         pendingPlayRunnable = new Runnable() {
             /**
@@ -433,6 +572,14 @@ public class AutoPlayManager {
              */
             @Override
             public void run() {
+                pendingPlayRunnable = null;
+                // La séquence a pu être arrêtée, ou une lecture lancée entre-temps (par l'utilisateur)
+                if (!isRunning.get()) return;
+                if (isMediaPlaying()) {
+                    CarLog.i(TAG, "Something is already playing. PLAY not sent.");
+                    stop();
+                    return;
+                }
                 try {
                     if (controller != null && controller.getTransportControls() != null) {
                         CarLog.i(TAG, "Sending PLAY command. Waiting for playback confirmation...");
@@ -510,17 +657,24 @@ public class AutoPlayManager {
     }
 
     /**
-     * Retire tous les écouteurs actifs (sessions et callback de lecteur) et annule le timeout.
+     * Arrête de surveiller l'apparition des sessions média.
      */
-    private void detachAllListeners() {
+    private void removeSessionListener() {
         if (sessionManager != null && sessionListener != null) {
             try {
                 sessionManager.removeOnActiveSessionsChangedListener(sessionListener);
             } catch (Exception e) {
+                CarLog.e(TAG, "Error removing sessionListener", e);
             }
-            sessionListener = null;
         }
+        sessionListener = null;
+    }
 
+    /**
+     * Retire tous les écouteurs actifs (sessions et callback de lecteur) et annule le timeout.
+     */
+    private void detachAllListeners() {
+        removeSessionListener();
         unbindControllerCallback();
 
         if (timeoutRunnable != null) {
@@ -537,10 +691,10 @@ public class AutoPlayManager {
         isPlayScheduled = false;
         detachAllListeners();
 
-        if (pendingPlayRunnable != null) {
-            handler.removeCallbacks(pendingPlayRunnable);
-            pendingPlayRunnable = null;
-        }
+        // Tout ce qui attend encore (lancement différé, retour à l'accueil, PLAY) : sinon une
+        // séquence relancée aussitôt après pourrait exécuter les tâches de la précédente.
+        handler.removeCallbacksAndMessages(null);
+        pendingPlayRunnable = null;
 
         if (isRunning.compareAndSet(true, false)) {
             notifyListeners(false);

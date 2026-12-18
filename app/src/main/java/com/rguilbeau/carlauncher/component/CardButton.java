@@ -77,8 +77,6 @@ public class CardButton extends FrameLayout implements View.OnClickListener, Vie
         String description = "";
         String activityName = "";
         int cardIconResId = 0;
-        boolean compact = false;
-
         // Lecture et extraction des attributs déclarés directement dans le layout XML
         if (attrs != null) {
             try {
@@ -89,7 +87,6 @@ public class CardButton extends FrameLayout implements View.OnClickListener, Vie
                 description = a.getString(R.styleable.CardButton_cardDescription);
                 cardIconResId = a.getResourceId(R.styleable.CardButton_cardIcon, 0);
                 activityName = a.getString(R.styleable.CardButton_cardActivityName);
-                compact = a.getBoolean(R.styleable.CardButton_cardCompact, false);
                 a.recycle();
             } catch (Exception e) {
                 CarLog.e(TAG, "Error extracting custom attributes from XML", e);
@@ -97,8 +94,7 @@ public class CardButton extends FrameLayout implements View.OnClickListener, Vie
         }
 
         // Inflation du layout XML définissant la structure visuelle interne de la carte
-        // (compact : bouton du panneau de l'accueil en guidage, sans description)
-        LayoutInflater.from(context).inflate(compact ? R.layout.card_button_compact : R.layout.card_button, this, true);
+        LayoutInflater.from(context).inflate(R.layout.card_button, this, true);
         View root = findViewById(R.id.card_root);
 
         // Application dynamique des styles et contenus textuels sur les composants enfants

@@ -1,12 +1,11 @@
 package com.rguilbeau.carlauncher.component;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
 
@@ -17,21 +16,27 @@ import com.rguilbeau.carlauncher.R;
 import com.rguilbeau.carlauncher.manager.maps.MapsEmbed;
 import com.rguilbeau.carlauncher.manager.maps.MapsSettings;
 import com.rguilbeau.carlauncher.service.notification.MapsGuidance;
-import com.rguilbeau.carlauncher.service.notification.NotificationService;
 import com.rguilbeau.carlauncher.utils.log.CarLog;
 
 /**
- * Colonne de droite de l'accueil : musique et tuiles, remplacées par la carte Google Maps, le
- * bandeau musique compact et le panneau de raccourcis pendant un guidage
- * (docs/maquette/AccueilGuidage.dc.html, AccueilTransition.dc.html).
+ * Colonne de droite de l'accueil, et bascule de tout l'accueil en mode guidage
+ * (docs/maquette/AccueilGuidage.dc.html, AccueilCarteMasquee.dc.html, AccueilTransition.dc.html).
  * <p>
- * Contient deux enfants : {@code homeRight} (accueil normal) et {@code guidanceRight} (guidage), qui
- * contient la zone carte {@code mapsZone} et la rangée {@code guidanceRow}. La zone carte reste
- * toujours VISIBLE (sa surface doit exister pour que Maps soit posé dans l'écran virtuel) : hors
- * guidage elle est seulement poussée hors de l'écran, à droite.
+ * Contient deux enfants : {@code homeRight} (musique et tuiles) et la zone carte {@code mapsZone},
+ * sur toute la hauteur. La zone carte reste toujours VISIBLE (sa surface doit exister pour que Maps
+ * soit posé dans l'écran virtuel) : hors guidage elle est seulement poussée hors de l'écran, à droite.
  * </p>
- * Arrivée (fin de la notification de guidage) : bandeau « Arrivé », retour à l'accueil après 5 s.
- * ✕ (confirmé) arrête le guidage Maps et retire aussitôt la carte.
+ * <p>
+ * Carte affichée, la colonne de gauche se resserre (horloge 148, conduite plus petite) et reçoit la
+ * musique compacte en bas ; plus de tuiles ni de raccourcis. Ce sont les mêmes vues que l'accueil
+ * normal (une seule météo, un seul GPS), passées en mode compact pendant qu'elles sont invisibles.
+ * </p>
+ * <p>
+ * La barre « Masquer » de la carte ramène l'accueil classique pour ce guidage seulement : la tuile
+ * Navigation affiche alors la manœuvre et la rouvre ({@link #reopenMap()}). Le guidage suivant
+ * réaffiche la carte d'office. Arrivée (fin de la notification de guidage) : bandeau « Arrivé »,
+ * retour à l'accueil après 5 s.
+ * </p>
  */
 public class HomeRightColumn extends FrameLayout implements MapsGuidance.Listener, MapsSettings.Listener {
 
@@ -40,12 +45,28 @@ public class HomeRightColumn extends FrameLayout implements MapsGuidance.Listene
     private static final PathInterpolator ENTER = new PathInterpolator(0.2f, 0f, 0f, 1f);
     private static final PathInterpolator EXIT = new PathInterpolator(0.3f, 0f, 0.8f, 0.15f);
 
+    /** Fondu de sortie de l'accueil d'un mode, avant l'entrée de l'autre. */
+    private static final int FADE_MS = 400;
+    /** Montée des cartes de gauche, décalées de {@link #STAGGER_MS}. */
+    private static final int RISE_MS = 400;
+    private static final int STAGGER_MS = 100;
+    private static final int RISE_DP = 30;
+    /** Entrée / sortie de la carte par la droite. */
+    private static final int MAP_IN_MS = 600;
+    private static final int MAP_OUT_MS = 400;
+
     /** Durée du bandeau « Arrivé » avant le retour à l'accueil. */
     private static final int ARRIVAL_SECONDS = 5;
 
     private View homeRight;
     private CardMapsZone mapsZone;
-    private View guidanceRow;
+
+    // Colonne de gauche (même rangée)
+    private CardWeather cardWeather;
+    private View cardDriving;
+    private CardSpeed cardSpeed;
+    private CardTrip cardTrip;
+    private View leftMusic;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -53,12 +74,13 @@ public class HomeRightColumn extends FrameLayout implements MapsGuidance.Listene
     private boolean shown;
     private boolean inArrival;
 
-    /**
-     * Carte fermée par ✕ : elle ne revient pas tant que le guidage arrêté n'a pas disparu (les
-     * dernières mises à jour de sa notification peuvent arriver après l'arrêt).
-     */
-    private boolean dismissed;
+    /** Carte masquée par la barre « Masquer » : jusqu'à la fin de ce guidage ou la tuile Navigation. */
+    private boolean masked;
     private int arrivalLeft;
+
+    /** Seconde phase d'une transition (après le fondu de sortie). */
+    @Nullable
+    private Runnable pendingPhase;
 
     private final Runnable arrivalTick = new Runnable() {
         @Override
@@ -83,9 +105,7 @@ public class HomeRightColumn extends FrameLayout implements MapsGuidance.Listene
         super.onFinishInflate();
         homeRight = findViewById(R.id.homeRight);
         mapsZone = findViewById(R.id.mapsZone);
-        guidanceRow = findViewById(R.id.guidanceRow);
-        guidanceRow.setVisibility(INVISIBLE);
-        mapsZone.setOnQuit(this::closeMap);
+        mapsZone.setOnHide(this::maskMap);
         // La carte démarre hors de l'écran ; position précise dès la première mise en page
         mapsZone.setTranslationX(10_000);
     }
@@ -99,6 +119,7 @@ public class HomeRightColumn extends FrameLayout implements MapsGuidance.Listene
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        bindLeftColumn();
         MapsSettings.addListener(this);
         MapsGuidance.addListener(this);
     }
@@ -109,26 +130,39 @@ public class HomeRightColumn extends FrameLayout implements MapsGuidance.Listene
         MapsSettings.removeListener(this);
         MapsGuidance.removeListener(this);
         handler.removeCallbacksAndMessages(null);
+        pendingPhase = null;
+    }
+
+    /** La colonne de gauche est une sœur : elle n'existe qu'une fois la rangée assemblée. */
+    private void bindLeftColumn() {
+        if (cardWeather != null) return;
+        View row = (View) getParent();
+        cardWeather = row.findViewById(R.id.cardWeather);
+        cardDriving = row.findViewById(R.id.cardDriving);
+        cardSpeed = row.findViewById(R.id.cardSpeed);
+        cardTrip = row.findViewById(R.id.cardTrip);
+        leftMusic = row.findViewById(R.id.leftMusic);
     }
 
     @Override
     public void onGuidanceChanged(@NonNull MapsGuidance.Snapshot snapshot) {
         boolean enabled = MapsSettings.isEnabled(getContext());
-        if (!snapshot.navigating && dismissed) {
-            CarLog.i(TAG, "Guidance stopped after ✕");
-            dismissed = false;
-            return;
-        }
         if (snapshot.navigating) {
-            if (dismissed) return;
             if (inArrival) {
                 // Nouveau trajet pendant le compte à rebours
                 inArrival = false;
                 handler.removeCallbacks(arrivalTick);
             }
-            mapsZone.showGuidance(snapshot);
-            if (enabled && !shown) show(isLaidOut());
-        } else if (shown && !inArrival) {
+            mapsZone.showGuidance();
+            if (enabled && !shown && !masked) show(isLaidOut());
+            return;
+        }
+        if (masked) {
+            // Fin du guidage masqué : le prochain réaffichera la carte
+            CarLog.i(TAG, "Guidance ended while map hidden");
+            masked = false;
+        }
+        if (shown && !inArrival) {
             CarLog.i(TAG, "Guidance ended: arrival banner");
             inArrival = true;
             arrivalLeft = ARRIVAL_SECONDS;
@@ -144,85 +178,156 @@ public class HomeRightColumn extends FrameLayout implements MapsGuidance.Listene
             handler.removeCallbacks(arrivalTick);
             if (shown) hide(false);
             MapsEmbed.get(getContext()).release();
-        } else if (MapsGuidance.get().navigating && !dismissed && !shown) {
+        } else if (MapsGuidance.get().navigating && !masked && !shown) {
             show(false);
         }
     }
 
     /**
-     * ✕ confirmé : arrête le guidage Maps et retire la carte de l'accueil, sans bandeau d'arrivée.
+     * Barre « Masquer » : accueil classique pour ce guidage ; la tuile Navigation le montre.
      */
-    private void closeMap() {
+    private void maskMap() {
+        masked = true;
         inArrival = false;
         handler.removeCallbacks(arrivalTick);
-        if (MapsGuidance.get().navigating) {
-            dismissed = true;
-            NotificationService.stopNavigation();
-        }
         if (shown) hide(true);
+    }
+
+    /**
+     * Tuile Navigation pendant un guidage dont la carte est masquée : la rouvre.
+     *
+     * @return true si la carte a été rouverte (sinon la tuile ouvre Maps en plein écran)
+     */
+    public boolean reopenMap() {
+        if (!masked || !MapsGuidance.get().navigating || !MapsSettings.isEnabled(getContext())) return false;
+        CarLog.i(TAG, "Map reopened from the navigation tile");
+        masked = false;
+        if (!shown) show(true);
+        return true;
     }
 
     // ---------------------------------------------------------------------------------------------
     // Transitions (docs/maquette/AccueilTransition.dc.html)
     // ---------------------------------------------------------------------------------------------
 
+    /**
+     * Fondu de tout l'accueil (sauf la clim), puis la carte entre par la droite et les cartes de
+     * gauche, resserrées, montent l'une après l'autre.
+     */
     private void show(boolean animate) {
         shown = true;
         CarLog.i(TAG, "Map shown on home");
         MapsEmbed.get(getContext()).setZoneShown(true);
         cancelAnimations();
         if (!animate) {
-            homeRight.setAlpha(0f);
             homeRight.setVisibility(INVISIBLE);
+            setLeftCompact(true);
+            for (View v : leftCards()) resetView(v);
             mapsZone.setTranslationX(0);
-            guidanceRow.setVisibility(VISIBLE);
-            guidanceRow.setAlpha(1f);
-            guidanceRow.setTranslationY(0);
             return;
         }
-        homeRight.animate().alpha(0f).setDuration(400).withEndAction(() -> homeRight.setVisibility(INVISIBLE));
-        mapsZone.setTranslationX(offscreenX());
-        mapsZone.animate().translationX(0).setStartDelay(200).setDuration(600).setInterpolator(ENTER);
-        guidanceRow.setVisibility(VISIBLE);
-        guidanceRow.setAlpha(0f);
-        guidanceRow.setTranslationY(dp(40));
-        guidanceRow.animate().alpha(1f).translationY(0).setStartDelay(600).setDuration(500).setInterpolator(ENTER);
+        for (View v : new View[]{homeRight, cardWeather, cardDriving}) {
+            v.animate().alpha(0f).setDuration(FADE_MS);
+        }
+        runAfterFade(() -> {
+            homeRight.setVisibility(INVISIBLE);
+            setLeftCompact(true);
+            rise(leftCards());
+            mapsZone.setTranslationX(offscreenX());
+            mapsZone.animate().translationX(0).setDuration(MAP_IN_MS).setInterpolator(ENTER);
+        });
     }
 
+    /**
+     * Les cartes de gauche et la carte sortent, puis l'accueil classique revient en fondu.
+     */
     private void hide(boolean animate) {
         shown = false;
         CarLog.i(TAG, "Map hidden from home");
         cancelAnimations();
-        homeRight.setVisibility(VISIBLE);
         if (!animate) {
+            setLeftCompact(false);
+            homeRight.setVisibility(VISIBLE);
+            for (View v : new View[]{homeRight, cardWeather, cardDriving}) resetView(v);
             finishHide();
             return;
         }
-        guidanceRow.animate().alpha(0f).translationY(dp(40)).setDuration(300).setInterpolator(EXIT);
-        mapsZone.animate().translationX(offscreenX()).setStartDelay(150).setDuration(400).setInterpolator(EXIT)
-                .setListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
-                        mapsZone.animate().setListener(null);
-                        if (!shown) finishHide();
-                    }
-                });
-        homeRight.setAlpha(0f);
-        homeRight.animate().alpha(1f).setStartDelay(450).setDuration(400);
+        for (View v : leftCards()) {
+            v.animate().alpha(0f).translationY(dp(RISE_DP)).setDuration(FADE_MS - 100).setInterpolator(EXIT);
+        }
+        mapsZone.animate().translationX(offscreenX()).setDuration(MAP_OUT_MS).setInterpolator(EXIT);
+        runAfterFade(() -> {
+            setLeftCompact(false);
+            homeRight.setVisibility(VISIBLE);
+            for (View v : new View[]{homeRight, cardWeather, cardDriving}) {
+                v.setTranslationY(0);
+                v.setAlpha(0f);
+                v.animate().alpha(1f).setDuration(FADE_MS);
+            }
+            finishHide();
+        });
     }
 
     private void finishHide() {
-        homeRight.setAlpha(1f);
         mapsZone.setTranslationX(offscreenX());
-        guidanceRow.setVisibility(INVISIBLE);
         MapsEmbed.get(getContext()).setZoneShown(false);
     }
 
+    /**
+     * Colonne de gauche du mode guidage : horloge compacte, conduite resserrée, musique compacte.
+     * Appelée pendant que les cartes sont invisibles.
+     */
+    private void setLeftCompact(boolean compact) {
+        cardWeather.setCompact(compact);
+        ViewGroup.LayoutParams lp = cardWeather.getLayoutParams();
+        lp.height = getResources().getDimensionPixelSize(
+                compact ? R.dimen.ui_clock_card_height_compact : R.dimen.ui_clock_card_height);
+        cardWeather.setLayoutParams(lp);
+        cardSpeed.setCompact(compact);
+        cardTrip.setCompact(compact);
+        // Marge en haut et en bas : sinon la poubelle du trajet touche le bord de la carte
+        int pad = compact ? Math.round(dp(16)) : 0;
+        cardDriving.setPadding(cardDriving.getPaddingLeft(), pad, cardDriving.getPaddingRight(), pad);
+        leftMusic.setVisibility(compact ? VISIBLE : GONE);
+    }
+
+    private View[] leftCards() {
+        return new View[]{cardWeather, cardDriving, leftMusic};
+    }
+
+    /** Montée en fondu, décalée d'une carte à l'autre. */
+    private void rise(View[] views) {
+        for (int i = 0; i < views.length; i++) {
+            View v = views[i];
+            v.setAlpha(0f);
+            v.setTranslationY(dp(RISE_DP));
+            v.animate().alpha(1f).translationY(0).setStartDelay((long) i * STAGGER_MS)
+                    .setDuration(RISE_MS).setInterpolator(ENTER);
+        }
+    }
+
+    private void runAfterFade(Runnable phase) {
+        pendingPhase = () -> {
+            pendingPhase = null;
+            phase.run();
+        };
+        handler.postDelayed(pendingPhase, FADE_MS);
+    }
+
     private void cancelAnimations() {
-        for (View v : new View[]{homeRight, mapsZone, guidanceRow}) {
+        if (pendingPhase != null) {
+            handler.removeCallbacks(pendingPhase);
+            pendingPhase = null;
+        }
+        for (View v : new View[]{homeRight, mapsZone, cardWeather, cardDriving, leftMusic}) {
             v.animate().cancel();
             v.animate().setStartDelay(0).setListener(null);
         }
+    }
+
+    private static void resetView(View v) {
+        v.setAlpha(1f);
+        v.setTranslationY(0);
     }
 
     /** Décalage qui pousse la carte juste hors de l'écran, à droite. */

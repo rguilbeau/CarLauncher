@@ -23,6 +23,7 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.provider.Settings;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.TouchDelegate;
 import android.view.View;
@@ -94,14 +95,24 @@ public class CardWeather extends FrameLayout implements Runnable {
     private static final long REFRESH_INTERVAL_MS = 600000L;
 
     /**
-     * Hauteur réservée au-dessus de la ligne de base de l'heure (hauteur des chiffres à 76dp).
+     * Haut des chiffres au-dessus de la ligne de base, en em (compteur_407.ttf : 1568 / 2048).
      */
-    private static final int CLOCK_CAP_HEIGHT_DP = 58;
+    private static final float DIGIT_TOP_EM = 1568f / 2048f;
 
     /**
-     * Hauteur réservée sous la ligne de base de l'heure (débord des chiffres arrondis).
+     * Débord des chiffres arrondis (0, 3, 6...) sous la ligne de base, en em (32 / 2048).
      */
-    private static final int CLOCK_BELOW_BASELINE_DP = 6;
+    private static final float DIGIT_BOTTOM_EM = 32f / 2048f;
+
+    /**
+     * Marge gardée au-dessus et au-dessous des chiffres de l'heure, en dp.
+     */
+    private static final int CLOCK_DIGIT_MARGIN_DP = 1;
+
+    /**
+     * Heure de la carte.
+     */
+    private final TextView txtClock;
 
     /**
      * Composant visuel affichant la température extérieure du véhicule en °C.
@@ -334,18 +345,8 @@ public class CardWeather extends FrameLayout implements Runnable {
         btnDay = findViewById(R.id.btnDay);
         btnNight = findViewById(R.id.btnNight);
 
-        // Ramène la hauteur de l'heure à celle des chiffres (line-height: 1 de la maquette) : sans
-        // cela, l'interligne de la police dépasse la hauteur de la carte.
-        TextView txtClock = findViewById(R.id.txtClock);
-        float density = getResources().getDisplayMetrics().density;
-        // Marges intérieures négatives : TextViewCompat.setFirstBaselineToTopHeight refuse de
-        // descendre sous l'interligne de la police. On garde quelques pixels sous la ligne de base
-        // pour ne pas rogner les chiffres arrondis (3, 0, 6...).
-        Paint.FontMetricsInt metrics = txtClock.getPaint().getFontMetricsInt();
-        txtClock.setPadding(txtClock.getPaddingLeft(),
-                Math.round(CLOCK_CAP_HEIGHT_DP * density) + metrics.ascent,
-                txtClock.getPaddingRight(),
-                Math.round(CLOCK_BELOW_BASELINE_DP * density) - metrics.descent);
+        txtClock = findViewById(R.id.txtClock);
+        fitClockToDigits();
 
         toggleDayNight = findViewById(R.id.toggleDayNight);
         toggleDayNightThumb = findViewById(R.id.toggleDayNightThumb);
@@ -356,6 +357,38 @@ public class CardWeather extends FrameLayout implements Runnable {
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(context);
         connectivityManager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+    }
+
+    /**
+     * Mode compact de l'accueil en guidage (docs/maquette/ClockCard.dc.html, option compact) :
+     * marges resserrées et heure en 72 au lieu de 76. La hauteur de la carte (148 au lieu de 184)
+     * est donnée par l'accueil.
+     */
+    public void setCompact(boolean compact) {
+        float density = getResources().getDisplayMetrics().density;
+        View root = findViewById(R.id.card_root);
+        root.setPadding(root.getPaddingLeft(), Math.round((compact ? 16 : 18) * density),
+                root.getPaddingRight(), Math.round((compact ? 16 : 32) * density));
+        txtClock.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(
+                compact ? R.dimen.ui_text_clock_compact : R.dimen.ui_text_clock));
+        fitClockToDigits();
+    }
+
+    /**
+     * Ramène la boîte de l'heure à ses chiffres, avec la même marge dessus et dessous : centrée
+     * verticalement sur le sélecteur Jour/Nuit, ce sont les chiffres qui sont centrés, pas
+     * l'interligne de la police (qui dépasserait aussi de la carte).
+     * Marges intérieures négatives : TextViewCompat.setFirstBaselineToTopHeight refuse de
+     * descendre sous l'interligne de la police.
+     */
+    private void fitClockToDigits() {
+        float size = txtClock.getTextSize();
+        int margin = Math.round(CLOCK_DIGIT_MARGIN_DP * getResources().getDisplayMetrics().density);
+        Paint.FontMetricsInt metrics = txtClock.getPaint().getFontMetricsInt();
+        txtClock.setPadding(txtClock.getPaddingLeft(),
+                Math.round(size * DIGIT_TOP_EM) + margin + metrics.ascent,
+                txtClock.getPaddingRight(),
+                Math.round(size * DIGIT_BOTTOM_EM) + margin - metrics.descent);
     }
 
     /**

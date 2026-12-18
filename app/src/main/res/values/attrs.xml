@@ -6,8 +6,6 @@
         <attr name="cardTitle" format="string" />
         <attr name="cardDescription" format="string" />
         <attr name="cardActivityName" format="string" />
-        <!-- Bouton du panneau de l'accueil en guidage (icône au-dessus du titre, sans description) -->
-        <attr name="cardCompact" format="boolean" />
     </declare-styleable>
 
     <declare-styleable name="CardMusic">

@@ -267,7 +267,7 @@ public class CardMusic extends FrameLayout implements View.OnClickListener, View
 
         mediaSessionManager = (MediaSessionManager) context.getSystemService(Context.MEDIA_SESSION_SERVICE);
         notificationServiceComponent = new ComponentName(context, NotificationService.class);
-        autoPlayManager = new AutoPlayManager(context);
+        autoPlayManager = AutoPlayManager.getInstance(context);
 
         btnPlay.setOnClickListener(v -> play());
         findViewById(R.id.btnNext).setOnClickListener(v -> next());

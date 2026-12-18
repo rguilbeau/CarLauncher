@@ -15,7 +15,7 @@ body{margin:0}
 button{font:inherit;border:0;cursor:pointer;text-align:left}
 </style>
 </helmet>
-<section aria-label="Heure et météo" style="width: 500px; height: 184px; box-sizing: border-box; padding: 18px 28px 18px 32px; background: #14171C; border-radius: 28px; display: flex; flex-direction: column; justify-content: space-between; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
+<section aria-label="Heure et météo" style="width: 500px; height: {{h}}px; box-sizing: border-box; padding: {{pad}}; background: #14171C; border-radius: 28px; display: flex; flex-direction: column; justify-content: space-between; font-family: Inter, system-ui, sans-serif; color: #F2F4F7">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
 <span style="flex: 1; min-width: 0; font-size: 22px; color: #9AA3AF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{date}}</span>
 <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0">
@@ -48,9 +48,9 @@ Permission GPS manquante
 <span style="font-family: 'Compteur 407', Inter, sans-serif; font-size: 26px; font-weight: 400">{{temperature}}</span>
 </div>
 </div>
-<div style="display: flex; align-items: flex-end; justify-content: space-between">
-<div style="font-family: 'Compteur 407', Inter, sans-serif; font-size: 76px; font-weight: 400; line-height: 0.8; white-space: nowrap">{{heure}}</div>
-<div role="group" aria-label="Luminosité de l'écran" style="display: flex; padding: 3px; gap: 3px; margin-bottom: 6px; border-radius: 26px; background: #0D1013; border: 1px solid #232830">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<div style="transform: translateY(-0.07em); font-family: 'Compteur 407', Inter, sans-serif; font-size: {{timeSize}}px; font-weight: 400; line-height: 0.8; white-space: nowrap">{{heure}}</div>
+<div role="group" aria-label="Luminosité de l'écran" style="display: flex; padding: 3px; gap: 3px; border-radius: 26px; background: #0D1013; border: 1px solid #232830">
 <button aria-label="Jour : écran plus lumineux" aria-pressed="{{dayPressed}}" style="width: 52px; height: 44px; border-radius: 22px; background: {{dayBg}}; color: {{dayColor}}; display: flex; align-items: center; justify-content: center">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
 </button>
@@ -61,12 +61,14 @@ Permission GPS manquante
 </div>
 </section>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"meteo":{"editor":"enum","options":["Soleil","Soleil + nuages","Nuages","Pluie","Neige","Orage"],"default":"Soleil","section":"Météo"},"periode":{"editor":"enum","options":["Jour","Nuit"],"default":"Nuit","section":"Météo"},"statut":{"editor":"enum","options":["Météo OK","Recherche position","Attente de connexion","Permission GPS manquante"],"default":"Météo OK","section":"Météo"},"temperature":{"editor":"text","default":"16°C","section":"Météo"},"heure":{"editor":"text","default":"04:47"},"date":{"editor":"text","default":"lundi 24 août"},"luminosite":{"editor":"enum","options":["Jour","Nuit"],"default":"Nuit"},"$preview":{"width":500,"height":184}}'>
+<script type="text/x-dc" data-dc-script data-props='{"meteo":{"editor":"enum","options":["Soleil","Soleil + nuages","Nuages","Pluie","Neige","Orage"],"default":"Soleil","section":"Météo"},"periode":{"editor":"enum","options":["Jour","Nuit"],"default":"Nuit","section":"Météo"},"statut":{"editor":"enum","options":["Météo OK","Recherche position","Attente de connexion","Permission GPS manquante"],"default":"Météo OK","section":"Météo"},"temperature":{"editor":"text","default":"16°C","section":"Météo"},"heure":{"editor":"text","default":"04:47"},"date":{"editor":"text","default":"lundi 24 août"},"luminosite":{"editor":"enum","options":["Jour","Nuit"],"default":"Nuit"},"compact":{"editor":"boolean","default":false},"$preview":{"width":500,"height":184}}'>
 class Component extends DCLogic {
   renderVals() {
     const p = this.props;
     const statut = p.statut ?? 'Météo OK';
     const night = (p.luminosite ?? 'Nuit') === 'Nuit';
+    // Compact : accueil en guidage, colonne de gauche (500 x 148)
+    const compact = p.compact === true || p.compact === 'true';
     return {
       meteo: p.meteo ?? 'Soleil',
       periode: p.periode ?? 'Nuit',
@@ -75,6 +77,9 @@ class Component extends DCLogic {
       offline: statut === 'Attente de connexion',
       noGps: statut === 'Permission GPS manquante',
       temperature: p.temperature ?? '16°C',
+      h: compact ? 148 : 184,
+      pad: compact ? '16px 28px 16px 32px' : '18px 28px 32px 32px',
+      timeSize: compact ? 72 : 76,
       heure: p.heure ?? '04:47',
       date: p.date ?? 'lundi 24 août',
       dayPressed: night ? 'false' : 'true',

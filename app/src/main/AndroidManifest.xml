@@ -154,6 +154,11 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
 
+        <!-- Touche Lecture envoyée à l'appli musicale sans l'ouvrir (Lecture auto rapide) -->
+        <intent>
+            <action android:name="android.intent.action.MEDIA_BUTTON" />
+        </intent>
+
         <!-- Permet la découverte des services de lecture multimédia compatibles -->
         <intent>
             <action android:name="android.media.browse.MediaBrowserService" />

@@ -7,7 +7,10 @@ import android.content.ServiceConnection;
 import android.os.IBinder;
 import android.util.AttributeSet;
 
+import android.util.TypedValue;
 import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
@@ -116,6 +119,21 @@ public class CardSpeed extends FrameLayout {
         txtSpeed = findViewById(R.id.txtSpeed);
         rpmArc = findViewById(R.id.rpmArc);
         accentListener = rpmArc::setAccentColor;
+    }
+
+    /**
+     * Mode compact de l'accueil en guidage (docs/maquette/AccueilGuidage.dc.html) : sans le titre
+     * « Vitesse », arc de 164 au lieu de 204, vitesse en 44 au lieu de 48.
+     */
+    public void setCompact(boolean compact) {
+        findViewById(R.id.txtSpeedLabel).setVisibility(compact ? View.GONE : View.VISIBLE);
+        View arc = findViewById(R.id.layoutSpeedArc);
+        ViewGroup.LayoutParams lp = arc.getLayoutParams();
+        lp.width = lp.height = getResources().getDimensionPixelSize(
+                compact ? R.dimen.ui_rpm_arc_size_compact : R.dimen.ui_rpm_arc_size);
+        arc.setLayoutParams(lp);
+        txtSpeed.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(
+                compact ? R.dimen.ui_text_speed_compact : R.dimen.ui_text_speed));
     }
 
     /**

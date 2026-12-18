@@ -5,7 +5,9 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
+    <!-- Masqué en mode compact (accueil en guidage) -->
     <TextView
+        android:id="@+id/txtSpeedLabel"
         style="@style/UiText.Label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -13,6 +15,7 @@
         android:text="Vitesse" />
 
     <FrameLayout
+        android:id="@+id/layoutSpeedArc"
         android:layout_width="@dimen/ui_rpm_arc_size"
         android:layout_height="@dimen/ui_rpm_arc_size">
 

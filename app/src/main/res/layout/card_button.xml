@@ -15,16 +15,16 @@
 
     <ImageView
         android:id="@+id/button_icon"
-        android:layout_width="@dimen/ui_icon_circle"
-        android:layout_height="@dimen/ui_icon_circle"
+        android:layout_width="@dimen/ui_tile_icon_circle"
+        android:layout_height="@dimen/ui_tile_icon_circle"
         android:background="@drawable/bg_ui_surface_round"
         android:importantForAccessibility="no"
-        android:padding="15dp" />
+        android:padding="16dp" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="18dp"
+        android:layout_marginStart="20dp"
         android:layout_weight="1"
         android:orientation="vertical">
 

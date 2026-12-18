@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bandeau musique compact de l'accueil en guidage (docs/maquette/MusicCompact.dc.html) :
-     pochette 84, titre / artiste / progression, précédent - lecture - suivant.
+<!-- Musique compacte de l'accueil en guidage, bas de la colonne de gauche (docs/maquette/MusicCompact.dc.html,
+     500×124) : pochette 100, titre / artiste / progression, précédent - lecture - suivant.
      Mêmes identifiants que card_music.xml (durées présentes mais masquées). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -10,14 +10,14 @@
     android:background="@drawable/bg_ui_card"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="14dp"
-    android:paddingTop="14dp"
+    android:paddingStart="12dp"
+    android:paddingTop="12dp"
     android:paddingEnd="18dp"
-    android:paddingBottom="14dp">
+    android:paddingBottom="12dp">
 
     <androidx.cardview.widget.CardView
-        android:layout_width="84dp"
-        android:layout_height="84dp"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
         app:cardBackgroundColor="@color/ui_surface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp">

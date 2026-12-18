@@ -57,7 +57,8 @@
         <item name="android:textSize">@dimen/ui_text_tile_title</item>
     </style>
     <style name="UiText.TileSubtitle" parent="UiText.Secondary">
-        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:textSize">@dimen/ui_text_tile_subtitle</item>
+        <item name="android:layout_marginTop">4dp</item>
     </style>
     <style name="UiText.MusicTitle">
         <item name="android:fontFamily">@font/inter_semibold</item>

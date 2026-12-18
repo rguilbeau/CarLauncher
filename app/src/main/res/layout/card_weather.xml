@@ -10,7 +10,7 @@
     android:paddingStart="32dp"
     android:paddingTop="18dp"
     android:paddingEnd="28dp"
-    android:paddingBottom="18dp">
+    android:paddingBottom="32dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -84,10 +84,10 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="bottom"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <!-- Hauteur de ligne ramenée à celle des chiffres dans CardWeather (line-height: 1 dans la maquette) -->
+        <!-- Boîte ramenée aux chiffres dans CardWeather : les chiffres sont centrés sur le sélecteur -->
         <TextClock
             android:id="@+id/txtClock"
             style="@style/UiText.Number.Clock"
@@ -106,7 +106,6 @@
             android:foreground="@drawable/overlay_ui_pressed_round"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
             android:background="@drawable/bg_ui_toggle"
             android:clickable="true"
             android:focusable="true"

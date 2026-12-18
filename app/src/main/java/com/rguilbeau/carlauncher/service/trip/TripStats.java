@@ -31,7 +31,13 @@ public class TripStats {
     private int driveTimeMinutes;
 
     /**
-     * Jour auquel ces statistiques sont rattachées, au format "yyyy-MM-dd".
+     * Heure à laquelle commence une journée de trajet : un trajet fini à 1 h du matin compte
+     * encore pour la veille, et le compteur repart à zéro à 3 h (voir {@link #tripDay(long)}).
+     */
+    public static final int TRIP_DAY_START_HOUR = 3;
+
+    /**
+     * Journée de trajet à laquelle ces statistiques sont rattachées, au format "yyyy-MM-dd".
      */
     private String dayKey;
     /**
@@ -53,11 +59,25 @@ public class TripStats {
         this.prefs = prefs;
         this.prefixKey = prefixKey;
 
-        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        String today = tripDay(System.currentTimeMillis());
 
         this.distanceMeters = prefs.getFloat(prefixKey + PerfsKey.TripStats.getDistance(), 0);
         this.driveTimeMinutes = prefs.getInt(prefixKey + PerfsKey.TripStats.getDriveTime(), 0);
         this.dayKey = prefs.getString(prefixKey + PerfsKey.TripStats.getSavedDate(), today);
+    }
+
+    /**
+     * Journée de trajet d'un instant : sa date (fuseau local) après avoir retiré
+     * {@link #TRIP_DAY_START_HOUR} heures, donc une journée qui va de 3 h à 3 h.
+     *
+     * @param wallTimeMs Instant, en heure murale (ms).
+     * @return La journée de trajet, au format "yyyy-MM-dd".
+     */
+    public static String tripDay(long wallTimeMs) {
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.setTimeInMillis(wallTimeMs);
+        cal.add(java.util.Calendar.HOUR_OF_DAY, -TRIP_DAY_START_HOUR);
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(cal.getTime());
     }
 
     /**
@@ -79,7 +99,7 @@ public class TripStats {
     void reset() {
         this.distanceMeters = 0;
         this.driveTimeMinutes = 0;
-        this.dayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        this.dayKey = tripDay(System.currentTimeMillis());
 
         prefs.edit()
                 .putFloat(prefixKey + PerfsKey.TripStats.getDistance(), 0)

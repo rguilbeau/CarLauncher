@@ -75,6 +75,16 @@
             android:background="@color/ui_surface_list" />
 
         <include
+            android:id="@+id/rowAutoplayFast"
+            layout="@layout/item_settings_row" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginStart="76dp"
+            android:background="@color/ui_surface_list" />
+
+        <include
             android:id="@+id/rowUpdate"
             layout="@layout/item_settings_row" />
 
